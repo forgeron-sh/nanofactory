@@ -6,7 +6,7 @@ A targeted review exists because, in the repositories this method comes from, an
 
 ## When
 
-Only when the mission's `review` field names at least one trigger (`fs`, `secrets`, `input`, `concurrency`, `contract`, `data`; see `METHOD.md` section 6). The agent that runs the mission may add a trigger it discovers; it may not remove one.
+Only when the mission's `review` field names at least one trigger (`fs`, `secrets`, `input`, `concurrency`, `contract`, `data`; see `METHOD.md` section 7). The agent that runs the mission may add a trigger it discovers; it may not remove one.
 
 ## Who
 
@@ -23,7 +23,9 @@ The reviewer never edits code or tests. It writes `review.md` in the mission's f
 
 ## What blocks
 
-A finding blocks only with a concrete failing scenario: an input or a state, and the wrong result it produces. A missing test, a style point, or a better design is not blocking: it goes under "Non-blocking", and the author moves it to `work/inbox.md` if it is worth keeping.
+A finding blocks only with a test that fails on the reviewed commit: an input or a state, and the wrong result it produces. A missing test, a style point, or a better design is not blocking: it goes under "Non-blocking", and the author turns it into a ticket in `triage` if it is worth keeping.
+
+Do not flag: formatting the check already enforces, naming preferences, alternative designs that are not wrong, and anything outside the diff that the mission did not make worse.
 
 ## Rounds
 
@@ -48,7 +50,7 @@ One sentence.
 What was tried, and the result of each.
 
 ## Blocking
-B1. Scenario: input or state → wrong result. Where.
+B1. Scenario: input or state → wrong result. Where. The failing test.
 
 ## Non-blocking
 - One line each.

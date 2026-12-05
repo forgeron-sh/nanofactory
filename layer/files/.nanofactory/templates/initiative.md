@@ -1,27 +1,23 @@
 +++
 id = "INI-nnnn"
 title = "An outcome, in a few words"
-status = "planned"          # planned | active | done | dropped
-appetite = "1 week"         # the time budget; past it, stop and re-plan
-decided = []
+status = "draft"            # draft | planned | active | review | achieved | dropped
+why = "Why this outcome matters now."
+measure = "What is measured."
+target = "The value that means achieved."
+current = "The value today."
+period = "YYYY-MM-DD..YYYY-MM-DD"
+plan = ""                   # the accepted decision that plans it, e.g. "DEC-0012"
 +++
 
 ## Outcome
 
-What will be true for a user when this initiative is done.
+What will be true, for whom.
 
-## Exit criteria
+## History of `current`
 
-- [ ] Observable conditions that end the initiative.
+- YYYY-MM-DD: value, source.
 
-## Risks
+## Deliveries
 
-What could make it fail or grow, and the spike or decision that would reduce it.
-
-## Missions
-
-The missions cut so far, in order. Updated as they are written.
-
-## Out of scope
-
-What belongs to a later initiative.
+The deliveries that serve it.

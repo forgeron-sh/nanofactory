@@ -10,7 +10,7 @@ superseded_by = ""
 
 ## Context
 
-The three repositories are to move to Codebase (INI-0002). Codebase layers can live in any repository (`gh:<owner>/<repo>//<path>@<tag>`) and declare an ownership per file.
+The three repositories are to move to Codebase (DLV-0002). Codebase layers can live in any repository (`gh:<owner>/<repo>//<path>@<tag>`) and declare an ownership per file.
 
 ## Decision
 

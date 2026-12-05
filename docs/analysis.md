@@ -2,6 +2,8 @@
 
 A read-only study of `forgeron-sh/codebase`, `forgeron-sh/minifactory` and `forgeron-sh/stackforge`, made on 2026-12-05 to design Nanofactory. Figures come from the files and git history of each repository on that date; the clones were shallow, so git cadence covers only the visible history (Codebase from 2026-11-26, Stackforge from 2026-11-12). Minutes come from each `work/flow-log.md` and are session time declared by the orchestrator, not measurements.
 
+> **Correction, 2026-12-05 (DEC-0005, proposed).** The Minifactory part of this study was made on a local copy 1 741 commits behind `main`. On `main` (commit a53bcde4): 107 decisions (97 accepted, 10 superseded) and 219 missions; lanes were carried by Minifactory DEC-0029 and removed by DEC-0085; the notebook is sorted (60 of 322 notes open); 37.1 % of non-merge commits touch only `work/` (decisions and missions included); the flow log stops at MIS-0122 and statuses drift after it. "Bench" (DEC-0075) and the chain Initiative > Pitch > Delivery > Mission > Ticket (DEC-0063) are accepted concepts of the model. The Codebase and Stackforge parts were made on up-to-date copies.
+
 Legend: **fact** is sourced, **deduction** is reasoned from facts.
 
 ## 1. The three methods

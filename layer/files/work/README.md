@@ -1,18 +1,9 @@
 # Work
 
-This folder holds the plan, the decisions and the missions of this repository, following the Nanofactory method (`.nanofactory/METHOD.md`). It is plain files, read and edited directly.
+The plan, the decisions and the missions of this repository, following the Nanofactory method (`.nanofactory/METHOD.md`). Plain files, read and edited directly.
 
-Start here:
-
-- `vision.md`: what the product is for.
-- `roadmap.md`: the initiatives in order; one is active.
-- `decisions/`: the accepted decisions are the authority.
-- `missions/`: one folder per mission.
-- `log.md`: one line per mission.
-- `inbox.md`: findings waiting to be sorted.
-
-Local conventions of this repository (the check command, the branch names, anything the method leaves open) go below.
+Start with `plan.md` (what is active), then `product.md`, `decisions/` (the accepted ones are the authority), `tickets.md` and `log.md`.
 
 ## Local conventions
 
-- Check command: `codebase check` (replace with this repository's own check).
+- Check command: replace with this repository's own check.

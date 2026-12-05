@@ -6,14 +6,15 @@ Managed by the `nanofactory` layer.
 
 Most blocked missions in the repositories this method comes from were blocked by a defect of the contract, not of the code. Check each line; fix the contract before starting.
 
-- [ ] The mission serves the active initiative of `work/roadmap.md`, and says how.
+- [ ] The mission belongs to the active delivery of `work/plan.md`, and says how it serves it.
 - [ ] The goal is one behaviour, stated so that someone else could tell whether it is met.
 - [ ] Out of scope is written: what a reasonable agent might do and must not.
 - [ ] Every acceptance check is a command or an observation that exists today in this repository (no command to be invented, no check that only works after the merge).
 - [ ] Every decision in `decided` is `accepted`. None is `proposed` or `superseded`.
 - [ ] `depends_on` missions are `done`.
 - [ ] `touches` lists the files and folders the work is expected to change (indicative).
-- [ ] The `review` field names the triggers that apply (`.nanofactory/METHOD.md` section 6), or is `[]`.
+- [ ] `closes` lists the tickets the mission finishes.
+- [ ] The `review` field names the triggers that apply (`.nanofactory/METHOD.md` section 7), or is `[]`.
 - [ ] When `review` is not empty, the contract names the riskiest invariant, in one sentence.
 - [ ] The mode is `afk`, or `hitl` with the decision a person must take named.
 - [ ] "Stop when" says what done looks like, and what makes the agent stop early.
@@ -27,7 +28,7 @@ Most blocked missions in the repositories this method comes from were blocked by
 - [ ] No secret, no real personal data, in code, fixtures or logs.
 - [ ] Every deviation from `touches` or from the contract is named in the report.
 - [ ] Documentation that the change makes false is updated in the same pull request.
-- [ ] Non-blocking findings are in `work/inbox.md`, one line each.
+- [ ] Non-blocking findings are tickets in `triage` in `work/tickets.md`; the tickets of `closes` are `done`.
 - [ ] The targeted review, if any, is `valid`, or a human accepted the remaining findings.
 - [ ] The mission's status is `done`, its line is in `work/log.md`, and both are in the same pull request as the code.
 - [ ] The pull request says what was verified and what was not.

@@ -21,6 +21,6 @@ Files outside `touches`, tests changed after their commit, anything that differs
 
 What was not checked, and why.
 
-## Findings for the inbox
+## Findings for the tickets
 
-Non-blocking points, also copied to `work/inbox.md`.
+Non-blocking points, also added to `work/tickets.md` in `triage`.

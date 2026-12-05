@@ -1,7 +1,11 @@
 +++
-id = "INI-0002"
+id = "DLV-0002"
 title = "Codebase on the three repositories"
-status = "planned"
+status = "active"
+goal = "Codebase, Minifactory and Stackforge each pass codebase check."
+origin = "human"
+initiative = ""
+plan = ""
 appetite = "1 week"
 decided = []
 +++
@@ -20,8 +24,8 @@ Stackforge is a bun/moon monorepo; the `ts` layer may not fit it as is (see `doc
 
 ## Missions
 
-Written when the initiative is active.
+Paused on 2026-12-05 until Codebase is reworked (TSK-0001, TSK-0002, QST-0001, QST-0002). Minifactory: forgeron-sh/minifactory#161, draft.
 
 ## Out of scope
 
-The work method (INI-0003).
+The work method (DLV-0003).

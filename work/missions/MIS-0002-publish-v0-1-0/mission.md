@@ -2,7 +2,7 @@
 id = "MIS-0002"
 title = "Publish v0.1.0 and check that the layer can be read from CI"
 status = "done"
-initiative = "INI-0001"
+delivery = "DLV-0001"
 decided = ["DEC-0004"]
 depends_on = ["MIS-0001"]
 mode = "afk"
@@ -12,7 +12,7 @@ touches = ["layer/", "README.md", "docs/migration.md", ".github/workflows/"]
 
 ## Why
 
-INI-0003 needs every repository to read the layer from a pinned source, locally and in CI.
+DLV-0003 needs every repository to read the layer from a pinned source, locally and in CI.
 
 ## Goal
 

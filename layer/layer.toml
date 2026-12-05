@@ -1,0 +1,72 @@
+# Nanofactory: the work method as a Codebase layer. It adds `.nanofactory/` (the method,
+# managed: updated with the layer), the skills of `.claude/skills/nf-*` (managed), a region of
+# AGENTS.md, and a `work/` folder that belongs to the repository from its creation (seeded).
+name = "nanofactory"
+version = "0.1.0"
+schema = 1
+
+[files.".nanofactory/METHOD.md"]
+ownership = "managed"
+
+[files.".nanofactory/checklist.md"]
+ownership = "managed"
+
+[files.".nanofactory/review.md"]
+ownership = "managed"
+
+[files.".nanofactory/templates/mission.md"]
+ownership = "managed"
+
+[files.".nanofactory/templates/report.md"]
+ownership = "managed"
+
+[files.".nanofactory/templates/decision.md"]
+ownership = "managed"
+
+[files.".nanofactory/templates/initiative.md"]
+ownership = "managed"
+
+[files.".nanofactory/templates/spike.md"]
+ownership = "managed"
+
+[files.".claude/skills/nf-plan/SKILL.md"]
+ownership = "managed"
+
+[files.".claude/skills/nf-next/SKILL.md"]
+ownership = "managed"
+
+[files.".claude/skills/nf-run/SKILL.md"]
+ownership = "managed"
+
+[files.".claude/skills/nf-review/SKILL.md"]
+ownership = "managed"
+
+[files.".claude/skills/nf-decide/SKILL.md"]
+ownership = "managed"
+
+[files."work/README.md"]
+ownership = "seeded"
+
+[files."work/vision.md"]
+ownership = "seeded"
+
+[files."work/roadmap.md"]
+ownership = "seeded"
+
+[files."work/inbox.md"]
+ownership = "seeded"
+
+[files."work/log.md"]
+ownership = "seeded"
+
+[files."work/decisions/.gitkeep"]
+ownership = "seeded"
+
+[files."work/initiatives/.gitkeep"]
+ownership = "seeded"
+
+[files."work/missions/.gitkeep"]
+ownership = "seeded"
+
+[files."work/spikes/.gitkeep"]
+ownership = "seeded"

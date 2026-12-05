@@ -6,7 +6,7 @@ Three initiatives, in order (see `work/roadmap.md`). This document lists what ea
 
 The method, the skills and the layer, published and tagged, so that `gh:forgeron-sh/nanofactory//layer@v0.1.0` can be read.
 
-Open point: Codebase reads `gh:` sources without a token (`docs/release.md`, `docs/fetch.md` in Codebase). A private repository may therefore not be readable by `codebase update` on a CI runner. To check in the first mission; the options are a public repository, a `git:` source with credentials on the machine, or a copy of the layer in each repository.
+Codebase reads `gh:` sources without a token (`docs/release.md`, `docs/fetch.md` in Codebase); the repository is public for that reason.
 
 ## INI-0002: Codebase on the three repositories
 

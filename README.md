@@ -30,6 +30,10 @@ Then `codebase update` (an existing repository) or `codebase new <dir> --layer g
 
 Without Codebase, copy `layer/files/` into the repository and append `layer/files/AGENTS.md` to its `AGENTS.md`.
 
+## Licence
+
+Apache-2.0, see [`LICENSE`](LICENSE).
+
 ## This repository
 
 Nanofactory is built with its own method: see [`work/`](work/).

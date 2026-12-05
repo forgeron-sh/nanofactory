@@ -1,11 +1,11 @@
 +++
 id = "MIS-0002"
 title = "Publish v0.1.0 and check that the layer can be read from CI"
-status = "draft"
+status = "ready"
 initiative = "INI-0001"
-decided = ["DEC-0002", "DEC-0003"]
+decided = ["DEC-0004"]
 depends_on = ["MIS-0001"]
-mode = "hitl"
+mode = "afk"
 review = []
 touches = ["layer/", "README.md", "docs/migration.md"]
 +++
@@ -27,10 +27,6 @@ Applying the layer to the three repositories.
 - [ ] Tag `v0.1.0` exists on `main`.
 - [ ] A workflow run renders a repository from the `gh:` source and `codebase check` is conform, or the failure is recorded with its cause.
 
-## Human decision
-
-If a private repository cannot be read without a token: make the repository public, use a `git:` source with credentials on the machine, or copy the layer into each repository. The agent tests and reports; the owner chooses (a decision).
-
 ## Stop when
 
-The layer is readable from CI, or the decision above is proposed.
+The layer is readable from a `gh:` source and the rendered repository is conform, or the failure is reported with its cause.

@@ -3,7 +3,7 @@ id = "INI-0001"
 title = "Nanofactory v0.1"
 status = "active"
 appetite = "2 days"
-decided = ["DEC-0002", "DEC-0003"]
+decided = ["DEC-0001", "DEC-0002", "DEC-0003", "DEC-0004"]
 +++
 
 ## Outcome
@@ -13,12 +13,12 @@ The method, its skills and its layer are published in `forgeron-sh/nanofactory`,
 ## Exit criteria
 
 - [x] The layer renders with Codebase and the result passes `codebase check` (MIS-0001).
-- [ ] DEC-0001 and DEC-0004 are accepted or changed by the owner.
-- [ ] Tag `v0.1.0`, and `gh:forgeron-sh/nanofactory//layer@v0.1.0` is readable from a CI runner, or another source is decided (MIS-0002).
+- [x] DEC-0001 and DEC-0004 are accepted or changed by the owner (accepted 2026-12-05).
+- [ ] Tag `v0.1.0`, and `gh:forgeron-sh/nanofactory//layer@v0.1.0` is readable from a CI runner (MIS-0002).
 
 ## Risks
 
-A private repository may not be readable by Codebase without a token.
+Resolved: the repository is public, so Codebase reads it without a token.
 
 ## Missions
 

@@ -1,7 +1,7 @@
 +++
 id = "DEC-0001"
 title = "Work is organised with a folder-only method that keeps the Minifactory model's identifiers, fields and states"
-status = "proposed"
+status = "accepted"
 kind = "process"
 date = "2026-12-05"
 supersedes = []
@@ -15,6 +15,8 @@ Codebase, Minifactory and Stackforge each run a different variant of an older me
 ## Decision
 
 The three repositories use Nanofactory: a `work/` folder (decisions, initiatives, missions, spikes, inbox, log), the method of `.nanofactory/METHOD.md`, two checklists and five skills. No CLI. Decisions and missions keep the identifiers (`DEC-nnnn`, `MIS-nnnn`), field names and states of `crates/minifactory-model`. One agent runs a mission end to end; the repository's check in CI is the only gate.
+
+Accepted by the owner on 2026-12-05.
 
 ## Options set aside
 

@@ -1,7 +1,7 @@
 +++
 id = "INI-0001"
 title = "Nanofactory v0.1"
-status = "active"
+status = "done"
 appetite = "2 days"
 decided = ["DEC-0001", "DEC-0002", "DEC-0003", "DEC-0004"]
 +++
@@ -14,7 +14,7 @@ The method, its skills and its layer are published in `forgeron-sh/nanofactory`,
 
 - [x] The layer renders with Codebase and the result passes `codebase check` (MIS-0001).
 - [x] DEC-0001 and DEC-0004 are accepted or changed by the owner (accepted 2026-12-05).
-- [ ] Tag `v0.1.0`, and `gh:forgeron-sh/nanofactory//layer@v0.1.0` is readable from a CI runner (MIS-0002).
+- [x] Tag `v0.1.0`, and `gh:forgeron-sh/nanofactory//layer@v0.1.0` is readable from a CI runner (MIS-0002).
 
 ## Risks
 
@@ -23,7 +23,7 @@ Resolved: the repository is public, so Codebase reads it without a token.
 ## Missions
 
 - [x] MIS-0001 Study the three repositories and write the method, skills and layer.
-- [ ] MIS-0002 Publish v0.1.0 and check that the layer can be read from CI.
+- [x] MIS-0002 Publish v0.1.0 and check that the layer can be read from CI.
 
 ## Out of scope
 

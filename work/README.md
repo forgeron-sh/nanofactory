@@ -4,5 +4,5 @@ Nanofactory is built with its own method: `../layer/files/.nanofactory/METHOD.md
 
 ## Local conventions
 
-- Check command: render the layer and run `codebase check` in the result (see `../AGENTS.md`).
+- Check command: render the layer and run `codebase check` in the result (see `../AGENTS.md`); CI does it in `.github/workflows/check.yml`.
 - Branches: one per mission.

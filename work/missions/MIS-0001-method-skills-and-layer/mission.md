@@ -2,7 +2,7 @@
 id = "MIS-0001"
 title = "Study the three repositories and write the method, skills and layer"
 status = "done"
-initiative = "INI-0001"
+delivery = "DLV-0001"
 decided = []
 depends_on = []
 mode = "hitl"

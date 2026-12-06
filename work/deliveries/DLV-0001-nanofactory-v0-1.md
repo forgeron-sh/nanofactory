@@ -1,7 +1,11 @@
 +++
-id = "INI-0001"
+id = "DLV-0001"
 title = "Nanofactory v0.1"
 status = "done"
+goal = "The method and its layer are published and can be installed from a tag."
+origin = "human"
+initiative = ""
+plan = ""
 appetite = "2 days"
 decided = ["DEC-0001", "DEC-0002", "DEC-0003", "DEC-0004"]
 +++
@@ -27,4 +31,4 @@ Resolved: the repository is public, so Codebase reads it without a token.
 
 ## Out of scope
 
-Applying the layer to the three repositories (INI-0003).
+Applying the layer to the three repositories (DLV-0003).

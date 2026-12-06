@@ -1,18 +1,21 @@
 +++
 id = "MIS-nnnn"
 title = "A behaviour, in a few words"
-status = "draft"            # draft | ready | running | review | done | problem | abandoned
-initiative = "INI-nnnn"
-decided = []                # accepted decisions this mission applies, e.g. ["DEC-0012"]
-depends_on = []             # missions that must be done first
+status = "draft"            # draft | ready | running | review | human | done | problem | abandoned
+delivery = "DLV-nnnn"
+decided = []                # accepted decisions this mission applies
+closes = []                 # tickets it closes, e.g. ["DEF-0004"]
+context = []                # what to read before starting, besides the decisions
+touches = []                # indicative: files and folders expected to change
+# Nanofactory extensions, not in the Minifactory model:
 mode = "afk"                # afk | hitl
 review = []                 # triggers: fs, secrets, input, concurrency, contract, data
-touches = []                # indicative: files and folders expected to change
+depends_on = []             # missions that must be done first
 +++
 
 ## Why
 
-How this mission serves the initiative, in two or three sentences.
+How this mission serves the delivery, in two or three sentences.
 
 ## Goal
 
@@ -25,7 +28,6 @@ What a reasonable agent might do here and must not.
 ## Acceptance
 
 - [ ] A check that is a command or an observation, runnable today.
-- [ ] ...
 
 ## Riskiest invariant
 

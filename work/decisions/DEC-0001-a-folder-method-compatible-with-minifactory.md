@@ -6,6 +6,7 @@ kind = "process"
 date = "2026-12-05"
 supersedes = []
 superseded_by = ""
+amended_by = ["DEC-0005", "DEC-0006"]
 +++
 
 ## Context

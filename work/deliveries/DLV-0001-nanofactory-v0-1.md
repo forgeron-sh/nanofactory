@@ -24,11 +24,6 @@ The method, its skills and its layer are published in `forgeron-sh/nanofactory`,
 
 Resolved: the repository is public, so Codebase reads it without a token.
 
-## Missions
-
-- [x] MIS-0001 Study the three repositories and write the method, skills and layer.
-- [x] MIS-0002 Publish v0.1.0 and check that the layer can be read from CI.
-
 ## Out of scope
 
 Applying the layer to the three repositories (DLV-0003).

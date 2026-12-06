@@ -38,6 +38,12 @@ jobs:
           cd "$RUNNER_TEMP"
           codebase new demo --policy "gh:forgeron-sh/codebase@$CODEBASE_VERSION" --shape simple --layer "path:$GITHUB_WORKSPACE/layer" --defaults
           cd demo && git init -q && git add -A && codebase check
+          python3 .nanofactory/check.py
+      - name: Test the work check and run it on this repository's work
+        run: |
+          set -euo pipefail
+          python3 -m unittest tests/test_check.py
+          python3 layer/files/.nanofactory/check.py work
       - name: Render the layer from the pushed tag and check the result
         if: startsWith(github.ref, 'refs/tags/v')
         run: |

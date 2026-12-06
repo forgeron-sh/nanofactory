@@ -1,39 +1,39 @@
 # Migration of the three repositories
 
-Three initiatives, in order (see `work/roadmap.md`). This document lists what each repository holds today and what moving it implies; the missions are written when each initiative becomes active.
+Two deliveries, in order (see `work/plan.md`). This document lists what each repository holds and what moving it implies.
 
-## INI-0001: Nanofactory v0.1
+## DLV-0002: Codebase on the three repositories
 
-The method, the skills and the layer, published and tagged, so that `gh:forgeron-sh/nanofactory//layer@v0.1.0` can be read.
-
-Codebase reads `gh:` sources without a token (`docs/release.md`, `docs/fetch.md` in Codebase); the repository is public for that reason.
-
-## INI-0002: Codebase on the three repositories
+Paused until Codebase is reworked (the blockers are tickets TSK-0001, TSK-0002, QST-0001 and QST-0002 in `work/tickets/`).
 
 | Repository | Today | What it implies |
 | --- | --- | --- |
 | codebase | certifies itself from `path:layers/*` | nothing for Codebase; it is the reference |
-| minifactory | Rust workspace, no `codebase.toml` | `codebase new --into-existing` with `base` + `rust`, then fix what `codebase check` reports |
-| stackforge | bun/TypeScript monorepo with some Rust, its own `bun run check`, moon | `base` + `ts` (+ `rust` for `crates/`); keep `bun run check` as a task of the contract; check that the `ts` layer fits a moon monorepo before starting |
+| minifactory | Rust workspace; `codebase.toml` in forgeron-sh/minifactory#161 | CI runs `codebase check` only, until `codebase run check` gives its tasks `duckdb` and `TERM` |
+| stackforge | bun/TypeScript monorepo with some Rust, its own `bun run check`, moon | the `ts` layer assumes npm, `apps/gateway` is AGPL, `fg-blueprint` needs `unsafe`: each needs a decision on one side or the other |
 
-## INI-0003: Nanofactory in the three repositories
+## DLV-0003: Nanofactory in the three repositories
 
-The layer is added to each `extends`, then the existing work is converted.
+Until Codebase can install the layer, the files of `layer/files/` are copied by hand, with the `AGENTS.md` region between the markers the layer would use, so that a later `codebase update` merges cleanly. Existing numbers are kept (DEC-0003).
 
-**codebase.** `work/` already has the right shape. Keep the numbers (DEC-0003).
-- `work/runs/MIS-nnnn/*` move into the mission's folder (`work/missions/MIS-nnnn-slug/`); missions are single files today and become folders.
-- `work/flow-log.md` becomes `work/log.md`; old lines are kept as they are.
-- `work/notebook/` (97 open notes): sorted once, the rest archived in one file; new findings go to `work/inbox.md`.
-- `work/FLOW.md` and `work/prompts/` are replaced by `.nanofactory/`; a decision supersedes DEC-0065 and the process decisions it replaces.
-- The 4 missions in `review` are closed first, under the current flow.
+Under 0.2.0 each repository got one draft pull request (codebase#84, minifactory#168 stacked on #161, stackforge#249), with its adoption decision `proposed`. Moving them to 0.3.0 follows [`layer/migrations/README.md`](../layer/migrations/README.md), plus what each history needs:
 
-**minifactory.** Also close to the target; missions are already folders.
-- `flow-log.md` → `log.md`; `notebook/` sorted as above; `FLOW.md` and `prompts/` replaced.
-- The repository builds the tool that will replace Nanofactory: its import of `work/` (decisions and missions) becomes a mission of its own roadmap.
+**codebase.**
+- Missions become folders and `work/runs/MIS-nnnn/*` move into them.
+- Initiatives become deliveries with the same number (INI-nnnn = DLV-nnnn).
+- The open notes of `work/notebook/` become ticket files, with the note's body kept; the notebook, `FLOW.md` and `prompts/` move to `work/archive/`.
+- `flow-log.md` moves to `work/archive/`.
+- `work/nanofactory.toml` marks the history (`[legacy]`, the highest number per prefix before the move): a dry run of `check.py` on codebase `main` gave 89 errors, all on old files (54 reports without front matter, 21 done missions without a report, 10 `decided` citing non-accepted decisions, 4 `withdrawn` decisions).
+- `main` keeps receiving missions under the old flow until the pull request merges: each one is folded in when `main` is merged into the branch.
 
-**stackforge.** The biggest change.
-- `docs/DECISIONS.md` is split into `work/decisions/`. Its ids are `D-nnn`: keep them as `DEC-0nnn` with the same number, and name the old id in each file. Composite statuses ("Active; points 2, 4, 5 replaced") need a human decision each.
-- The 68 roadmap items of `docs/reframing.md` §6 become initiatives (milestones) and missions; AFK/HITL maps to `mode`.
-- `docs/spikes/` move to `work/spikes/`; `docs/handoff/` stays as history.
-- The unused GitHub model (issue forms except `bug.yml`, `.github/labels.yml`, `.github/milestones.md`) is removed, and `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` and `reframing.md` §5 are rewritten to point to the method.
-- Risks: a fourth change of tracking in little time, with old references (`FOR-`, `R-`, `D-`) to keep findable; `oxfmt --check` applies to the new markdown files.
+**minifactory.**
+- Missions are already folders.
+- `notebook/`, `FLOW.md`, `prompts/` and `flow-log.md` move to `work/archive/`; the open notes become ticket files.
+- The `nf-*` skills carry the Debrief section that `crates/minifactory-cli/tests/debrief.rs` requires (DEC-0091 there).
+- Its CI's `minifactory check mission` treats `touches` as binding on `claude/mis-*` branches: the repository's branch pattern stays `claude/mis-*`, and `touches` stays binding there until a decision says otherwise.
+
+**stackforge.**
+- `docs/DECISIONS.md` is split into `work/decisions/DEC-0nnn-*.md` (D-nnn = DEC-0nnn).
+- The milestones of `docs/reframing.md` §6 become deliveries; open HITL items become `QST` ticket files.
+- The unused GitHub issue model is removed.
+- Mission branches are `feat/MIS-nnnn-slug`, as its rules already say.

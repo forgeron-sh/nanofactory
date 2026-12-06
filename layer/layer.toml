@@ -2,13 +2,16 @@
 # managed: updated with the layer), the skills of `.claude/skills/nf-*` (managed), a region of
 # AGENTS.md, and a `work/` folder that belongs to the repository from its creation (seeded).
 name = "nanofactory"
-version = "0.2.0"
+version = "0.3.0"
 schema = 1
 
 [files.".claude/skills/nf-bench/SKILL.md"]
 ownership = "managed"
 
 [files.".claude/skills/nf-decide/SKILL.md"]
+ownership = "managed"
+
+[files.".claude/skills/nf-orchestrate/SKILL.md"]
 ownership = "managed"
 
 [files.".claude/skills/nf-next/SKILL.md"]
@@ -24,6 +27,9 @@ ownership = "managed"
 ownership = "managed"
 
 [files.".nanofactory/METHOD.md"]
+ownership = "managed"
+
+[files.".nanofactory/check.py"]
 ownership = "managed"
 
 [files.".nanofactory/checklist.md"]
@@ -59,6 +65,9 @@ ownership = "managed"
 [files.".nanofactory/templates/research.md"]
 ownership = "managed"
 
+[files.".nanofactory/templates/ticket.md"]
+ownership = "managed"
+
 [files."work/README.md"]
 ownership = "seeded"
 
@@ -77,9 +86,6 @@ ownership = "seeded"
 [files."work/initiatives/.gitkeep"]
 ownership = "seeded"
 
-[files."work/log.md"]
-ownership = "seeded"
-
 [files."work/missions/.gitkeep"]
 ownership = "seeded"
 
@@ -95,5 +101,8 @@ ownership = "seeded"
 [files."work/research/.gitkeep"]
 ownership = "seeded"
 
-[files."work/tickets.md"]
+[files."work/tickets/.gitkeep"]
+ownership = "seeded"
+
+[files."work/tickets/triage/.gitkeep"]
 ownership = "seeded"

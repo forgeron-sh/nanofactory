@@ -23,7 +23,7 @@ The reviewer never edits code or tests. It writes `review.md` in the mission's f
 
 ## What blocks
 
-A finding blocks only with a test that fails on the reviewed commit: an input or a state, and the wrong result it produces. A missing test, a style point, or a better design is not blocking: it goes under "Non-blocking", and the author turns it into a ticket in `triage` if it is worth keeping.
+A finding blocks only with a test that fails on the reviewed commit: an input or a state, and the wrong result it produces. A missing test, a style point, or a better design is not blocking: it goes under "Non-blocking", and the author turns it into a ticket in `work/tickets/triage/` if it is worth keeping.
 
 Do not flag: formatting the check already enforces, naming preferences, alternative designs that are not wrong, and anything outside the diff that the mission did not make worse.
 

@@ -11,6 +11,7 @@ touches = []                # indicative: files and folders expected to change
 mode = "afk"                # afk | hitl
 review = []                 # triggers: fs, secrets, input, concurrency, contract, data
 depends_on = []             # missions that must be done first
+budget = 120                # minutes of agent time; past it, stop and set "problem"
 +++
 
 ## Why
@@ -39,4 +40,4 @@ Only in `hitl` mode: the decision a person must take, and what the agent does be
 
 ## Stop when
 
-What done looks like, and what makes the agent stop early.
+What done looks like, and what makes the agent stop early (the budget always does).

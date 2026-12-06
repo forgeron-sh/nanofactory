@@ -1,6 +1,17 @@
 +++
 mission = "MIS-0001"
+date = "2026-12-05"
 minutes = 120
+budget = 0  # no budget before 0.3.0
+budget_exceeded = false
+review = []
+verdict = ""
+blocking = 0
+cause = "none"
+verified = ["figures in docs/analysis.md name their source", "layer rendered with path:layer, codebase check conform"]
+not_verified = ["layer read from the gh: source", "skills used on a real mission", "codebase update to a later version"]
+deviations = []
+tickets_created = []
 +++
 
 ## Summary

@@ -13,4 +13,4 @@ Follow `.nanofactory/review.md` exactly. In short:
 4. A finding blocks only with a concrete failing scenario: input or state → wrong result, and where.
 5. Write `work/missions/MIS-nnnn-slug/review.md` with the format of `.nanofactory/review.md`. Round 2 checks only the fixes of round 1 and what they touch.
 
-Do not edit code, tests or the contract. Do not change the mission's status: the author does.
+Do not edit code, tests or the contract. Do not change the mission's status: the author does. Non-blocking findings go under "Non-blocking"; the author turns them into tickets in `work/tickets/triage/`.

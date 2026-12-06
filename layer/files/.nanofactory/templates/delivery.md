@@ -7,6 +7,7 @@ origin = "human"            # pitch | steward | human
 initiative = ""             # INI-nnnn, if it serves one
 plan = ""                   # the accepted decision that plans it
 appetite = "1 week"         # Nanofactory extension: past it, stop and re-plan
+# The missions of a delivery are those whose `delivery` field names it: no list here.
 +++
 
 ## Exit criteria
@@ -16,10 +17,6 @@ appetite = "1 week"         # Nanofactory extension: past it, stop and re-plan
 ## Risks
 
 What could make it fail or grow, and the bench or decision that would reduce it.
-
-## Missions
-
-The missions, in order, ticked when done.
 
 ## Out of scope
 

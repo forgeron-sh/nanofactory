@@ -1,7 +1,7 @@
 +++
 id = "DEC-0005"
 title = "Nanofactory follows the current Minifactory model: initiative, pitch, delivery, mission, ticket, bench, research, product"
-status = "proposed"
+status = "accepted"
 kind = "process"
 gain = "A later import into Minifactory stays mechanical; the bench, product design and tickets the owner asked for are part of the method."
 risk = "More files to keep true than in 0.1.0; mitigated by keeping pitches, architecture and initiatives optional."
@@ -10,7 +10,7 @@ size_means = "Rewrites the method, templates and skills; three repositories to m
 review_if = "Minifactory changes its model again, or a folder of the method stays empty in all three repositories for a month."
 from = "human"
 superseded_by = ""
-amended_by = []
+amended_by = ["DEC-0006"]
 +++
 
 ## Context
@@ -22,6 +22,8 @@ DEC-0001 was written from a copy of Minifactory 1 741 commits behind its `main`.
 Nanofactory 0.2.0 uses the entities, prefixes, fields and states of the current model, as described in `.nanofactory/METHOD.md` section 3, and keeps its own deliberate differences (section 9): targeted review, indicative `touches`, no `checks` or `held` state, no entity that needs a CLI or a server. If accepted, it amends DEC-0001 on the list of folders; the rest of DEC-0001 holds.
 
 The deliveries of this repository are renamed `INI-0001..0003` → `DLV-0001..0003`, same numbers: DEC-0003 holds, only the prefix follows the model.
+
+Accepted by the owner on 2026-12-06.
 
 ## Options set aside
 

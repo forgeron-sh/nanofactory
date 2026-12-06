@@ -18,6 +18,8 @@ Most blocked missions in the repositories this method comes from were blocked by
 - [ ] When `review` is not empty, the contract names the riskiest invariant, in one sentence.
 - [ ] The mode is `afk`, or `hitl` with the decision a person must take named.
 - [ ] "Stop when" says what done looks like, and what makes the agent stop early.
+- [ ] `budget` is set, in minutes, and fits the work.
+- [ ] The mission has its number, given by the orchestrator or the owner.
 - [ ] The mission fits in one pull request.
 
 ## B. Before a mission is `done`
@@ -28,7 +30,9 @@ Most blocked missions in the repositories this method comes from were blocked by
 - [ ] No secret, no real personal data, in code, fixtures or logs.
 - [ ] Every deviation from `touches` or from the contract is named in the report.
 - [ ] Documentation that the change makes false is updated in the same pull request.
-- [ ] Non-blocking findings are tickets in `triage` in `work/tickets.md`; the tickets of `closes` are `done`.
+- [ ] Non-blocking findings are tickets in `work/tickets/triage/`, without a number; the tickets of `closes` are `done`.
 - [ ] The targeted review, if any, is `valid`, or a human accepted the remaining findings.
-- [ ] The mission's status is `done`, its line is in `work/log.md`, and both are in the same pull request as the code.
+- [ ] `report.md` has its full front matter (`.nanofactory/templates/report.md`); the mission's status is `done`; both are in the same pull request as the code.
+- [ ] The mission wrote no shared file: not `plan.md`, not a delivery, not `product.md` or `architecture.md`.
+- [ ] `python3 .nanofactory/check.py` passes.
 - [ ] The pull request says what was verified and what was not.

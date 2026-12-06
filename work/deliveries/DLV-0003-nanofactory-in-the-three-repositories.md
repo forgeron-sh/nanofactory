@@ -24,13 +24,6 @@ The three repositories carry the Nanofactory files (by copy until Codebase is re
 
 Stackforge changes its tracking for the fourth time; old references must stay findable.
 
-## Missions
-
-- [ ] MIS-0003 Align the method with the current Minifactory model (layer 0.2.0).
-- [ ] MIS-0004 Migrate codebase to Nanofactory.
-- [ ] MIS-0005 Migrate minifactory to Nanofactory.
-- [ ] MIS-0006 Migrate stackforge to Nanofactory.
-
 ## Out of scope
 
 Importing `work/` into the Minifactory CLI.

@@ -1,6 +1,17 @@
 +++
 mission = "MIS-0002"
+date = "2026-12-05"
 minutes = 20
+budget = 0  # no budget before 0.3.0
+budget_exceeded = false
+review = []
+verdict = ""
+blocking = 0
+cause = "infra"
+verified = ["tag v0.1.0 on main", "layer read from gh:forgeron-sh/nanofactory//layer@v0.1.0, codebase check conform"]
+not_verified = ["the check on a GitHub Actions runner, until CI ran"]
+deviations = [".github/workflows/ outside touches", "check run in a cloud session"]
+tickets_created = []
 +++
 
 ## Summary

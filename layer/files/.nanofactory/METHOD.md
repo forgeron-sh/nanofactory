@@ -103,7 +103,7 @@ Issue statuses of a team: the standard `Backlog`, `Todo`, `In Progress`, `Done`,
 | Question | as a ticket; `Done` when answered or assumed (the comment `[answer]` says which and where it binds) |
 | Decision | `In Review` proposed · `Done` accepted · `Canceled` rejected · `Duplicate` superseded, with *duplicate of* its successor |
 | Bench | `Backlog` asked · `In Progress` researching or trying · `Human` workshop with the owner · `In Review` recommended · `Done` decided · `Canceled` dropped |
-| Delivery (project) | `Backlog` draft · `Planned` · `In Progress` active · `Completed` done · `Canceled` abandoned |
+| Delivery (project) | `Backlog` draft · `Planned` (also a delivery paused: the reason in its summary; there is no `Paused`) · `In Progress` active · `Completed` done · `Canceled` abandoned |
 | Initiative | `Proposed` draft · `Planned` · `Active` · `Completed` achieved · `Canceled` dropped |
 
 **Owner-only moves**: a decision out of `In Review`; a project to `In Progress`; an initiative to `Active`; a pitch to `bet`. An agent never makes them.

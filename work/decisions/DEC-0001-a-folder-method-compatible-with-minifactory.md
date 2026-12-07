@@ -1,11 +1,11 @@
 +++
 id = "DEC-0001"
 title = "Work is organised with a folder-only method that keeps the Minifactory model's identifiers, fields and states"
-status = "accepted"
+status = "superseded"
 kind = "process"
 date = "2026-12-05"
 supersedes = []
-superseded_by = ""
+superseded_by = "DEC-0007"
 amended_by = ["DEC-0005", "DEC-0006"]
 +++
 

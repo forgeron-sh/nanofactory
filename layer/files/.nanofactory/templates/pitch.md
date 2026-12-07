@@ -1,10 +1,8 @@
-+++
-id = "PIT-nnnn"
-title = "A proposal, in a few words"
-status = "idea"             # idea | exploring | shaped | bet | dropped
-initiative = "INI-nnnn"
+<!-- Template of a pitch: a document of its initiative, titled "Pitch: <proposal>". Never missions inside a pitch. -->
+```toml nanofactory
+state = "idea"              # idea | exploring | shaped | bet | dropped; "bet" is the owner's move
 appetite = "1 week"
-+++
+```
 
 ## Problem
 
@@ -24,8 +22,8 @@ What is deliberately left out.
 
 ## Product delta
 
-The entries of `work/product.md` it would add (+), change (~) or remove (-).
+The entries of the `Product` document it would add (+), change (~) or remove (-).
 
 ## Research and sketches
 
-Links to `RES` entries and files.
+Links to `Research:` documents, files and issues.

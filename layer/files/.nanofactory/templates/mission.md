@@ -1,38 +1,29 @@
-+++
-id = "MIS-nnnn"
-title = "A behaviour, in a few words"
-status = "draft"            # draft | ready | running | review | human | done | problem | abandoned
-delivery = "DLV-nnnn"
-decided = []                # accepted decisions this mission applies
-closes = []                 # tickets it closes, e.g. ["DEF-0004"]
-context = []                # what to read before starting, besides the decisions
-touches = []                # indicative: files and folders expected to change
-# Nanofactory extensions, not in the Minifactory model:
-mode = "afk"                # afk | hitl
-review = []                 # triggers: fs, secrets, input, concurrency, contract, data
-depends_on = []             # missions that must be done first
-budget = 120                # minutes of agent time; past it, stop and set "problem"
-+++
+<!-- Template of a mission: the brief of an agent, as the description of an issue of kind Mission in the project In Progress.
+     It does not describe the work again: its tickets do. Its tickets are its sub-issues (at least one, all Todo).
+     Native: Mode label (afk | hitl), review labels (review:fs ...), "blocked by" the missions it depends on.
+     The identifier (FOR-n) is Linear's. Nobody edits this once it runs. -->
+```toml nanofactory
+budget = 120                # minutes of agent time, all sessions together; past it, stop: Problem
+scope = "The part of the code this mission may change, in words."
+areas = []                  # landmarks that locate the scope: paths or modules, not a closed list
+decided = []                # accepted decisions it applies, e.g. ["FOR-3"]
+```
 
 ## Why
 
-How this mission serves the delivery, in two or three sentences.
+How this set of tickets serves the delivery, and why they go together, in two or three sentences.
 
-## Goal
+## Tickets
 
-The behaviour that will exist when the mission is done.
+The order in which to take them, if it matters, and what links them. Their content is in the tickets.
 
 ## Out of scope
 
-What a reasonable agent might do here and must not.
-
-## Acceptance
-
-- [ ] A check that is a command or an observation, runnable today.
+What a reasonable agent might do here and must not, beyond what the tickets already exclude.
 
 ## Riskiest invariant
 
-Only when `review` is not empty: the one property that must hold, in one sentence.
+Only with a review label: the one property that must hold, in one sentence.
 
 ## Human decision
 
@@ -40,4 +31,4 @@ Only in `hitl` mode: the decision a person must take, and what the agent does be
 
 ## Stop when
 
-What done looks like, and what makes the agent stop early (the budget always does).
+What done looks like for the whole mission (every ticket done, the repository's check green), and what makes the agent stop early (the budget always does).

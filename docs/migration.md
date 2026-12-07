@@ -1,5 +1,7 @@
 # Migration of the three repositories
 
+> **Since layer 0.4.0 (DEC-0007)** the target is Linear, not `work/` files: a repository moves with `nf-setup` and [`layer/migrations/README.md`](../layer/migrations/README.md). The notes below on each repository's history still say what its import must carry.
+
 Two deliveries, in order (see `work/plan.md`). This document lists what each repository holds and what moving it implies.
 
 ## DLV-0002: Codebase on the three repositories

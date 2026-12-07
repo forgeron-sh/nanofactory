@@ -1,9 +1,14 @@
-# Nanofactory: the work method as a Codebase layer. It adds `.nanofactory/` (the method,
-# managed: updated with the layer), the skills of `.claude/skills/nf-*` (managed), a region of
-# AGENTS.md, and a `work/` folder that belongs to the repository from its creation (seeded).
+# Nanofactory: the work method as a Codebase layer. The work lives in Linear; the layer adds
+# `.nanofactory/` (the method, the write protocol, the templates of Linear descriptions and the
+# check: managed, updated with the layer), the skills of `.claude/skills/nf-*` (managed), a region
+# of AGENTS.md, and `nanofactory.toml`, which names the Linear workspace and team (seeded: it
+# belongs to the repository).
 name = "nanofactory"
-version = "0.3.0"
+version = "0.4.0"
 schema = 1
+
+[files.".claude/skills/nf-audit/SKILL.md"]
+ownership = "managed"
 
 [files.".claude/skills/nf-bench/SKILL.md"]
 ownership = "managed"
@@ -11,10 +16,10 @@ ownership = "managed"
 [files.".claude/skills/nf-decide/SKILL.md"]
 ownership = "managed"
 
-[files.".claude/skills/nf-orchestrate/SKILL.md"]
+[files.".claude/skills/nf-next/SKILL.md"]
 ownership = "managed"
 
-[files.".claude/skills/nf-next/SKILL.md"]
+[files.".claude/skills/nf-orchestrate/SKILL.md"]
 ownership = "managed"
 
 [files.".claude/skills/nf-plan/SKILL.md"]
@@ -26,6 +31,9 @@ ownership = "managed"
 [files.".claude/skills/nf-run/SKILL.md"]
 ownership = "managed"
 
+[files.".claude/skills/nf-setup/SKILL.md"]
+ownership = "managed"
+
 [files.".nanofactory/METHOD.md"]
 ownership = "managed"
 
@@ -35,13 +43,19 @@ ownership = "managed"
 [files.".nanofactory/checklist.md"]
 ownership = "managed"
 
+[files.".nanofactory/protocol.md"]
+ownership = "managed"
+
 [files.".nanofactory/review.md"]
 ownership = "managed"
 
-[files.".nanofactory/templates/bench/bench.md"]
+[files.".nanofactory/templates/architecture.md"]
 ownership = "managed"
 
-[files.".nanofactory/templates/bench/rounds.md"]
+[files.".nanofactory/templates/bench.md"]
+ownership = "managed"
+
+[files.".nanofactory/templates/comment.md"]
 ownership = "managed"
 
 [files.".nanofactory/templates/decision.md"]
@@ -59,50 +73,26 @@ ownership = "managed"
 [files.".nanofactory/templates/pitch.md"]
 ownership = "managed"
 
+[files.".nanofactory/templates/product.md"]
+ownership = "managed"
+
 [files.".nanofactory/templates/report.md"]
 ownership = "managed"
 
 [files.".nanofactory/templates/research.md"]
 ownership = "managed"
 
+[files.".nanofactory/templates/rounds.md"]
+ownership = "managed"
+
 [files.".nanofactory/templates/ticket.md"]
 ownership = "managed"
 
-[files."work/README.md"]
-ownership = "seeded"
+[files.".nanofactory/templates/deliverable.md"]
+ownership = "managed"
 
-[files."work/architecture.md"]
-ownership = "seeded"
+[files.".nanofactory/templates/delivery-summary.md"]
+ownership = "managed"
 
-[files."work/benches/.gitkeep"]
-ownership = "seeded"
-
-[files."work/decisions/.gitkeep"]
-ownership = "seeded"
-
-[files."work/deliveries/.gitkeep"]
-ownership = "seeded"
-
-[files."work/initiatives/.gitkeep"]
-ownership = "seeded"
-
-[files."work/missions/.gitkeep"]
-ownership = "seeded"
-
-[files."work/pitches/.gitkeep"]
-ownership = "seeded"
-
-[files."work/plan.md"]
-ownership = "seeded"
-
-[files."work/product.md"]
-ownership = "seeded"
-
-[files."work/research/.gitkeep"]
-ownership = "seeded"
-
-[files."work/tickets/.gitkeep"]
-ownership = "seeded"
-
-[files."work/tickets/triage/.gitkeep"]
+[files."nanofactory.toml"]
 ownership = "seeded"

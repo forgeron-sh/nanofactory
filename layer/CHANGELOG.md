@@ -1,5 +1,24 @@
 # Changelog of the layer `nanofactory`
 
+## 0.4.0
+
+The work moves to Linear (Nanofactory DEC-0007). A breaking change: migration from 0.3.0 in [`migrations/README.md`](migrations/README.md).
+
+- **Linear is the record.** Initiatives, pitches (documents), deliveries (projects), missions, reports and reviews (documents of the mission), tickets, decisions, benches, research, product and architecture (documents of the team) live in Linear. `work/` is gone; a repository keeps `nanofactory.toml` (workspace, team, branch patterns, check command), seeded by the layer.
+- **One team per repository**; Linear numbers every issue (`FOR-12`). The "one writer per number" rule of 0.3.0 goes away.
+- **Labels**: the exclusive groups `Kind` (Mission, Decision, Bench, Defect, Risk, Debt, Task, Request, Question) and `Mode` (afk, hitl), and the review labels `review:fs` … `review:data`. Fields with no native home are a `toml nanofactory` block at the top of a description.
+- **Statuses**: each team adds `Triage`, `In Review`, `Human` and `Problem`. A decision is `In Review` (proposed), `Done` (accepted), `Canceled` (rejected) or `Duplicate` of its successor (superseded).
+- **Tickets and missions.** The ticket is the unit of work: what to do, where, and its acceptance (runnable checks); it is `Todo` only when that acceptance is written. A mission is the brief that gives one or more `Todo` tickets (its sub-issues) to an agent: why they go together, a budget for all sessions, a scope, the mode, the review triggers, when to stop. A mission may take several sessions and is resumed from its last `[handover]`. Each ticket closes with its own `[done]`, or goes back to `Backlog`.
+- **Drives**: the documents attached to a team, an initiative, a project, a mission or a ticket are that level's drive, with title prefixes (`Deliverable:`, `Spec:`, `Note:` …), a rule of who writes each, deliverables cited in `[done]` and in the report, a `Delivery summary` when a delivery ends, and templates `deliverable.md` and `delivery-summary.md`.
+- **Scope instead of `touches`**: `scope` in words and `areas` as landmarks. The orchestrator runs missions side by side when their scopes plainly differ; before a merge, the reviewer, the orchestrator or the owner compares the changed files with the scope.
+- **The write protocol** (`.nanofactory/protocol.md`): every event is written to Linear before the agent goes on and read back; what concerns the mission on the mission, what concerns a ticket on the ticket; append-only comments with a prefix (`[claim]`, `[resume]`, `[step]`, `[blocked]`, `[handover]`, `[done]`, `[merged]`, `[answer]`, `[amended]`, `[delta]`, `[audit]`); the order of writes with git; what to do when Linear cannot be written; the moves only the owner makes.
+- **New skill `nf-audit`**: compares Linear with git and GitHub against 25 rules, fixes alone only three (a merge not recorded, a closed pull request, a CI result now known).
+- **New skill `nf-setup`**: prepares a team (labels, `Product` and `Architecture` documents, `nanofactory.toml`), lists what the owner must create (statuses, views), and imports a `work/` folder of 0.3.0 with its identifiers kept in the titles.
+- **The seven skills** read and write Linear; templates are the bodies of Linear descriptions and documents.
+- **`.nanofactory/check.py`** now validates `nanofactory.toml` and refuses a leftover `work/` (except `work/archive/`).
+- **Kept from 0.3.0**: the branch as the claim, the budget, the targeted review, the bench, `nf-orchestrate` and its merge rule (now with a scope check; a merge is recorded by `[merged]`).
+- **No more portability** to the Minifactory model: Nanofactory is a framework of its own.
+
 ## 0.3.0
 
 Built for an orchestrator that runs several agents in parallel (Nanofactory DEC-0006). Migration from 0.2.0: [`migrations/README.md`](migrations/README.md).

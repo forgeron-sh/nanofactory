@@ -10,7 +10,7 @@ size_means = "Rewrites the method, the skills and the templates; a migration for
 review_if = "Two missions conflict on a shared file despite the rule, or the orchestrator merges a mission the merge rule excludes."
 from = "human"
 superseded_by = ""
-amended_by = []
+amended_by = ["DEC-0007"]
 +++
 
 ## Context

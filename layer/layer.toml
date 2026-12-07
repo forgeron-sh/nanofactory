@@ -88,5 +88,11 @@ ownership = "managed"
 [files.".nanofactory/templates/ticket.md"]
 ownership = "managed"
 
+[files.".nanofactory/templates/deliverable.md"]
+ownership = "managed"
+
+[files.".nanofactory/templates/delivery-summary.md"]
+ownership = "managed"
+
 [files."nanofactory.toml"]
 ownership = "seeded"

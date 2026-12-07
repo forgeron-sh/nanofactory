@@ -32,7 +32,7 @@ Note the time. The `budget` counts all sessions: what is left is `budget` minus 
 ## Work, ticket by ticket
 
 - Take the tickets in the order the brief gives, or the order that makes sense. For each: set it `In Progress`; tests first where there is behaviour (a commit of tests, then a commit of code); then its acceptance, check by check.
-- When a ticket's acceptance holds: the comment `[done]` on the ticket (`mission`, `commit`, `checks`), then the ticket `Done`.
+- When a ticket's acceptance holds: the comment `[done]` on the ticket (`mission`, `commit`, `checks`, `deliverables`), then the ticket `Done`.
 - A result that concerns one ticket is a `[step]` on that ticket; a result that concerns the mission (the repository's check green on the whole, the pull request opened, a change outside the scope and why) is a `[step]` on the mission. Three to eight comments per mission in all, not one per command.
 - Run the repository's check (`check.command`) and `python3 .nanofactory/check.py` locally before each push.
 - Stay within the `scope`. If a ticket needs more, do it, say why in a `[step]` on the mission, and keep it for the report's `deviations`.
@@ -40,6 +40,7 @@ Note the time. The `budget` counts all sessions: what is left is `budget` minus 
 - Write only your own records: the mission, its documents and comments, its tickets, the tickets you create. Never a project, an initiative, a pitch, `Product` or `Architecture`: if one is false, say so in the report. Never add a ticket to the mission: a new need is a ticket in `Triage`.
 - Never edit the mission's description, nor a ticket's acceptance: if one is wrong, that is a `[blocked]`.
 - Stop and ask only on the cases of `METHOD.md` section 6: a `Question` ticket that *blocks* the mission if the question outlives the session, the comment `[blocked]` on the mission (`question`, `options`, `needs`, `ticket`), status `Human`. For the rest, decide and note it in a `[step]`.
+- **Deliverables.** A document the work produces (an analysis, a spec, a guide, notes) goes in the drive it belongs to (`METHOD.md` section 2, Drives): on the ticket when it is proper to one ticket, on the mission otherwise, or added to the project's drive when it serves the whole delivery. From `.nanofactory/templates/deliverable.md`, with its title prefix. Never edit a project or team document you did not create. A file that is not text stays in git; the document links to its commit.
 - A non-blocking finding becomes a ticket at once: search first that it does not exist (`list_issues` with `query`), then create it in `Triage`, with its kind, the description of `.nanofactory/templates/ticket.md` (`source` = this mission), *related to* the mission and to the ticket it concerns, no project. Keep its identifier for the report. Go on.
 
 ## End of a session that does not close the mission
@@ -58,7 +59,7 @@ Open the pull request, comment `[step]` on the mission with `result: review aske
 4. List the files the pull request changes that are outside the `areas` (`gh api repos/{owner}/{repo}/pulls/{n}/files`); each must be in `deviations` with why.
 5. Write the `Report` document of the mission from `.nanofactory/templates/report.md`, with every field.
 6. Go through checklist B line by line.
-7. On the mission: the link to the pull request, the comment `[done]` (`pull_request`, `commit`, `ci`, `report`, `tickets`, `tickets_created`, `outside_areas`), status `Done`. Read it back.
+7. On the mission: the link to the pull request, the comment `[done]` (`pull_request`, `commit`, `ci`, `report`, `tickets`, `tickets_created`, `deliverables`, `outside_areas`), status `Done`. Read it back.
 8. Run `nf-audit` on this mission. Fix what it reports before you hand back.
 9. Merge only under the rule of `METHOD.md` section 10, and then write `[merged]`.
 

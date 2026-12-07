@@ -15,6 +15,7 @@ not_verified = []           # what was not checked
 tickets = []                # each ticket and its outcome: "FOR-7 done", "FOR-8 backlog: why"
 deviations = []             # changes outside the scope and why, tests changed after their commit, other departures
 tickets_created = []        # identifiers of the tickets this mission created
+deliverables = []           # documents produced, each "title (drive)", e.g. "Deliverable: config format (FOR-7)"
 pull_request = ""           # URL
 commit = ""                 # head commit of the pull request when the mission closed
 ```

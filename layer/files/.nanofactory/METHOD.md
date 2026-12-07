@@ -49,6 +49,20 @@ Everything else is in Linear, in the repository's **team** (one team per reposit
 | Product, architecture | documents of the team, titled `Product` and `Architecture` | — |
 | Plan | the project `In Progress` and three views | — |
 
+### Drives
+
+The documents attached to a level are that level's **drive**: where its deliverables and notes live. Linear attaches a document to a team, an initiative, a project or an issue; documents are Markdown. A file that is not text (an image, an archive, a PDF) stays in git or where it was made, and the document links to it (to a commit, not to a branch).
+
+| Drive | What goes there | Who writes |
+| --- | --- | --- |
+| **Team**: the repository as a whole | `Product`, `Architecture`, `Research: ...`, lasting guides | planning; a mission only through the delta of an accepted decision |
+| **Initiative** | pitches, studies, measures | planning |
+| **Project**: the delivery | the delivery's deliverables (specs, release notes, guides, summaries), and the `Delivery summary` written when it ends | planning; a mission may **add** a deliverable, never edit a document it did not create |
+| **Mission** | `Report`, `Review`, working notes, intermediate deliverables | the mission |
+| **Ticket** | a deliverable proper to that ticket: an analysis, a diagnosis, a comparison | the mission that works the ticket |
+
+A document's title starts with what it is: `Deliverable: ...`, `Spec: ...`, `Note: ...`, `Research: ...`, `Pitch: ...`; `Product`, `Architecture`, `Report`, `Review`, `Frame`, `Rounds` and `Delivery summary` are fixed titles. A deliverable is cited in the `[done]` of the ticket or mission that produced it, and in the report's `deliverables`. When a delivery ends, planning moves the deliverables of its missions that outlive the delivery to the project's or the team's drive; working notes stay with their mission.
+
 The templates of `.nanofactory/templates/` are the bodies to write in those descriptions and documents; the HTML comment that opens each one is guidance, not to be copied. `nf-setup` prepares a team; `nf-audit` checks it.
 
 ## 3. The entities
@@ -189,6 +203,7 @@ The `Report` document opens with a `toml nanofactory` block, so that an orchestr
 | `tickets` | the mission's tickets and what became of each: `FOR-n done`, or `FOR-n backlog` with why |
 | `deviations` | changes outside the scope and why, tests changed after their commit, other departures from the brief |
 | `tickets_created` | identifiers of the tickets the mission created |
+| `deliverables` | the documents the mission produced, each as `title (drive)` |
 | `pull_request` | the URL of the pull request |
 | `commit` | the head commit of the pull request when the mission closed |
 

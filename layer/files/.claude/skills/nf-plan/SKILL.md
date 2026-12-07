@@ -5,7 +5,7 @@ description: Keep the plan true in Linear (Nanofactory method): initiatives, pit
 
 # Plan with Nanofactory
 
-Read `.nanofactory/METHOD.md` sections 3, 4 and 8 and `.nanofactory/protocol.md` first if they are not in context. `nanofactory.toml` gives the workspace and the team. Planning is the only writer of projects, initiatives, pitches, `Product` and `Architecture`.
+Read `.nanofactory/METHOD.md` sections 3, 4 and 8 and `.nanofactory/protocol.md` first if they are not in context. `nanofactory.toml` gives the workspace and the team. Planning is the only writer of projects, initiatives, pitches, `Product`, `Architecture` and the drives of the team, the initiatives and the projects (missions may only add deliverables to a project's drive).
 
 ## Keep the plan true
 
@@ -26,8 +26,9 @@ When the owner has moved a decision to `Done` and its `## Delta` is not empty: a
 1. Check each exit criterion with evidence. If one fails, say so; do not lower it without the owner.
 2. Read the `Report` documents of its missions: minutes against budget, `cause`, `blocking`, `budget_exceeded`. If a cause repeats, propose a decision on the method (`nf-decide`).
 3. Run `nf-audit` on the team; what it reports is fixed or listed for the owner.
-4. Write the last project status update, set the project `Completed`, and write the initiative's `current` if it moved, with its source.
-5. Sort the triage (below), then propose the next delivery.
+4. Gather the drive: the deliverables of its missions and tickets (the reports' `deliverables`) that outlive the delivery are moved to the project's drive, or to the team's when they hold for the whole repository (`save_document` with the new parent); working notes stay with their mission. Write the project's `Delivery summary` from `.nanofactory/templates/delivery-summary.md`.
+5. Write the last project status update, set the project `Completed`, and write the initiative's `current` if it moved, with its source.
+6. Sort the triage (below), then propose the next delivery.
 
 ## Sort the triage
 

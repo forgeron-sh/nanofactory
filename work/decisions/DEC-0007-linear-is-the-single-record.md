@@ -26,6 +26,7 @@ The owner decided on 2026-12-07:
 5. The agent reports where it stands in comments: on the mission for the mission as a whole, on a ticket for what concerns that ticket; the report is on the mission.
 6. The ticket is the unit of work: it says what to do and how to check it. A mission is the brief that gives one or more tickets to an agent; it may take several sessions and can be resumed.
 7. A mission has a scope described in words, not a list of files; going beyond it is checked before the merge.
+8. Each level has a drive: the documents attached to the team, an initiative, a project, a mission or a ticket hold its deliverables.
 
 The connector, read on 2026-12-07, can create and update issues (relations, parent, links), projects, milestones, initiatives, status updates, documents attached to a team, project, initiative or issue, labels and label groups, and comments. It cannot create teams, workflow statuses, views or templates: those are set up once by the owner.
 
@@ -42,11 +43,12 @@ Layer 0.4.0, described in `.nanofactory/METHOD.md` and `.nanofactory/protocol.md
 7. **The branch is still the claim.** A mission is taken when its branch `mis/<ID>-slug` exists on `origin`; the issue moves to `In Progress` right after the push. A later session resumes it from the last `[handover]`, with `[resume]`; one session at a time.
 8. **Tickets and briefs.** A ticket is `Todo` only when its acceptance is written and runnable; only `Todo` tickets go into a mission. The mission does not describe the work again: it gives its tickets, why they go together, a budget for all sessions, a `scope` in words with `areas` as landmarks, the mode, the review triggers, and when to stop. Each ticket closes with its own `[done]`, or goes back to `Backlog` with a `[handover]`.
 9. **Scope, not touches.** The file list `touches` is replaced by the scope. The orchestrator runs missions side by side only when their scopes plainly concern different parts of the code. Before a merge, someone other than the coding agent compares the changed files with the scope: the reviewer, the orchestrator, or the owner; a large or unjustified overflow is never merged by the orchestrator.
-10. **A mission writes only its own records**: its issue, its documents, its comments, the tickets it creates or closes. Projects, initiatives, product and architecture are written by planning.
-11. **nf-audit** compares Linear with git and GitHub (branches, pull requests, CI) and lists every drift, with the fix. It runs at each orchestrator cycle, at the end of each mission and each delivery. It may fix alone only the drifts of protocol section 7.
-12. **nf-setup** prepares a team (labels, documents, `nanofactory.toml`) and imports an existing `work/` folder, old identifiers kept at the start of titles.
-13. **`.nanofactory/check.py`** now validates `nanofactory.toml` and refuses a leftover `work/` method folder.
-14. **Agent identity.** Until the agent has a Linear user of its own, its actions carry the owner's name: the conventions of protocol section 6 (never accept a decision, never start a delivery or an initiative) cannot be proved by history, only by the comments' prefixes.
+10. **Drives.** The documents attached to a level are its drive: team (product, architecture, research, lasting guides), initiative (pitches, studies), project (the delivery's deliverables and its `Delivery summary`), mission (report, review, working notes), ticket (a deliverable proper to it). Titles start with what the document is (`Deliverable:`, `Spec:`, `Note:` …). A mission writes the drives of its mission and its tickets, and may add, never edit, a deliverable in its project's drive; planning writes the others and, when a delivery ends, moves what outlives it up. Files that are not text stay in git, linked by commit.
+11. **A mission writes only its own records**: its issue, its documents, its comments, the tickets it creates or closes. Projects, initiatives, product and architecture are written by planning.
+12. **nf-audit** compares Linear with git and GitHub (branches, pull requests, CI) and lists every drift, with the fix. It runs at each orchestrator cycle, at the end of each mission and each delivery. It may fix alone only the drifts of protocol section 7.
+13. **nf-setup** prepares a team (labels, documents, `nanofactory.toml`) and imports an existing `work/` folder, old identifiers kept at the start of titles.
+14. **`.nanofactory/check.py`** now validates `nanofactory.toml` and refuses a leftover `work/` method folder.
+15. **Agent identity.** Until the agent has a Linear user of its own, its actions carry the owner's name: the conventions of protocol section 6 (never accept a decision, never start a delivery or an initiative) cannot be proved by history, only by the comments' prefixes.
 
 It supersedes DEC-0001 and DEC-0005, and amends DEC-0006 (points 1, 2, 3 and 7 are replaced by Linear; scheduling on disjoint `touches` becomes scheduling on separate scopes; the branch claim, the budget, `nf-orchestrate` and the merge rule hold, the merge rule with a scope check).
 

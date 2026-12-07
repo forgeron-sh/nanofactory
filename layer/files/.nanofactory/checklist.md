@@ -38,7 +38,8 @@ Most blocked missions in the repositories this method comes from were blocked by
 - [ ] Non-blocking findings are tickets in `Triage`, *related to* the mission.
 - [ ] The targeted review, if any, is `valid`, or a human accepted the remaining findings.
 - [ ] The `Report` document has its complete fields block (`.nanofactory/templates/report.md`).
+- [ ] Every deliverable is a document in the drive it belongs to, with its title prefix, and is cited in the `[done]` and the report's `deliverables`; a file that is not text is in git and linked by commit.
 - [ ] The mission carries `[claim]` (and a `[resume]` per later session), its `[step]` and its `[done]`; each ticket carries what concerns it; all with their required lines (`protocol.md` section 2).
-- [ ] The mission wrote no record of planning: no project, initiative, pitch, `Product` or `Architecture`.
+- [ ] The mission wrote no record of planning: no project, initiative, pitch, `Product` or `Architecture`, and edited no project or team document it did not create.
 - [ ] `nf-audit` on this mission prints nothing.
 - [ ] The pull request names the mission's identifier and its tickets, and says what was verified and what was not.

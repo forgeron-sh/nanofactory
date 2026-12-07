@@ -9,12 +9,12 @@ Read `.nanofactory/protocol.md` (sections 2, 6 and 7) first if it is not in cont
 
 ## Scope
 
-- **A mission** (`nf-audit FOR-12`): rules M1 to M15 on that issue, and its tickets, and T2 on the questions that block it.
+- **A mission** (`nf-audit FOR-12`): rules M1 to M16 on that issue, and its tickets, and T2 on the questions that block it.
 - **The team** (default): every rule, on the active project's missions, on the missions not `Done` or `Canceled` of any project, on the triage, and on the decisions changed since the last project status update.
 
 ## What to read
 
-- Linear: `list_issues` (team, project, state, label), `get_issue`, `list_comments`, `list_documents` (issue), `list_projects`, `get_status_updates`, `list_issue_statuses`, `list_issue_labels`.
+- Linear: `list_issues` (team, project, state, label), `get_issue` (with the fields `documents`, `relations`, `links`, `stateHistory`), `list_comments`, `get_document`, `get_project` (with `includeResources`, for the project's drive), `list_documents` (team, project, initiative), `list_projects`, `get_status_updates`, `list_issue_statuses`, `list_issue_labels`.
 - Git and GitHub: `git ls-remote --heads origin` for the branches; `gh api repos/{owner}/{repo}/pulls?state=all&head={owner}:{branch}` for each mission's pull request; `gh api repos/{owner}/{repo}/commits/{sha}/check-runs` for CI.
 - The repository: `python3 .nanofactory/check.py` (rule A2).
 

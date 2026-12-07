@@ -34,7 +34,7 @@ When the owner has moved a decision to `Done` and its `## Delta` is not empty: a
 For each issue of the team in `Triage`:
 
 1. Check its kind and its priority.
-2. Set its status: `Backlog` (worth doing later), `Todo` with a mission of the next delivery as its parent, `Canceled` (with a comment of one line saying why), or `Duplicate` of the issue it repeats.
+2. Set its status: `Backlog` (worth doing, not ready or not for now), `Todo` (ready: its acceptance is written and runnable, and it belongs to the active or the next delivery's project), `Canceled` (with a comment of one line saying why), or `Duplicate` of the issue it repeats. Making a ticket ready means writing its acceptance: do it when the answer is known, otherwise it stays `Backlog` until a pitch, a bench or the owner settles it. Grouping `Todo` tickets into missions is `nf-next`'s work.
 3. A ticket that needs shaping is *related to* a pitch's initiative or a bench.
 
 A `Question` is answered where it binds future work: a decision, the `Product` or `Architecture` document, or another ticket; then the comment `[answer]` and `Done`.

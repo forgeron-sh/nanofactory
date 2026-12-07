@@ -39,7 +39,7 @@ Import into the team, in this order, so that relations can point to what already
 | `pitches/PIT-*` | documents `Pitch: [PIT-nnnn] title` of their initiative |
 | `deliveries/DLV-*` | projects `[DLV-nnnn] title`, with their status; at most one `In Progress`, and only if it was `active` |
 | `tickets/*` and `tickets/triage/*` | issues of the ticket kinds, titled `[DEF-nnnn] title` (triage tickets have no old id); their status; QST `open` → `Backlog`, `answered`/`assumed` → `Done` with an `[answer]` comment |
-| `missions/MIS-*/mission.md` | issues of kind `Mission`, titled `[MIS-nnnn] title`, in their project; `depends_on` → *blocked by*, `closes` → sub-issues, `decided` → the new identifiers |
+| `missions/MIS-*/mission.md` | issues of kind `Mission`, titled `[MIS-nnnn] title`, in their project; `depends_on` → *blocked by*, `closes` → sub-issues, `decided` → the new identifiers, `touches` → `areas` with a `scope` written from them. A mission not yet started whose contract describes the work itself is split: its goal and acceptance become a `Task` ticket, its sub-issue; the rest stays the brief. Done missions are imported as they are: history |
 | `missions/MIS-*/report.md`, `review.md` | documents `Report` and `Review` of the mission |
 | `benches/BEN-*` | issues of kind `Bench`, documents `Frame` and `Rounds`; the `try/` folder stays in git history |
 | `plan.md`, `archive/`, `nanofactory.toml` | not imported: `plan.md` is the projects' statuses; the archive stays in git history |

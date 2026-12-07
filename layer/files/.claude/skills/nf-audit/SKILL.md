@@ -9,7 +9,7 @@ Read `.nanofactory/protocol.md` (sections 2, 6 and 7) first if it is not in cont
 
 ## Scope
 
-- **A mission** (`nf-audit FOR-12`): rules M1 to M12 on that issue, and T2 on the questions that block it.
+- **A mission** (`nf-audit FOR-12`): rules M1 to M15 on that issue, and its tickets, and T2 on the questions that block it.
 - **The team** (default): every rule, on the active project's missions, on the missions not `Done` or `Canceled` of any project, on the triage, and on the decisions changed since the last project status update.
 
 ## What to read
@@ -22,14 +22,14 @@ Parse each `toml nanofactory` block as TOML; a block that does not parse is a dr
 
 ## What you may fix alone
 
-Only M7, M8 and M12, exactly as protocol section 7 says, each with an `[audit]` comment (`rule`, `found`, `fixed`) besides the fix itself. Read each fixed issue back. Everything else is reported: never move a status, edit a description or create an issue to make a rule pass.
+Only M9, M10 and M15, exactly as protocol section 7 says, each with an `[audit]` comment (`rule`, `found`, `fixed`) besides the fix itself. Read each fixed issue back. Everything else is reported: never move a status, edit a description or create an issue to make a rule pass.
 
 ## Output
 
 One line per drift, sorted by rule:
 
 ```
-M4 FOR-12: In Progress without a [claim] comment → the agent that holds mis/FOR-12-parse-config writes it, or the owner sets Todo
+M5 FOR-12: In Progress without a [claim] comment → the agent that holds mis/FOR-12-parse-config writes it, or the owner sets Todo
 ```
 
 Then one line per fix made. Nothing at all when the record is true. Tell the owner, or the orchestrator, how many drifts remain and which wait on a person.

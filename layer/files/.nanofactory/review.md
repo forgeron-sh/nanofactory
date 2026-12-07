@@ -10,16 +10,17 @@ Only when the mission carries at least one review label (`review:fs`, `review:se
 
 ## Who
 
-A fresh session or a sub-agent that did not write the code. It gets the contract (the mission issue's description) and the diff of the pull request. It may read the `Report` document afterwards, to compare, but it starts from the code.
+A fresh session or a sub-agent that did not write the code. It gets the brief (the mission issue's description), its tickets, and the diff of the pull request. It may read the `Report` document afterwards, to compare, but it starts from the code.
 
-The reviewer never edits code, tests, the contract or the mission's status. It writes one document, `Review`, attached to the mission issue (a second round appends to it).
+The reviewer never edits code, tests, the brief, the tickets or the mission's status. It writes one document, `Review`, attached to the mission issue (a second round appends to it).
 
 ## How
 
-1. Read the riskiest invariant the contract names. If there is none, write one from the triggers before starting.
+1. Read the riskiest invariant the brief names. If there is none, write one from the triggers before starting.
 2. Try to break it. Write the attempts as tests or commands, in a temporary directory. **Never touch files outside the repository and the temporary directory**, and never system files.
 3. Then read the rest of the diff once against the triggers.
-4. Write the verdict.
+4. Compare the files the diff changes with the mission's `scope` and `areas`, and with the `deviations` the author gave: a change outside the scope that is large or not justified is a finding (blocking only if it breaks the invariant or a trigger; otherwise non-blocking, for the owner to weigh).
+5. Write the verdict.
 
 ## What blocks
 
@@ -49,6 +50,9 @@ One sentence.
 
 ## Attempts
 What was tried, and the result of each.
+
+## Scope
+Within the scope, or what goes beyond it and whether it is justified.
 
 ## Blocking
 B1. Scenario: input or state → wrong result. Where. The failing test.

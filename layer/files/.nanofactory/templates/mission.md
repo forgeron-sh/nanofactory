@@ -1,31 +1,25 @@
-<!-- Template of a mission: the description of an issue of kind Mission, in the project In Progress.
-     Native: Mode label (afk | hitl), review labels (review:fs ...), "blocked by" the missions it depends on,
-     sub-issues = the tickets it closes. The identifier (FOR-n) is Linear's. Nobody edits this once it runs. -->
+<!-- Template of a mission: the brief of an agent, as the description of an issue of kind Mission in the project In Progress.
+     It does not describe the work again: its tickets do. Its tickets are its sub-issues (at least one, all Todo).
+     Native: Mode label (afk | hitl), review labels (review:fs ...), "blocked by" the missions it depends on.
+     The identifier (FOR-n) is Linear's. Nobody edits this once it runs. -->
 ```toml nanofactory
-budget = 120                # minutes of agent time; past it, stop: Problem
-touches = []                # indicative: files and folders expected to change
+budget = 120                # minutes of agent time, all sessions together; past it, stop: Problem
+scope = "The part of the code this mission may change, in words."
+areas = []                  # landmarks that locate the scope: paths or modules, not a closed list
 decided = []                # accepted decisions it applies, e.g. ["FOR-3"]
 ```
 
 ## Why
 
-How this mission serves the delivery, in two or three sentences.
+How this set of tickets serves the delivery, and why they go together, in two or three sentences.
 
-## Context
+## Tickets
 
-What to read before starting, besides the decisions: documents, files, issues.
-
-## Goal
-
-The behaviour that will exist when the mission is done.
+The order in which to take them, if it matters, and what links them. Their content is in the tickets.
 
 ## Out of scope
 
-What a reasonable agent might do here and must not.
-
-## Acceptance
-
-- [ ] A check that is a command or an observation, runnable today.
+What a reasonable agent might do here and must not, beyond what the tickets already exclude.
 
 ## Riskiest invariant
 
@@ -37,4 +31,4 @@ Only in `hitl` mode: the decision a person must take, and what the agent does be
 
 ## Stop when
 
-What done looks like, and what makes the agent stop early (the budget always does).
+What done looks like for the whole mission (every ticket done, the repository's check green), and what makes the agent stop early (the budget always does).

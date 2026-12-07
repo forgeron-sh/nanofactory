@@ -1,0 +1,14 @@
+# Nanofactory: where this repository's work lives (.nanofactory/METHOD.md section 2).
+# Seeded by the layer: it belongs to the repository. Fill it with the skill nf-setup,
+# then `python3 .nanofactory/check.py` must print nothing.
+
+[linear]
+workspace = ""                   # URL key of the Linear workspace, e.g. "forgeronsh"
+team = ""                        # key of this repository's team, e.g. "FOR"
+
+[git]
+mission_branch = "mis/{id}-{slug}"     # {id} = the mission's Linear identifier; pushing it claims the mission
+bench_branch = "bench/{id}-{slug}"
+
+[check]
+command = ""                     # the repository's own check, run before every push

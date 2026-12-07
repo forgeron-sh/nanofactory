@@ -1,14 +1,12 @@
-+++
-id = "DLV-nnnn"
-title = "A goal, in a few words"
-status = "draft"            # draft | planned | active | review | done | abandoned
+<!-- Template of a delivery: the description of a Linear project led by the team, in its initiative.
+     Status: Backlog (draft), Planned (cites an accepted decision), In Progress (the owner's go: the active delivery),
+     Completed, Canceled. The appetite is the project's target date. The missions are the project's issues of kind Mission. -->
+```toml nanofactory
 goal = "What is true when it is done, in one sentence."
-origin = "human"            # pitch | steward | human
-initiative = ""             # INI-nnnn, if it serves one
-plan = ""                   # the accepted decision that plans it
-appetite = "1 week"         # Nanofactory extension: past it, stop and re-plan
-# The missions of a delivery are those whose `delivery` field names it: no list here.
-+++
+origin = "human"            # pitch | human
+plan = ""                   # the accepted decision that plans it, e.g. "FOR-3"
+pitch = ""                  # the title of the pitch document, if any
+```
 
 ## Exit criteria
 

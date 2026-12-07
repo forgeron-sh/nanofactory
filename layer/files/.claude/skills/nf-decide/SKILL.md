@@ -1,11 +1,11 @@
 ---
 name: nf-decide
-description: Write a decision or a research entry (Nanofactory method). Use when two real options exist, when the owner asks to decide or record something, when a choice would change an accepted decision, or when something learnt must be kept with its sources. For a choice that needs measuring, use nf-bench first.
+description: Write a decision or a research entry in Linear (Nanofactory method). Use when two real options exist, when the owner asks to decide or record something, when a choice would change an accepted decision, or when something learnt must be kept with its sources. For a choice that needs measuring, use nf-bench first.
 ---
 
 # Decide, or learn first
 
-Read `.nanofactory/METHOD.md` section 3 first if it is not in context.
+Read `.nanofactory/METHOD.md` section 3 and `.nanofactory/protocol.md` first if they are not in context. `nanofactory.toml` gives the workspace and the team.
 
 ## Is the answer known?
 
@@ -15,16 +15,17 @@ Read `.nanofactory/METHOD.md` section 3 first if it is not in context.
 
 ## A research entry
 
-1. Copy `.nanofactory/templates/research.md` to `work/research/RES-nnnn-slug.md`, next `RES` number.
-2. Facts with their sources and dates; never a figure without its source. Set `checked` and `feeds`.
+1. Search the team's documents for an existing entry on the same question; update it rather than write a second one.
+2. A document of the team titled `Research: ...`, from `.nanofactory/templates/research.md`.
+3. Facts with their sources and dates; never a figure without its source. Set `checked` and `feeds`.
 
 ## A decision
 
-1. Copy `.nanofactory/templates/decision.md` to `work/decisions/DEC-nnnn-slug.md`, next `DEC` number.
-2. Context, decision, options set aside with their reason, consequences; `kind`, `gain`, `risk`, `size`, `review_if`, `from`.
-3. Write the `## Delta`: the entries of `work/product.md` and `work/architecture.md` it adds, changes or removes. Apply it only when the decision is accepted, in the same pull request.
-4. Leave `status = "proposed"`. Only a human accepts, rejects or supersedes.
-5. When it replaces an accepted decision, say so in the context; the old one gets `superseded_by` (or `amended_by`) when the new one is accepted, by the human.
-6. Never rewrite the body of an accepted decision.
+1. Search the team's issues of kind `Decision` for one on the same subject.
+2. An issue of kind `Decision`, status `In Review`, description from `.nanofactory/templates/decision.md`: context, decision, options set aside with their reason, consequences; the fields `kind`, `gain`, `risk`, `size`, `size_means`, `review_if`, `from`.
+3. Write the `## Delta`: the entries of the `Product` and `Architecture` documents it adds, changes or removes. Planning applies it once the decision is accepted.
+4. When it comes from a bench, a question or a ticket, relate it to that issue.
+5. When it replaces or amends an accepted decision, say so in the context and relate it to that decision. The owner marks the old one `Duplicate` of the new one when it is superseded; an amended one gets an `[amended]` comment from planning.
+6. Leave it `In Review`. Only the owner accepts (`Done`), rejects (`Canceled`) or supersedes it. You may edit it while it is `In Review`; never once it is accepted.
 
-Tell the owner, in a few lines, what is proposed and what they must decide.
+Tell the owner, in a few lines, the decision's identifier, what is proposed and what they must decide.

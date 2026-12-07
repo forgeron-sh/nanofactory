@@ -1,141 +1,179 @@
 # Nanofactory: the method
 
-Nanofactory is the Minifactory work model kept in plain files. There is no CLI, no server and no tool to install beyond a check script. It is a temporary base: entities, prefixes, field names and states are those of Minifactory's accepted decisions (`forgeron-sh/minifactory`, `work/decisions/`), so that a repository can move to Minifactory later by importing its `work/` folder.
+Nanofactory is a work method for a repository built by an owner and agents. The work lives in **Linear**; the code lives in git. There is no CLI and no server: the agent reads and writes Linear through its connector, and follows a written protocol so that Linear is always true.
 
-The method aims for speed with agents working in parallel. It keeps rigour where the evidence shows it pays: written decisions, short mission contracts, measured choices (the bench), and an independent review of risky changes only. Git is the database and the lock: every rule below exists so that parallel agents never write the same file.
+The method aims for speed with agents working in parallel. It keeps rigour where it pays: written decisions, short mission contracts, measured choices (the bench), an independent review of risky changes only, and a record that is never behind the work.
 
 Managed by the `nanofactory` layer: do not edit the files of `.nanofactory/` in a repository; change them in `forgeron-sh/nanofactory` and update the layer.
 
 ## 1. Principles
 
-1. **One agent per mission.** The same session codes, checks and closes the mission. A second agent appears only for a targeted review (section 7). An orchestrator may run several missions at once (section 10).
-2. **One gate: the repository's check, in CI**, plus `.nanofactory/check.py` on `work/` and the checklist at the end of a mission (`checklist.md`).
-3. **Decisions are the authority.** An `accepted` decision wins over any other document. A `proposed` one is not settled. Only a human accepts, rejects or supersedes a decision.
-4. **The right mission before the mission done right.** Every mission belongs to the active delivery; every delivery serves an initiative or a ticket the owner chose.
-5. **A mission writes only its own files**: its folder, the code, and the tickets it creates or closes. Shared files (`plan.md`, deliveries, `product.md`, `architecture.md`) are written by planning, never by a mission. Two missions in parallel therefore never conflict on `work/`.
-6. **One writer per number.** Mission numbers are assigned when the contract is written; ticket numbers when the ticket is sorted (section 3).
-7. **Tracking travels with the code.** Statuses, report and ticket states change in the same pull request as the code.
-8. **Nothing accumulates unread.** Non-blocking findings become tickets in triage, sorted when a delivery ends.
+1. **Linear is the record.** What is not in Linear did not happen. Every event of a mission is written there before the agent goes on (`protocol.md`).
+2. **One agent per mission.** The same session codes, checks and closes the mission. A second agent appears only for a targeted review (section 7). An orchestrator may run several missions at once (section 10).
+3. **One gate: the repository's check, in CI**, plus the checklist at the end of a mission (`checklist.md`) and `nf-audit`, which compares Linear with git.
+4. **Decisions are the authority.** An accepted decision wins over any other document. A proposed one is not settled. Only the owner accepts, rejects or supersedes a decision.
+5. **The right mission before the mission done right.** Every mission belongs to the active delivery; every delivery serves an initiative or a ticket the owner chose.
+6. **A mission writes only its own records**: its issue, its documents, its comments, the tickets it creates or closes, and the code. Projects, initiatives, pitches, product and architecture are written by planning. Two missions in parallel therefore never write the same record.
+7. **Nothing accumulates unread.** Non-blocking findings become tickets in `Triage`, sorted when a delivery ends.
 
-## 2. The folders
+## 2. Where things are
 
-```
-work/
-  README.md                       how this repository applies the method (yours)
-  product.md                      Identity, glossary (TRM) and features (FEAT)
-  architecture.md                 components, conventions, pitfalls, libraries and tools (optional)
-  plan.md                         the initiatives and deliveries in order: what is active, what is next
-  initiatives/INI-nnnn-slug.md    a measured outcome over a period
-  pitches/PIT-nnnn-slug.md        a shaped proposal, before any mission (optional)
-  deliveries/DLV-nnnn-slug.md     a goal, its exit criteria
-  decisions/DEC-nnnn-slug.md
-  benches/BEN-nnnn-slug/          a measured choice between options
-  research/RES-nnnn-slug.md       what was learnt, with its sources
-  missions/MIS-nnnn-slug/         mission.md, report.md, review.md if reviewed
-  tickets/DEF-nnnn-slug.md        one file per ticket (DEF, RSK, DBT, TSK, REQ, QST)
-  tickets/triage/MIS-nnnn-slug.md tickets found during a mission, not numbered yet
-  archive/                        what a migration kept from an older system (optional)
+A repository holds its code and one file of the method, `nanofactory.toml` at its root:
+
+```toml
+[linear]
+workspace = "forgeronsh"         # URL key of the Linear workspace
+team = "FOR"                     # key of this repository's team
+
+[git]
+mission_branch = "mis/{id}-{slug}"
+bench_branch = "bench/{id}-{slug}"
+
+[check]
+command = "cargo xtask check"    # the repository's own check
 ```
 
-The templates are in `.nanofactory/templates/`. `.nanofactory/check.py` validates the folder (section 9).
+Everything else is in Linear, in the repository's **team** (one team per repository):
+
+| Entity | In Linear | Identifier |
+| --- | --- | --- |
+| Initiative | initiative | its name |
+| Pitch | document of the initiative, titled `Pitch: ...` | its title |
+| Delivery | project, led by the team | `P-FOR-n` |
+| Mission | issue of kind `Mission`, in its project | `FOR-n` |
+| Report, review | documents of the mission issue, titled `Report` and `Review` | — |
+| Ticket | issue of kind `Defect`, `Risk`, `Debt`, `Task`, `Request` or `Question` | `FOR-n` |
+| Decision | issue of kind `Decision` | `FOR-n` |
+| Bench | issue of kind `Bench`, with documents `Frame` and `Rounds` | `FOR-n` |
+| Research | document of the team, titled `Research: ...` | its title |
+| Product, architecture | documents of the team, titled `Product` and `Architecture` | — |
+| Plan | the project `In Progress` and three views | — |
+
+The templates of `.nanofactory/templates/` are the bodies to write in those descriptions and documents; the HTML comment that opens each one is guidance, not to be copied. `nf-setup` prepares a team; `nf-audit` checks it.
 
 ## 3. The entities
 
-All front matter is TOML between `+++` lines. Each prefix has its own counter, with at least four digits; the next number is the highest existing one plus one. A repository keeps the numbers it already has.
+### Labels
 
-Numbers have one writer each:
+Workspace labels, created by `nf-setup`:
 
-- **Missions**: the orchestrator, or the owner, assigns the number when the contract is written (`nf-next`). Parallel sessions never pick a number themselves.
-- **Tickets**: a ticket found during a mission is born without a number, in `work/tickets/triage/MIS-nnnn-slug.md` (the mission that found it, then a slug). It gets its number, and moves to `work/tickets/`, only when `nf-plan` sorts it. A ticket the owner or planning writes directly may be numbered at once, by that single writer.
-- **Decisions, deliveries, initiatives, pitches, benches, research**: written by planning or the owner, one at a time.
+- **`Kind`**, an exclusive group: `Mission`, `Decision`, `Bench`, `Defect`, `Risk`, `Debt`, `Task`, `Request`, `Question`. Every issue has exactly one.
+- **`Mode`**, an exclusive group: `afk` (the agent finishes alone), `hitl` (a person must take a named decision). Missions only.
+- **Review triggers**, plain labels: `review:fs`, `review:secrets`, `review:input`, `review:concurrency`, `review:contract`, `review:data` (section 7). Missions only.
 
-The chain is **Initiative > Pitch > Delivery > Mission > Ticket**. Pitches are optional: a delivery may come straight from the owner.
+The ticket types of earlier versions map one to one: DEF = `Defect`, RSK = `Risk`, DBT = `Debt`, TSK = `Task`, REQ = `Request`, QST = `Question`.
 
-| Entity | Prefix | States | Moves |
-| --- | --- | --- | --- |
-| Initiative | `INI` | `draft`, `planned`, `active`, `review`, `achieved`, `dropped` | `planned` cites an accepted decision; `active` is the owner's go |
-| Pitch | `PIT` | `idea`, `exploring`, `shaped`, `bet`, `dropped` | `bet` = the owner accepts the decision that authorises it; a bet creates a delivery |
-| Delivery | `DLV` | `draft`, `planned`, `active`, `review`, `done`, `abandoned` | `planned` cites an accepted decision; `active` is the owner's go |
-| Mission | `MIS` | `draft`, `ready`, `running`, `review`, `human`, `done`, `problem`, `abandoned` | the agent; `human` = waiting for a person |
-| Ticket | `DEF`, `RSK`, `DBT`, `TSK`, `REQ`, `QST` | `triage`, `backlog`, `shaping`, `planned`, `in_progress`, `done`, `wont_do` | `planned`, `in_progress` and `done` follow the mission that lists the ticket in `closes` |
-| Decision | `DEC` | `proposed`, `accepted`, `rejected`, `superseded` | only a human |
-| Bench | `BEN` | `asked`, `researching`, `trying`, `workshop`, `recommended`, `decided`, `dropped` | `workshop` = waiting for the owner |
-| Research | `RES` | `current`, `stale` | `stale` when its `checked` date is too old for what it feeds |
+### Fields
 
-**Initiative.** An outcome over a period, with a measure: `why`, `measure`, `target`, `current` (with its history), `period`, `plan` (the decision that plans it).
+What Linear has no field for is written in a fenced block at the top of the description, with the info string `toml nanofactory`:
 
-**Pitch.** A Shape Up proposal: problem, appetite, solution, rabbit holes, no-gos, the delta it would bring to `product.md`. Never missions inside a pitch.
+````markdown
+```toml nanofactory
+budget = 120
+touches = ["src/parser/"]
+decided = ["FOR-3"]
+```
+````
 
-**Delivery.** A goal and its exit criteria: `goal`, `origin` (`pitch`, `steward`, `human`), `initiative`, `plan`, an appetite. A delivery does not list its missions: they are the missions whose `delivery` field names it.
+`nf-audit` parses it: it must stay valid TOML.
 
-**Mission.** One pull request of one to a few hours of agent work, described by behaviour: `delivery`, `decided`, `closes` (tickets), `context`, `touches`. Nanofactory adds four fields the Minifactory model does not have: `mode` (`afk`: the agent finishes alone; `hitl`: a person must take a named decision), `review` (the triggers of section 7), `depends_on`, and `budget` (minutes of agent time; section 4).
+### Statuses
 
-**Ticket.** Work to do, one file: a bug (`DEF`), a risk (`RSK`), a debt (`DBT`), a task (`TSK`), a request (`REQ`) or a question (`QST`). Front matter: `id`, `title`, `status`, `priority` (`high`, `medium`, `low`, or empty), `source` (where it came from), `closed_by` (the mission that closed it); then a free body with the scenario, evidence and links. A question has its own states, `open`, `answered`, `assumed`, and a `blocking` flag; when it closes, its answer goes where it binds future work: a decision, an entry of `product.md` or `architecture.md`, or another ticket. A ticket in triage has `id = ""` and its type in `type`.
+Issue statuses of a team: the standard `Backlog`, `Todo`, `In Progress`, `Done`, `Canceled`, `Duplicate`, and four the owner adds once: `Triage`, `In Review`, `Human`, `Problem`.
 
-**Decision.** What is decided, why, what was set aside, and its consequences, with `kind` (`product`, `architecture`, `process`), `gain`, `risk`, `size` (`XS` to `XL`) and `size_means`, `review_if`, and `from` (a pitch, a bench, a question, a ticket, or the owner). A `## Delta` section lists the entries of `product.md` and `architecture.md` it adds (`+`), changes (`~`) or removes (`-`); they are applied by hand, in the same pull request, when the owner accepts it. An accepted decision is never rewritten: a later one supersedes or amends it.
+| Entity | Status in Linear |
+| --- | --- |
+| Mission | `Backlog` draft · `Todo` ready · `In Progress` running · `In Review` under targeted review · `Human` waiting for a person · `Problem` stopped (budget, review loop) · `Done` · `Canceled` abandoned |
+| Ticket | `Triage` found, not sorted · `Backlog` worth doing later · `Todo` planned in a mission · `In Progress` · `Done` · `Canceled` won't do · `Duplicate` |
+| Question | as a ticket; `Done` when answered or assumed (the comment `[answer]` says which and where it binds) |
+| Decision | `In Review` proposed · `Done` accepted · `Canceled` rejected · `Duplicate` superseded, with *duplicate of* its successor |
+| Bench | `Backlog` asked · `In Progress` researching or trying · `Human` workshop with the owner · `In Review` recommended · `Done` decided · `Canceled` dropped |
+| Delivery (project) | `Backlog` draft · `Planned` · `In Progress` active · `Completed` done · `Canceled` abandoned |
+| Initiative | `Proposed` draft · `Planned` · `Active` · `Completed` achieved · `Canceled` dropped |
 
-**Bench.** A rational choice between options, measured (section 5).
+**Owner-only moves**: a decision out of `In Review`; a project to `In Progress`; an initiative to `Active`; a pitch to `bet`. An agent never makes them.
 
-**Research.** What was learnt, so that nobody looks it up twice: `kind` (`benchmark`, `survey`, `study`, `watch`), sources with their date, `checked`, and `feeds` (what it is used by).
+### The chain
 
-**Product and architecture.** The current state of what the product is and how it is built. They change only through a decision's delta, or a question's answer.
+**Initiative > Pitch > Delivery > Mission > Ticket.** Pitches are optional.
+
+**Initiative.** An outcome over a period, with a measure. Fields: `why`, `measure`, `target`, `period`, `plan` (the decision that plans it). The value of `current` is an initiative status update whose first line is `current: <value> (<source>)`; its health says whether the trend is on track.
+
+**Pitch.** A Shape Up proposal, as a document of its initiative: problem, appetite, solution, rabbit holes, no-gos, the delta it would bring to `Product`. Its state (`idea`, `exploring`, `shaped`, `bet`, `dropped`) is in its fields block. A bet creates the delivery's project, which links the pitch.
+
+**Delivery.** A project led by the team: a goal and exit criteria (checkboxes in the description), fields `origin` (`pitch`, `human`) and `plan`, an appetite (the project's target date). It belongs to its initiative. Its missions are the issues of kind `Mission` in the project. Exactly one project per team is `In Progress`: the active delivery. Its progress is a project status update, written by planning.
+
+**Mission.** One pull request of one to a few hours of agent work, described by behaviour. Native: project, kind `Mission`, mode, review labels, *blocked by* (the missions it depends on), sub-issues (the tickets it closes). Fields: `budget` (minutes of agent time), `touches` (paths), `decided` (accepted decisions it applies). Its description is the contract: nobody edits it while the mission runs.
+
+**Report.** A document of the mission issue, titled `Report`, whose fields block is the telemetry of section 8.
+
+**Ticket.** Work to do: an issue of a ticket kind, with a priority (`High`, `Medium`, `Low`, or none). A ticket found during a mission is created in `Triage`, *related to* that mission. A question that blocks a mission *blocks* it. When a question closes, its answer goes where it binds future work: a decision, the `Product` or `Architecture` document, or another ticket.
+
+**Decision.** An issue of kind `Decision`: what is decided, why, what was set aside, consequences, and a `## Delta` of the `Product` and `Architecture` documents. Fields: `kind` (`product`, `architecture`, `process`), `gain`, `risk`, `size` (`XS` to `XL`), `size_means`, `review_if`, `from` (a pitch, a bench, a question, a ticket, or `human`). Planning applies the delta once the owner accepts it. An accepted decision is never edited: a later one supersedes it (*duplicate of*) or amends it (*related to*, and a comment `[amended]` on the older one).
+
+**Bench.** A measured choice between options (section 5).
+
+**Research.** A document of the team titled `Research: ...`: what was learnt, with sources and dates. Fields: `kind` (`benchmark`, `survey`, `study`, `watch`), `checked`, `feeds`. Stale when `checked` is too old for what it feeds.
+
+**Product and architecture.** Two documents of the team: what the product is (identity, glossary, features) and how it is built (components, conventions, pitfalls, libraries and tools). They change only through an accepted decision's delta, or a question's answer.
 
 ## 4. The cycle
 
-1. **Plan** (`nf-plan`): keep `plan.md` true. One delivery is `active`. Shape a pitch when a delivery needs one. When a delivery ends, sort the tickets in triage and read the reports.
-2. **Write the next mission** (`nf-next`): it serves the active delivery; it gets its number and a `budget`; lint it with checklist A; set it `ready`. In `hitl` mode, wait for the owner.
-3. **Claim** (`nf-run`): create the mission's branch on `origin` with one commit that sets `status = "running"`. The branch is the lock (section 10). If the push is rejected because the branch exists, another agent has the mission: stop.
-4. **Run** (`nf-run`): tests first where there is behaviour (a commit of tests, then the code). The repository's check passes locally. When the session time passes the `budget`, stop: write where you stand in the report, set `budget_exceeded = true` and `status = "problem"`, push, and hand over.
-5. **Review, only if a trigger applies** (`nf-review`): `review`, one pass by a fresh session, at most one round of fixes.
-6. **Close** (`nf-run`): checklist B, `report.md` with its front matter, `done`, the tickets in `closes` move with it, the pull request. CI is the gate. The merge follows the rule of section 10.
+1. **Plan** (`nf-plan`): keep the plan true. One project `In Progress` per team. Shape a pitch when a delivery needs one. When a delivery ends, sort `Triage` and read the reports.
+2. **Write the next mission** (`nf-next`): an issue in the active project; Linear gives its identifier. Lint it with checklist A; `Todo`. In `hitl` mode, `Backlog` until the owner says go.
+3. **Claim** (`nf-run`): push the mission's branch, then `In Progress`, assignee, comment `[claim]`. The branch is the lock (section 10).
+4. **Run** (`nf-run`): tests first where there is behaviour. The repository's check passes locally. A comment `[step]` for each result. Past the `budget`, stop: `[handover]`, report, `Problem`.
+5. **Review, only if a trigger applies** (`nf-review`): `In Review`, one pass by a fresh session, at most one round of fixes.
+6. **Close** (`nf-run`): checklist B, the `Report` document, the pull request, `Done`, comment `[done]`, the closed tickets `Done`. `nf-audit` on the mission prints nothing. The merge follows section 10 and is recorded by `[merged]`.
 
 A choice between real options goes through `nf-decide`. If it needs measuring, `nf-bench` first.
 
 ## 5. The bench
 
-A bench answers "which option?" with measures, not opinions. In `benches/BEN-nnnn-slug/`:
+A bench answers "which option?" with measures, not opinions. It is an issue of kind `Bench` with two documents:
 
-- `bench.md`: `kind` (`tech`, `product`, `process`), who asked and for what (`asked_by`, `for`), the problem, the constraints taken from decisions and `architecture.md`, the criteria weighted `must`, `high` or `low`;
-- `rounds.md`: one entry per workshop round with the owner (who, what, what it changes), appended, never rewritten;
-- `try/`: the script that measures, and one throwaway folder per option.
+- `Frame`: kind (`tech`, `product`, `process`), who asked and for what, the problem, the constraints taken from decisions and `Architecture`, the criteria weighted `must`, `high` or `low`, the options and their results;
+- `Rounds`: one entry per workshop round with the owner (who, what, what it changes), appended, never rewritten.
 
-The steps: **frame**; **research** (candidates that break a constraint are dropped; what is learnt becomes `RES` entries); **options** side by side; **try** the same small task with each option, measured by the same script; **workshop** with the owner; **recommend** one option with its confidence and evidence; **decide**: a `proposed` decision with `from = "BEN-nnnn"`, whose gain, risk and size come from the measures and whose delta writes the libraries, tools or conventions chosen.
+The measuring script and one throwaway folder per option live on the branch `bench/<ID>-slug`, linked from the issue.
+
+The steps: **frame**; **research** (candidates that break a constraint are dropped; what is learnt becomes `Research` documents); **options** side by side; **try** the same small task with each option, measured by the same script; **workshop** with the owner (`Human`); **recommend** one option with its confidence and evidence (`In Review`); **decide**: a decision with `from` naming the bench, whose gain, risk and size come from the measures. The bench is `Done` when the owner accepts it.
 
 ## 6. When to stop and ask
 
-The agent stops, writes the question (a `QST` ticket in triage when it outlives the session) and sets the mission `human`, when:
+The agent stops, writes a `[blocked]` comment (and a `Question` ticket that *blocks* the mission when the question outlives the session), and sets the mission `Human`, when:
 
-1. the work would change an `accepted` decision, or build on a `proposed` one;
+1. the work would change an accepted decision, or build on a proposed one;
 2. the work would change a public API, a contract's meaning, a data schema or a dependency rule;
 3. the acceptance is ambiguous, or two real options exist (that is a decision);
 4. the mission does not serve the active delivery;
 5. a targeted review still blocks after one round of fixes;
 6. the change needs a security trade-off, or accepts a risk.
 
-It also stops, with `problem`, when the `budget` is exceeded (section 4).
+It also stops, with `Problem`, when the `budget` is exceeded (section 4), and stops altogether when Linear cannot be written (`protocol.md` section 5).
 
 A file outside `touches` is not a reason to stop: for the agent running the mission, `touches` is indicative. Edit it if the mission needs it, and name the deviation in the report. (The orchestrator uses `touches` to decide what may run in parallel.)
 
 ## 7. The targeted review
 
-A second, fresh session reviews the mission only when its `review` field names a trigger:
+A second, fresh session reviews the mission only when it carries a review label:
 
-- `fs`: paths, archives, links, file deletion or overwriting;
-- `secrets`: credentials, tokens, anything that could print or send them;
-- `input`: parsing data that comes from outside;
-- `concurrency`: locks, caches and their keys, processes, parallel runs;
-- `contract`: a public API, a format or a schema that others rely on;
-- `data`: anything that can lose or corrupt user data.
+- `review:fs`: paths, archives, links, file deletion or overwriting;
+- `review:secrets`: credentials, tokens, anything that could print or send them;
+- `review:input`: parsing data that comes from outside;
+- `review:concurrency`: locks, caches and their keys, processes, parallel runs;
+- `review:contract`: a public API, a format or a schema that others rely on;
+- `review:data`: anything that can lose or corrupt user data.
 
-The procedure is in `review.md`: one pass aimed at the riskiest invariant the contract names; a finding blocks only with a test that fails on the reviewed commit; one round of fixes; then a human decides. Without a trigger there is no review: CI and the checklist are enough.
+The procedure is in `review.md`: one pass aimed at the riskiest invariant the contract names; a finding blocks only with a test that fails on the reviewed commit; one round of fixes; then a human decides. Without a trigger there is no review: CI, the checklist and the audit are enough.
 
-## 8. Telemetry: the report's front matter
+## 8. Telemetry: the report's fields
 
-Each mission's `report.md` opens with machine-readable front matter, so that an orchestrator decides without reading prose and planning can count:
+The `Report` document opens with a `toml nanofactory` block, so that an orchestrator decides without reading prose and planning can count:
 
 | Field | Content |
 | --- | --- |
-| `mission` | `MIS-nnnn` |
+| `mission` | `FOR-n` |
 | `date` | the day it closed |
 | `minutes` | session time, measured or declared |
 | `budget` | the contract's budget, copied |
@@ -147,36 +185,32 @@ Each mission's `report.md` opens with machine-readable front matter, so that an 
 | `verified` | the checks that passed, one short string each |
 | `not_verified` | what was not checked |
 | `deviations` | files outside `touches`, tests changed after their commit, other departures from the contract |
-| `tickets_created` | paths of the triage tickets the mission wrote |
+| `tickets_created` | identifiers of the tickets the mission created |
+| `pull_request` | the URL of the pull request |
+| `commit` | the head commit of the pull request when the mission closed |
 
-There is no shared log file: when a delivery ends, `nf-plan` reads the front matter of its missions' reports. If a cause repeats, it proposes a decision to change the method.
+When a delivery ends, `nf-plan` reads the reports of its missions. If a cause repeats, it proposes a decision to change the method.
 
-## 9. The check of `work/`
+## 9. The checks
 
-`python3 .nanofactory/check.py` (Python 3.11 or later, standard library only) validates `work/`: known states per entity, unique ids, file names that match their ids, a `delivery` that exists, `decided` naming only accepted decisions, `depends_on` naming existing missions, numbered tickets in `work/tickets/` and unnumbered ones in `work/tickets/triage/`, and the report front matter of every `done` mission. It prints one line per error and exits 1 if there is any. Run it in the repository's check, in CI.
-
-A repository that migrated from an older system writes `work/nanofactory.toml` with a `[legacy]` table: the highest number per prefix before the migration (`MIS = 123`, `DEC = 80`). Entities numbered at or below it are history: they are exempt from the checks that 0.3.0 introduced (states, `decided`, `closes`, report front matter, a report on done missions), while their front matter must still parse and their ids stay unique. An optional `ignore = ["folder"]` skips folders of `work/`; `archive/` is never read.
+- **`python3 .nanofactory/check.py`** (Python 3.11 or later, standard library only) validates `nanofactory.toml` and refuses a `work/` folder left from an earlier version. Run it in the repository's check, in CI.
+- **`nf-audit`** compares Linear with git and GitHub: every rule of `protocol.md` section 7. It cannot run in CI (it needs the agent's connector); it runs at each orchestrator cycle, at the end of each mission and of each delivery.
 
 ## 10. Orchestration and merging
 
 An orchestrator is an agent that runs missions through other agents (skill `nf-orchestrate`). It may run several missions at once because of three rules:
 
-- **The branch is the lock.** A mission is taken once its branch exists on `origin`. The agent's first push creates the branch with a commit that sets `status = "running"`; git refuses to create a branch that exists, so the first push wins and the other agent stops. The default branch name is `mis/MIS-nnnn-slug`; a repository may set another pattern in `work/README.md`.
-- **Parallel only on disjoint `touches`.** Two missions run at the same time only if their `touches` do not overlap and neither depends on the other.
+- **The branch is the lock.** A mission is taken once its branch exists on `origin`. The agent pushes the branch before anything else; git refuses to create a branch that exists, so the first push wins and the other agent stops. The pattern is `mission_branch` in `nanofactory.toml`.
+- **Parallel only on disjoint `touches`.** Two missions run at the same time only if their `touches` do not overlap and neither is *blocked by* the other.
 - **Main must be green.** If the default branch's CI is red, the next mission is the one that makes it green.
 
-**The merge rule.** The orchestrator may merge a mission's pull request alone when the mission is `afk`, its `review` is `[]`, its status is `done`, and CI is green. The owner merges everything else: `hitl` missions, reviewed missions, decisions, and changes to the plan. The orchestrator never changes the status of a decision.
+**The merge rule.** The orchestrator may merge a mission's pull request alone when the mission is `afk`, has no review label, is `Done`, and CI is green. The owner merges everything else: `hitl` missions, reviewed missions, and changes that are not missions. Whoever merges, a `[merged]` comment records it on the mission (`nf-audit` writes it when the owner merged).
 
-Missions waiting on a person (`human`, `problem`, `hitl` drafts) are collected into one digest for the owner; the orchestrator goes on with the rest.
+Everything that waits on a person (missions `Human` or `Problem`, `hitl` missions in `Backlog`, decisions `In Review`, blocking questions) is in the view *Waiting on a human*; the orchestrator also sends it as one digest, and goes on with the rest.
 
-## 11. Where Nanofactory differs from Minifactory, on purpose
+## 11. What Nanofactory leaves out, on purpose
 
-- **Review**: targeted, on triggers, instead of a review of every mission (Nanofactory DEC-0002).
-- **`touches`**: indicative for the agent, not checked in CI; used by the orchestrator for scheduling.
-- **Mission states**: `checks` and `held` are left out (CI is the check; nothing holds a mission without a server).
-- **Mission fields** `mode`, `review`, `depends_on` and `budget` are Nanofactory extensions.
-- **Tickets in triage** have no number until they are sorted; Minifactory numbers on creation, with one store as the single writer.
-- **No delivery mission list and no log file**: both are derived from the missions and their reports, so that missions never write shared files.
-- **Claim by branch** stands in for Minifactory's sessions and their leases.
-- **The merge rule** (section 10) is local to Nanofactory.
-- **Left out**, because they only make sense with a CLI or a server: sessions and drives, milestones and fixes as entities (they are commits and sections), incidents (`ALR`), gate policies and timers, automatic routing of questions, health, cost and the optimizer, scheduled stewards, releases (a changelog is enough), sketches as entities (a link to a file is enough).
+- **A second record.** Nothing of the work is mirrored in files: Linear is the record, git holds the code.
+- **Portability.** Nanofactory is a framework of its own; it no longer follows the Minifactory model (DEC-0007 of `forgeron-sh/nanofactory`).
+- **A server or a CLI.** The agent's connector and the skills are enough; a check that needs Linear is a skill (`nf-audit`), not a CI job.
+- **Sessions, leases, timers, health scores, cost optimisation, releases**: the branch claim, the budget, the reports and a changelog stand in for them.

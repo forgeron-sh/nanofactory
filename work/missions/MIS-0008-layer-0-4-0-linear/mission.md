@@ -3,7 +3,7 @@ id = "MIS-0008"
 title = "Layer 0.4.0: the work lives in Linear, under a write protocol"
 status = "done"
 delivery = "DLV-0005"
-decided = []
+decided = ["DEC-0007"]
 closes = []
 context = ["DEC-0007", "layer/files/.nanofactory/METHOD.md", "DEC-0006"]
 touches = ["layer/", "tests/", "tools/", "work/", "docs/", "README.md", ".github/workflows/"]
@@ -34,7 +34,7 @@ Creating anything in Linear; importing a `work/` folder (this repository's inclu
 
 ## Human decision
 
-DEC-0007 must be accepted by the owner before the pull request is merged; the layer is written from the choices the owner made on 2026-12-07.
+DEC-0007 must be accepted by the owner before the pull request is merged; the layer is written from the choices the owner made on 2026-12-07. Accepted by the owner on 2026-12-07.
 
 ## Stop when
 

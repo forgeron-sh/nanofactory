@@ -1,7 +1,7 @@
 +++
 id = "DEC-0005"
 title = "Nanofactory follows the current Minifactory model: initiative, pitch, delivery, mission, ticket, bench, research, product"
-status = "accepted"
+status = "superseded"
 kind = "process"
 gain = "A later import into Minifactory stays mechanical; the bench, product design and tickets the owner asked for are part of the method."
 risk = "More files to keep true than in 0.1.0; mitigated by keeping pitches, architecture and initiatives optional."
@@ -9,7 +9,7 @@ size = "M"
 size_means = "Rewrites the method, templates and skills; three repositories to migrate."
 review_if = "Minifactory changes its model again, or a folder of the method stays empty in all three repositories for a month."
 from = "human"
-superseded_by = ""
+superseded_by = "DEC-0007"
 amended_by = ["DEC-0006"]
 +++
 

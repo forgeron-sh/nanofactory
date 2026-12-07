@@ -1,7 +1,7 @@
 +++
 id = "DEC-0007"
 title = "Linear is the single record of the work; the agent keeps it true itself, under a written protocol"
-status = "proposed"
+status = "accepted"
 kind = "process"
 gain = "One place to steer every repository: initiatives, deliveries, missions, tickets and decisions with native statuses, relations, documents, views and numbering; no more conflicts on shared files nor numbering rules."
 risk = "Linear is not versioned with the code, has no GitHub integration here, and the agent writes with the owner's account: a forgotten update makes the record false. Mitigated by a write protocol, read-back after each write, and nf-audit, which compares Linear with git."
@@ -51,6 +51,8 @@ Layer 0.4.0, described in `.nanofactory/METHOD.md` and `.nanofactory/protocol.md
 15. **Agent identity.** Until the agent has a Linear user of its own, its actions carry the owner's name: the conventions of protocol section 6 (never accept a decision, never start a delivery or an initiative) cannot be proved by history, only by the comments' prefixes.
 
 It supersedes DEC-0001 and DEC-0005, and amends DEC-0006 (points 1, 2, 3 and 7 are replaced by Linear; scheduling on disjoint `touches` becomes scheduling on separate scopes; the branch claim, the budget, `nf-orchestrate` and the merge rule hold, the merge rule with a scope check).
+
+Accepted by the owner on 2026-12-07.
 
 ## Options set aside
 

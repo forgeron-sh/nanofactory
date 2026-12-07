@@ -7,24 +7,32 @@ description: Prepare a repository and its Linear team for the Nanofactory method
 
 Read `.nanofactory/METHOD.md` sections 2 and 3 and `.nanofactory/protocol.md` first if they are not in context.
 
-## 1. What the owner does once (the connector cannot)
+## 1. Check, then create what is missing
 
-Check each point with the connector and list what is missing in one message to the owner; go on with the rest.
+Read what exists first, and create only what is missing: never a duplicate, never a deletion or a rename. Keep a list of what you create; it goes to the owner at the end.
 
-- The team of the repository exists (`list_teams`). Its key prefixes every identifier.
-- Its workflow has the statuses `Triage`, `In Review`, `Human` and `Problem` besides the standard ones (`list_issue_statuses`).
-- Three views exist (`list_custom_views`): *Active delivery* (the project `In Progress`), *Triage* (status `Triage`), *Waiting on a human* (missions `Human`, `Problem`, `hitl` in `Backlog`; decisions `In Review`; questions that block).
-- Recommended: a Linear user for the agent, so that its writes do not carry the owner's name.
-
-## 2. What you create
-
-1. **`nanofactory.toml`** at the repository's root: `workspace`, `team`, the branch patterns, the check command. Then `python3 .nanofactory/check.py` must print nothing.
-2. **Labels** (`list_issue_labels` with groups first; create only what is missing, never a duplicate):
+1. **The team** of the repository (`list_teams`; one team per repository, its key prefixes every identifier). If it does not exist, ask the owner for its key and name unless they gave them, then `save_team` (timezone of the owner).
+2. **Triage**: the team setting `triage` on (`list_settings`, then `update_settings` with `{"triage": true}`); it adds the status `Triage`.
+3. **Statuses** (`list_issue_statuses`): `In Review`, `Human` and `Problem`, of type `started` (`save_issue_status`), besides the standard `Backlog`, `Todo`, `In Progress`, `Done`, `Canceled`, `Duplicate`.
+4. **Labels** (`list_issue_labels` with groups), workspace labels so that every team shares them:
    - the group `Kind` and its labels `Mission`, `Decision`, `Bench`, `Defect`, `Risk`, `Debt`, `Task`, `Request`, `Question`;
    - the group `Mode` and its labels `afk`, `hitl`;
    - the labels `review:fs`, `review:secrets`, `review:input`, `review:concurrency`, `review:contract`, `review:data`.
-   Workspace labels, so that every team shares them.
-3. **Documents of the team**: `Product` and `Architecture`, from `.nanofactory/templates/product.md` and `architecture.md`, if they do not exist.
+   Check that a group is exclusive: adding a second `Kind` label to an issue must be refused. If it is not, tell the owner (`nf-audit` M1 then carries the rule alone).
+5. **Views** shared with the team (`list_custom_views`, then `save_custom_view`; filters by IDs from `list_issue_statuses` and `list_issue_labels`):
+   - *Active delivery*: projects of the team whose status type is `started`;
+   - *Triage*: issues of the team in `Triage`;
+   - *Waiting on a human*: issues of the team in `Human` or `Problem`; or with labels `Mission` and `hitl` in `Backlog`; or with label `Decision` in `In Review`; or with label `Question`, a *blocks* relation, and not closed.
+   Read each view back with `list_issues` or `list_projects` and its `customView`.
+6. **Templates** (`list_templates`), workspace templates generated from `.nanofactory/templates/`, without the opening HTML comment (it becomes the template's description): issue templates `Mission` (labels `Mission`, `afk`), `Ticket` (label `Task`), `Decision` (label `Decision`), `Bench` (label `Bench`); project template `Delivery`; document templates `Report`, `Pitch`, `Research`, `Deliverable`, `Delivery summary`, `Rounds`. The files stay the source: when the layer changes a template, update the Linear one (`save_template` with its `id`).
+7. **Documents of the team**: `Product` and `Architecture`, from `.nanofactory/templates/product.md` and `architecture.md`, if they do not exist.
+8. Recommended to the owner, not created: a Linear user for the agent, so that its writes do not carry the owner's name.
+
+The service may refuse a text the Markdown is fine with (for instance bold text that ends with inline code): rewrite the sentence, never drop it. Read every record back.
+
+## 2. The repository
+
+**`nanofactory.toml`** at the repository's root: `workspace`, `team`, the branch patterns, the check command. Then `python3 .nanofactory/check.py` must print nothing.
 
 ## 3. Import a work/ folder (from 0.3.0 or earlier)
 
@@ -51,6 +59,9 @@ Rules of the import:
 - Write the import's relations last, when every issue exists.
 - Missions `running` at the time of the import keep their branch: write their `[claim]` with the existing branch.
 - Comment `[audit]` on nothing: the import writes records, not fixes.
+- A superseded decision is created in `Backlog`, then moved to `Duplicate` of its successor once the successor exists. An `amended_by` gets a *related to* relation and an `[amended]` comment; a delta already applied gets a `[delta]` comment.
+- A `done` mission gets its `Report` document, a link to its pull request, and the comments `[done]` and `[merged]` written from the GitHub record (pull request, head and merge commits), so that `nf-audit` M7 and M9 hold. A mission from before 0.3.0 has `budget = 0` and a `budget_note`.
+- Projects: a delivery `active` other than the one kept `In Progress` becomes `Planned`, with the reason in its summary.
 
 When everything is imported, run `nf-audit` on the team. When it prints nothing (or only drifts the owner accepts), delete `work/` in a pull request that links the import's table; the files stay in git history. Then `python3 .nanofactory/check.py` must print nothing.
 

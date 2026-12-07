@@ -6,8 +6,8 @@ Steps that rendering the layer again cannot do. Codebase reserves `v<X.Y.Z>/` fo
 
 `codebase update` replaces the managed files (`.nanofactory/`, `.claude/skills/nf-*`, the `AGENTS.md` region), removes `.nanofactory/templates/bench/`, and seeds `nanofactory.toml`. It does not touch `work/`. Then, in one pull request:
 
-1. **Linear, by the owner.** The repository's team exists; its workflow has the statuses `Triage`, `In Review`, `Human` and `Problem`; the three views of `nf-setup` exist.
-2. **Set up**, with the skill `nf-setup`: fill `nanofactory.toml` (workspace, team, check command), create the labels and the `Product` and `Architecture` documents.
+1. **The team.** The owner names the repository's team (key and name), or lets `nf-setup` ask.
+2. **Set up**, with the skill `nf-setup` (layer 0.4.1 or later): it creates what is missing in Linear (team, statuses, labels, views, templates, `Product` and `Architecture`) and fills `nanofactory.toml` (workspace, team, check command).
 3. **Merge or close what is in flight.** Missions `running` keep their branch: the import writes their `[claim]`. Prefer to finish them under 0.3.0 before the import.
 4. **Import** `work/` with `nf-setup` section 3: every entity, its old identifier at the start of its title (`[DEC-0081] ...`), relations written last.
 5. **Audit**: `nf-audit` on the team prints nothing, or only drifts the owner accepts.

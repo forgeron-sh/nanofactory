@@ -19,6 +19,8 @@ Linear is the record of the work, and nothing updates it but the agents and the 
 
 Every comment an agent writes starts with one of these prefixes, alone on its first line with the issue identifier, then `key: value` lines, then free text if needed. A comment without a prefix is a person's.
 
+The service may store Markdown escaped: `\[claim\]` for `[claim]`, `pull\_request` for `pull_request`, a URL as a link to itself. Write the plain form; when you read a comment or a description, undo that escaping before you parse a prefix or a key.
+
 | Prefix | When | Required lines |
 | --- | --- | --- |
 | `[claim]` | on the mission: its branch is pushed by the first session | `branch`, `base` (commit), `budget`, `agent` (session or worker name) |

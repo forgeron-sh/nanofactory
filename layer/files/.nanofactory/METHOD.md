@@ -69,7 +69,7 @@ The templates of `.nanofactory/templates/` are the bodies to write in those desc
 
 ### Labels
 
-Workspace labels, created by `nf-setup`:
+Workspace labels, created by `nf-setup` (with the three views and the workspace templates generated from `.nanofactory/templates/`):
 
 - **`Kind`**, an exclusive group: `Mission`, `Decision`, `Bench`, `Defect`, `Risk`, `Debt`, `Task`, `Request`, `Question`. Every issue has exactly one.
 - **`Mode`**, an exclusive group: `afk` (the agent finishes alone), `hitl` (a person must take a named decision). Missions only.
@@ -94,7 +94,7 @@ decided = ["FOR-3"]
 
 ### Statuses
 
-Issue statuses of a team: the standard `Backlog`, `Todo`, `In Progress`, `Done`, `Canceled`, `Duplicate`, and four the owner adds once: `Triage`, `In Review`, `Human`, `Problem`.
+Issue statuses of a team: the standard `Backlog`, `Todo`, `In Progress`, `Done`, `Canceled`, `Duplicate`, and four that `nf-setup` adds once: `Triage` (the team's triage setting), and `In Review`, `Human`, `Problem` (type `started`).
 
 | Entity | Status in Linear |
 | --- | --- |

@@ -28,7 +28,7 @@ extends = [
 ]
 ```
 
-Then `codebase update` (an existing repository; from 0.3.0, follow [`layer/migrations/README.md`](layer/migrations/README.md)) or `codebase new <dir> --layer gh:forgeron-sh/nanofactory//layer@v0.4.0` (a new one). Then ask an agent to run the skill `nf-setup`: it fills `nanofactory.toml`, creates the labels and documents in Linear, and lists what the owner creates once (the team, four statuses, three views).
+Then `codebase update` (an existing repository; from 0.3.0, follow [`layer/migrations/README.md`](layer/migrations/README.md)) or `codebase new <dir> --layer gh:forgeron-sh/nanofactory//layer@v0.4.0` (a new one). Then ask an agent to run the skill `nf-setup`: it fills `nanofactory.toml` and creates in Linear what is missing (the team, its statuses, the labels, three views, the templates, the documents `Product` and `Architecture`), then lists what it created.
 
 Without Codebase, copy `layer/files/` into the repository and append `layer/files/AGENTS.md` to its `AGENTS.md`.
 
@@ -38,4 +38,4 @@ Apache-2.0, see [`LICENSE`](LICENSE).
 
 ## This repository
 
-Nanofactory is built with its own method. Its `work/` still follows 0.3.0 (files, checked by `tools/check_work.py`) until it is imported into Linear.
+Nanofactory is built with its own method. Its work lives in Linear, workspace `forgeronsh`, team `NF` (`nanofactory.toml`); its `work/` of 0.3.0 was imported there on 2026-12-07 and stays in git history.

@@ -4,7 +4,7 @@
 # of AGENTS.md, and `nanofactory.toml`, which names the Linear workspace and team (seeded: it
 # belongs to the repository).
 name = "nanofactory"
-version = "0.4.0"
+version = "0.4.1"
 schema = 1
 
 [files.".claude/skills/nf-audit/SKILL.md"]

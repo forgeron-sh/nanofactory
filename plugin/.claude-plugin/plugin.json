@@ -1,7 +1,7 @@
 {
   "name": "nanofactory",
-  "version": "0.4.0",
-  "description": "The Nanofactory work method: missions, tickets and decisions in Linear, run by agents under a written protocol. A repository keeps only nanofactory.toml.",
+  "version": "0.5.1",
+  "description": "The Nanofactory work method: tickets, deliveries and decisions in Linear, run by agents under a written protocol. A repository keeps only nanofactory.toml.",
   "author": { "name": "Forgeron" },
   "license": "Apache-2.0",
   "repository": "https://github.com/forgeronsh/nanofactory"

@@ -1,5 +1,41 @@
 # Changelog of the layer `nanofactory`
 
+## 0.5.1
+
+Descriptions everywhere, and tickets without code (Nanofactory NF-30, NF-31). No migration: `codebase update`, then `nf-setup` gives the views their descriptions.
+
+- **Every view has its description**, written word for word in METHOD section 11, so that a person who opens it knows what it answers; `nf-setup` writes it, and gives one to an existing view that has none.
+- **A project and an initiative always have a summary and a description** from their template, never left empty; new audit rule P5 reports one without.
+- **A ticket of Linear records only** (views, labels, templates, descriptions) has no branch and no pull request: its **Started** says `Branch: none, Linear only`, its **Done** `Pull request: none, Linear only`, and T3 and T5 no longer report it. `nf-run` skips the branch and the pull request for it.
+
+## 0.5.0
+
+No more missions: the ticket is the unit of work, the delivery is the milestone (Nanofactory NF-19, proposed). A breaking change: migration from 0.4.x in [`migrations/README.md`](migrations/README.md).
+
+- **The ticket carries its own brief.** `budget`, `scope`, `areas` and `decided` move from the mission to the ticket's details, the `Mode` and review labels to the ticket, *blocked by* between tickets. A ticket is `Todo` when its acceptance, budget and scope are written and it fits one pull request; a larger one is split into sub-issues and never worked itself. One ticket, one branch (`ticket_branch`, `nf/{id}-{slug}` by default), one pull request, one agent at a time, over one or more sessions.
+- **Smaller rounds.** The review, the merge rule, the scope check, the budget and the orchestrator work on tickets; tickets close as soon as their acceptance holds, without waiting for a group.
+- **The delivery is the milestone**: its tickets are the project's issues. The `Delivery summary` counts tickets.
+- **Comments for people.** The bracket prefixes (`[claim]`, `[step]`, `[done]` …) and their `key: value` lines give way to the shapes of `templates/comments.md`: the kind alone in bold on the first line (**Started**, **Resumed**, **Progress**, **Blocked**, **Handed over**, **Done**, **Merged**, **Answered**, **Amended**, **Delta applied**, **Audit fix**), then what happened in plain sentences a person reads without context, then only the labelled facts that have something to say. Checks are `✓` and `✗` lines. Two to five comments make a ticket.
+- **No `Report` document.** The telemetry is the end of the **Done** comment (`Not verified`, `Outside the scope`, `New tickets`, `Deliverables` when they have something to say; `Time` and `Cause` always); `nf-plan` reads them when a delivery ends.
+- **Linear's numbers only** (METHOD principle 9): an import no longer puts old identifiers in titles; they go in a `Was` detail.
+- **Labels**: `Mission` leaves the `Kind` group; `Mode` and the review labels stay, on tickets. Templates `mission.md`, `report.md` and `comment.md` are gone; `comments.md` is new; `ticket.md` gains the brief's fields and sections.
+- **Audit rules** renumbered: K1, T1 to T13 on tickets, Q1 and Q2 for triage and questions; A, P and D unchanged. A 0.4 mission `Done` or `Canceled` is history, left alone.
+- **Skills**: `nf-next` makes the next tickets ready (it no longer composes missions); `nf-run`, `nf-review`, `nf-orchestrate` and `nf-audit` work on tickets; `nf-setup` retires the missions of a 0.4 team (section 4).
+- **`check.py`**: `git.mission_branch` is now `git.ticket_branch`, and the check says so.
+- **Eight views** (METHOD section 11), after those of the owner's other workspaces: *Today*, *This week*, *Up next*, *Waiting on a human*, *At risk*, *Triage*, *Decisions*, and *Roadmap* for projects, which replaces *Active delivery*. *At risk* is made for agents: a ticket in flight untouched for a day, an urgent ticket ready and untouched for 3 days, a finding older than a week in `Triage`.
+- **`nf-setup` leads a conversation**: it looks first, explains in a few lines, asks only what it cannot find (each question with its proposal), shows the plan, waits for the owner's go, then creates and reports. "Help me set up Nanofactory" is enough to start it.
+- **No more TOML in descriptions.** The `toml nanofactory` block gives way to what a person reads: what Linear has a field for goes in that field (a project's goal is its summary, an initiative's outcome its summary and its period its target date), and the rest is a last section `## Details`, one `- Label: value` per line (`Budget: 60 min`, `Scope: …`, `Decisions: FOR-3`). Every template, the `Review` document, checklist A, rule T1 and the skills follow.
+- **Updates and statuses** (METHOD section 4): a table of the events that call for an update of the project and of its initiative (planned, started, progress, health changed, paused, completed, canceled, measure moved), with the statuses set in the same step, and their shapes in the new `templates/updates.md`: the event alone in bold, plain sentences, labelled facts, the health in Linear's own field. No update without news. New audit rules P3 (a status change without its update) and P4 (a status that no longer says the truth).
+- **Protocol rule 9**: the service refuses bold text that contains inline code, not only bold that ends with it.
+
+## 0.4.1
+
+The connector can now create teams, workflow statuses, views and templates (Nanofactory NF-18, which amends DEC-0007). No migration: `codebase update`, then run `nf-setup` again to create what is missing.
+
+- **`nf-setup` sets up the team in full**: the team (after asking the owner for its key), the triage setting, the statuses `In Review`, `Human`, `Problem` (type `started`), the workspace labels with a check that `Kind` is exclusive, the three views shared with the team, workspace templates generated from `.nanofactory/templates/`, and the documents `Product` and `Architecture`. It creates only what is missing and lists it for the owner.
+- **Import rules** learnt on this repository's import: superseded decisions, `[amended]` and `[delta]` comments, `[done]` and `[merged]` from the GitHub record for done missions, projects `active` but not kept `In Progress` become `Planned`.
+- **The method follows what the service does** (protocol rule 9): fields that a program reads stay in the `toml nanofactory` block, which comes back as written; a reader undoes the escaping of comments and status updates (`\[claim\]`, `pull\_request`) before parsing; no bold that ends with inline code; checklists only `[ ]` and `[x]`; only the existing statuses, so a paused delivery is `Planned` with the reason in its summary.
+
 ## 0.4.0
 
 The work moves to Linear (Nanofactory DEC-0007). A breaking change: migration from 0.3.0 in [`migrations/README.md`](migrations/README.md).

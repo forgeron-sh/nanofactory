@@ -4,7 +4,7 @@
 # of AGENTS.md, and `nanofactory.toml`, which names the Linear workspace and team (seeded: it
 # belongs to the repository).
 name = "nanofactory"
-version = "0.4.0"
+version = "0.5.1"
 schema = 1
 
 [files.".claude/skills/nf-audit/SKILL.md"]
@@ -55,10 +55,10 @@ ownership = "managed"
 [files.".nanofactory/templates/bench.md"]
 ownership = "managed"
 
-[files.".nanofactory/templates/comment.md"]
+[files.".nanofactory/templates/decision.md"]
 ownership = "managed"
 
-[files.".nanofactory/templates/decision.md"]
+[files.".nanofactory/templates/comments.md"]
 ownership = "managed"
 
 [files.".nanofactory/templates/delivery.md"]
@@ -67,16 +67,10 @@ ownership = "managed"
 [files.".nanofactory/templates/initiative.md"]
 ownership = "managed"
 
-[files.".nanofactory/templates/mission.md"]
-ownership = "managed"
-
 [files.".nanofactory/templates/pitch.md"]
 ownership = "managed"
 
 [files.".nanofactory/templates/product.md"]
-ownership = "managed"
-
-[files.".nanofactory/templates/report.md"]
 ownership = "managed"
 
 [files.".nanofactory/templates/research.md"]

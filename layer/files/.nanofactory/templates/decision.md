@@ -1,16 +1,6 @@
 <!-- Template of a decision: an issue of kind Decision, status In Review while proposed.
      Only the owner moves it: Done (accepted), Canceled (rejected), Duplicate of its successor (superseded).
-     Never edited once accepted. -->
-```toml nanofactory
-kind = "product"            # product | architecture | process
-gain = "What we gain."
-risk = "What we risk."
-size = "S"                  # XS | S | M | L | XL
-size_means = "What the size stands for here."
-review_if = "The signal that should make us look at it again."
-from = "human"              # a pitch title | a bench or question identifier | a ticket | human
-```
-
+     Native: "related to" the bench, question, ticket or decision it comes from or amends. Never edited once accepted. -->
 ## Context
 
 What made a choice necessary. If it replaces or amends a decision, name it.
@@ -34,3 +24,12 @@ Entries of the `Product` and `Architecture` documents, applied by planning once 
 - `+ FEAT-nnnn` ...
 - `~ CNV-nnnn` ...
 - `- TRP-nnnn` ...
+
+## Details
+
+- Kind: process (product, architecture or process)
+- Gain: what we gain.
+- Risk: what we risk.
+- Size: S, meaning what the size stands for here (XS to XL).
+- Review if: the signal that should make us look at it again.
+- From: the owner (or a pitch, a bench, a question, a ticket)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a repository that follows the Nanofactory method (0.4.0).
+"""Check a repository that follows the Nanofactory method (0.5.0).
 
 Part of the `nanofactory` Claude Code plugin; a skill runs it from the repository's root. Python 3.11 or later, standard library only.
 
@@ -22,7 +22,7 @@ from pathlib import Path
 
 SCHEMA = {
     "linear": ("workspace", "team"),
-    "git": ("mission_branch", "bench_branch"),
+    "git": ("ticket_branch", "bench_branch"),
     "check": ("command",),
 }
 TEAM = re.compile(r"^[A-Z][A-Z0-9]{0,6}$")
@@ -30,6 +30,8 @@ WORKSPACE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
 BRANCH_PLACEHOLDERS = {"id", "slug"}
 SETUP = " (run the skill nf-setup)"
+# Keys of earlier versions, with what replaced them.
+RENAMED = {"git.mission_branch": "git.ticket_branch (missions are gone since Nanofactory 0.5.0)"}
 
 
 def check(root: Path) -> list[str]:
@@ -69,7 +71,11 @@ def config_errors(config: dict) -> list[str]:
             continue
         for key in values:
             if key not in keys:
-                errors.append(f"unknown key {table}.{key}")
+                name = f"{table}.{key}"
+                if name in RENAMED:
+                    errors.append(f"{name} is now {RENAMED[name]}")
+                else:
+                    errors.append(f"unknown key {name}")
         for key in keys:
             name = f"{table}.{key}"
             if key not in values:

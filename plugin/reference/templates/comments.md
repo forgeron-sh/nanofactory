@@ -1,0 +1,109 @@
+<!-- Templates of an agent's comments (protocol.md section 2). Copy the shape of the kind you write, not the example values.
+     Line 1: the kind, alone, in bold. Then an empty line and what happened, in plain sentences a person reads without
+     context. Then the facts, one per line, each with its label, in the order shown. A fact with nothing to say is left out:
+     no "none" lines, except where marked. Write the plain form: the service escapes it (protocol rule 9).
+     Never put inline code in bold. -->
+
+## Started
+
+**Started**
+
+I'm taking this ticket on the branch nf/FOR-12-parse-config.
+
+Branch: nf/FOR-12-parse-config, from 3f2a9c1
+Budget: 60 min
+
+A ticket that changes only Linear records writes `Branch: none, Linear only`, and later `Pull request: none, Linear only` in its **Done**.
+
+## Resumed
+
+**Resumed**
+
+I'm picking this up where the last session stopped: the error messages are left.
+
+From: 7d41e08
+Spent so far: 35 of 60 min
+
+## Progress
+
+**Progress**
+
+The parser tests are written and fail as expected, before any code.
+
+Commit: 0b9c2d4
+Command: cargo test -p parser (4 failed, as intended)
+
+## Blocked
+
+**Blocked**
+
+I need a decision: should an unknown key be an error or a warning? An error breaks the three sample configurations; a warning lets typos through.
+
+Needed from the owner: choose one, here or on FOR-19.
+
+## Handed over
+
+**Handed over**
+
+The budget is spent. The parser works; the error messages are left for the next session.
+
+Next: make ParseError carry its span, starting in crates/parser/src/error.rs.
+Commit: 7d41e08
+Time: 65 of 60 min
+
+## Done
+
+**Done**
+
+Configurations can now include other files. The pull request is ready, CI is green.
+
+✓ cargo test -p parser passes (16 tests, 4 new)
+✓ The sample with an include loads
+
+Pull request: https://github.com/forgeron-sh/example/pull/42
+Review: valid (fs)
+Not verified: Windows paths. Outside the scope: the CLI help text, to show the new option. New tickets: FOR-31. Deliverables: Note: include syntax (FOR-12).
+Time: 42 of 60 min. Cause: none.
+
+<!-- Done: the ✓ lines (✗ for a check that failed and was accepted by a person) cover every acceptance check.
+     "Pull request" and the last line (Time, Cause) are always there; Review, Not verified, Outside the scope,
+     New tickets and Deliverables only when they have something to say. Write "2 sessions" after the minutes
+     when there was more than one: "Time: 80 of 90 min, 2 sessions. Cause: infra." The sentence says CI green, red or pending. -->
+
+## Merged
+
+**Merged**
+
+The pull request is in main, merged by the orchestrator.
+
+Pull request: https://github.com/forgeron-sh/example/pull/42, merged as 5c8d0a2
+
+## Answered
+
+**Answered**
+
+An unknown key is an error, with the list of known keys in the message. The owner chose it on 2026-12-09.
+
+Binds: FOR-24, and the conventions of the Architecture document.
+
+<!-- Write "assumed" in the sentence when nobody answered and the agent assumed the answer. -->
+
+## Amended
+
+**Amended**
+
+FOR-24 amends this decision: unknown keys are now an error.
+
+## Delta applied
+
+**Delta applied**
+
+The Architecture document now carries what this decision changes: unknown configuration keys are an error.
+
+## Audit fix
+
+**Audit fix**
+
+The owner merged the pull request and the ticket did not say so; I recorded it.
+
+Rule: T7

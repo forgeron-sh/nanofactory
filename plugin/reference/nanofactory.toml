@@ -7,7 +7,7 @@ workspace = ""                   # URL key of the Linear workspace, e.g. "forger
 team = ""                        # key of this repository's team, e.g. "FOR"
 
 [git]
-mission_branch = "mis/{id}-{slug}"     # {id} = the mission's Linear identifier; pushing it claims the mission
+ticket_branch = "nf/{id}-{slug}"       # {id} = the ticket's Linear identifier; pushing it claims the ticket
 bench_branch = "bench/{id}-{slug}"
 
 [check]

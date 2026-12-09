@@ -31,5 +31,5 @@ The region of `AGENTS.md`, for agents and people that do not load the plugin:
 ```markdown
 ## Work method: Nanofactory
 
-The work of this repository lives in Linear (workspace and team in `nanofactory.toml`) with the Nanofactory method, from the Claude Code plugin `nanofactory@nanofactory` (`forgeronsh/nanofactory`). Use its skills: `nf-run` for a mission, `nf-plan`, `nf-next`, `nf-decide`, `nf-bench`, `nf-review`, `nf-orchestrate`, `nf-audit`, `nf-setup`. Without the plugin, read the method in that repository, `plugin/reference/METHOD.md`, before any work.
+The work of this repository lives in Linear (workspace and team in `nanofactory.toml`) with the Nanofactory method, from the Claude Code plugin `nanofactory@nanofactory` (`forgeronsh/nanofactory`). Use its skills: `nf-run` for a ticket, `nf-plan`, `nf-next`, `nf-decide`, `nf-bench`, `nf-review`, `nf-orchestrate`, `nf-audit`, `nf-setup`. Without the plugin, read the method in that repository, `plugin/reference/METHOD.md`, before any work.
 ```

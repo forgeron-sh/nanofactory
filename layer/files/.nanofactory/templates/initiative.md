@@ -1,15 +1,19 @@
-<!-- Template of an initiative's description (Linear initiative). Status: Proposed, then Planned; Active is the owner's go. -->
-```toml nanofactory
-why = "Why this outcome matters now."
-measure = "What is measured."
-target = "The value that means achieved."
-period = "YYYY-MM-DD..YYYY-MM-DD"
-plan = ""                   # the accepted decision that plans it, e.g. "FOR-3"
-```
-
+<!-- Template of an initiative's description (Linear initiative). Status: Proposed, then Planned; Active is the owner's go.
+     Native: the summary says the outcome in one sentence; the period is the target date; the deliveries are its projects.
+     The current value of the measure is not written here: it is the "Current" line of the initiative's updates
+     (templates/updates.md), whose health says whether the trend is on track. -->
 ## Outcome
 
 What will be true, for whom.
 
-<!-- `current` is not written here: it is an initiative status update whose first line is
-     `current: <value> (<source>)`, with its health. Deliveries are the projects of the initiative. -->
+## Why now
+
+Why this outcome matters now.
+
+## Measure
+
+What is measured, and the value that means achieved.
+
+## Details
+
+- Decided by: FOR-3 (the accepted decision that plans it, if any)

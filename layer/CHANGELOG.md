@@ -1,5 +1,21 @@
 # Changelog of the layer `nanofactory`
 
+## 0.5.0
+
+No more missions: the ticket is the unit of work, the delivery is the milestone (Nanofactory NF-19, proposed). A breaking change: migration from 0.4.x in [`migrations/README.md`](migrations/README.md).
+
+- **The ticket carries its own brief.** `budget`, `scope`, `areas` and `decided` move from the mission to the ticket's fields block, the `Mode` and review labels to the ticket, *blocked by* between tickets. A ticket is `Todo` when its acceptance, budget and scope are written and it fits one pull request; a larger one is split into sub-issues and never worked itself. One ticket, one branch (`ticket_branch`, `nf/{id}-{slug}` by default), one pull request, one agent at a time, over one or more sessions.
+- **Smaller rounds.** The review, the merge rule, the scope check, the budget and the orchestrator work on tickets; tickets close as soon as their acceptance holds, without waiting for a group.
+- **The delivery is the milestone**: its tickets are the project's issues. The `Delivery summary` counts tickets.
+- **Comments for people.** The bracket prefixes (`[claim]`, `[step]`, `[done]` …) and their `key: value` lines give way to the shapes of `templates/comments.md`: the kind in bold (**Started**, **Resumed**, **Progress**, **Blocked**, **Handed over**, **Done**, **Merged**, **Answered**, **Amended**, **Delta applied**, **Audit fix**), one sentence a person reads without context, then a few labelled facts. Checks are `✓` and `✗` lines. Two to five comments make a ticket.
+- **No `Report` document.** The telemetry is the last two lines of the **Done** comment (`Not verified`, `Outside the scope`, `New tickets`, `Deliverables`; `Time`, `Cause`); `nf-plan` reads them when a delivery ends.
+- **Linear's numbers only** (METHOD principle 9): an import no longer puts old identifiers in titles; they go in a `was` field.
+- **Labels**: `Mission` leaves the `Kind` group; `Mode` and the review labels stay, on tickets. Templates `mission.md`, `report.md` and `comment.md` are gone; `comments.md` is new; `ticket.md` gains the brief's fields and sections.
+- **Audit rules** renumbered: K1, T1 to T13 on tickets, Q1 and Q2 for triage and questions; A, P and D unchanged. A 0.4 mission `Done` or `Canceled` is history, left alone.
+- **Skills**: `nf-next` makes the next tickets ready (it no longer composes missions); `nf-run`, `nf-review`, `nf-orchestrate` and `nf-audit` work on tickets; `nf-setup` retires the missions of a 0.4 team (section 4).
+- **`check.py`**: `git.mission_branch` is now `git.ticket_branch`, and the check says so.
+- **Protocol rule 9**: the service refuses bold text that contains inline code, not only bold that ends with it.
+
 ## 0.4.1
 
 The connector can now create teams, workflow statuses, views and templates (Nanofactory NF-18, which amends DEC-0007). No migration: `codebase update`, then run `nf-setup` again to create what is missing.

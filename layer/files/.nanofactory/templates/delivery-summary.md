@@ -2,8 +2,8 @@
 ```toml nanofactory
 delivery = "P-FOR-n"
 closed = "YYYY-MM-DD"
-missions = []               # identifiers of its missions
-minutes = 0                 # agent time of its missions, from their reports
+tickets = []                # identifiers of its tickets closed Done
+minutes = 0                 # agent time of its tickets, from the Time line of their Done comments
 budget = 0                  # their budgets, summed
 ```
 

@@ -2,7 +2,7 @@
 ```toml nanofactory
 kind = "study"              # benchmark | survey | study | watch
 checked = "YYYY-MM-DD"      # last time the sources were checked
-feeds = []                  # what uses it: bench, pitch, decision or mission identifiers or titles
+feeds = []                  # what uses it: bench, pitch, decision or ticket identifiers or titles
 ```
 
 ## Question

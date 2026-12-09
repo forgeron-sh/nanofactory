@@ -1,4 +1,4 @@
-<!-- Template of a pitch: a document of its initiative, titled "Pitch: <proposal>". Never missions inside a pitch. -->
+<!-- Template of a pitch: a document of its initiative, titled "Pitch: <proposal>". Never tickets inside a pitch: they belong to the delivery a bet creates. -->
 ```toml nanofactory
 state = "idea"              # idea | exploring | shaped | bet | dropped; "bet" is the owner's move
 appetite = "1 week"

@@ -25,7 +25,7 @@ Read `.nanofactory/METHOD.md` section 3 and `.nanofactory/protocol.md` first if 
 2. An issue of kind `Decision`, status `In Review`, description from `.nanofactory/templates/decision.md`: context, decision, options set aside with their reason, consequences; the fields `kind`, `gain`, `risk`, `size`, `size_means`, `review_if`, `from`.
 3. Write the `## Delta`: the entries of the `Product` and `Architecture` documents it adds, changes or removes. Planning applies it once the decision is accepted.
 4. When it comes from a bench, a question or a ticket, relate it to that issue.
-5. When it replaces or amends an accepted decision, say so in the context and relate it to that decision. The owner marks the old one `Duplicate` of the new one when it is superseded; an amended one gets an `[amended]` comment from planning.
+5. When it replaces or amends an accepted decision, say so in the context and relate it to that decision. The owner marks the old one `Duplicate` of the new one when it is superseded; an amended one gets an **Amended** comment from planning.
 6. Leave it `In Review`. Only the owner accepts (`Done`), rejects (`Canceled`) or supersedes it. You may edit it while it is `In Review`; never once it is accepted.
 
 Tell the owner, in a few lines, the decision's identifier, what is proposed and what they must decide.

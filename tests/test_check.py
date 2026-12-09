@@ -1,4 +1,4 @@
-"""Tests of the layer's `.nanofactory/check.py` (0.4.0): `nanofactory.toml` and no leftover `work/`."""
+"""Tests of the layer's `.nanofactory/check.py` (0.5.0): `nanofactory.toml` and no leftover `work/`."""
 
 import subprocess
 import sys
@@ -14,7 +14,7 @@ workspace = "forgeronsh"
 team = "FOR"
 
 [git]
-mission_branch = "mis/{id}-{slug}"
+ticket_branch = "nf/{id}-{slug}"
 bench_branch = "bench/{id}-{slug}"
 
 [check]
@@ -60,10 +60,17 @@ class CheckTest(unittest.TestCase):
         self.assertFails(VALID.replace('team = "FOR"', 'team = "forgeron sh"'), "linear.team")
 
     def test_branch_needs_id(self):
-        self.assertFails(VALID.replace('"mis/{id}-{slug}"', '"mis/{slug}"'), "git.mission_branch must contain {id}")
+        self.assertFails(VALID.replace('"nf/{id}-{slug}"', '"nf/{slug}"'), "git.ticket_branch must contain {id}")
+
+    def test_mission_branch_of_0_4_is_renamed(self):
+        old = VALID.replace('ticket_branch = "nf/{id}-{slug}"', 'mission_branch = "mis/{id}-{slug}"')
+        code, out = self.run_check(old)
+        self.assertEqual(code, 1, out)
+        self.assertIn("git.mission_branch is now git.ticket_branch", out)
+        self.assertIn("git.ticket_branch is missing", out)
 
     def test_branch_unknown_placeholder(self):
-        self.assertFails(VALID.replace('"mis/{id}-{slug}"', '"mis/{id}-{title}"'), "unknown placeholder {title}")
+        self.assertFails(VALID.replace('"nf/{id}-{slug}"', '"nf/{id}-{title}"'), "unknown placeholder {title}")
 
     def test_missing_table(self):
         self.assertFails(VALID.replace("[check]\ncommand = \"cargo xtask check\"\n", ""), "check.command is missing")

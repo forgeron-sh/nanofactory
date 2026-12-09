@@ -1,6 +1,6 @@
-<!-- Template of a delivery: the description of a Linear project led by the team, in its initiative.
+<!-- Template of a delivery, the milestone: the description of a Linear project led by the team, in its initiative.
      Status: Backlog (draft), Planned (cites an accepted decision), In Progress (the owner's go: the active delivery),
-     Completed, Canceled. The appetite is the project's target date. The missions are the project's issues of kind Mission. -->
+     Completed, Canceled. The appetite is the project's target date. Its tickets are the project's issues. -->
 ```toml nanofactory
 goal = "What is true when it is done, in one sentence."
 origin = "human"            # pitch | human

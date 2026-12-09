@@ -1,7 +1,7 @@
-<!-- Template of a deliverable: a document in the drive it belongs to (ticket, mission, or added to the project).
-     Title: "Deliverable: <what it is>" (or "Spec: ...", "Note: ..."). Cited in the [done] that closes its ticket or mission. -->
+<!-- Template of a deliverable: a document in the drive it belongs to (the ticket, or added to the project).
+     Title: "Deliverable: <what it is>" (or "Spec: ...", "Note: ..."). Cited in the Done comment of its ticket. -->
 ```toml nanofactory
-produced_by = "FOR-n"       # the mission, and the ticket if it is proper to one
+produced_by = "FOR-n"       # the ticket that produced it
 commit = ""                 # the commit it describes or links to, if any
 audience = "owner"          # who it is for: owner, agents, users
 ```

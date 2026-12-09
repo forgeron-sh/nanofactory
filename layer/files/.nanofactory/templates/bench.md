@@ -4,7 +4,7 @@
 ```toml nanofactory
 kind = "tech"               # tech | product | process
 asked_by = "human"          # who asked
-for = ""                    # the pitch, mission or feature it serves
+for = ""                    # the pitch, ticket or feature it serves
 decision = ""               # the decision it ends in, e.g. "FOR-9"
 timebox = "1 day"
 ```

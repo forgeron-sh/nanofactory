@@ -11,7 +11,7 @@ The protocol binds you: each event below is written to Linear before you go on, 
 
 ## Read
 
-Read the ticket (`get_issue` with its relations and documents) and its comments, the decisions in its `decided` field, and what the ticket points to. Nothing else is required reading.
+Read the ticket (`get_issue` with its relations and documents) and its comments, the decisions named in its details (`Decisions`), and what the ticket points to. Nothing else is required reading.
 
 ## Start: claim or resume
 

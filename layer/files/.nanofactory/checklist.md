@@ -17,7 +17,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] The tickets it is *blocked by* are `Done`, or will be before it starts.
 - [ ] Its review labels name the triggers that apply (`.nanofactory/METHOD.md` section 7), or there are none; with one, the riskiest invariant is written in one sentence.
 - [ ] `Mode` is `afk`, or `hitl` with the decision a person must take named.
-- [ ] The fields block parses as TOML.
+- [ ] The `## Details` list is the last section and gives at least `Budget` (in minutes) and `Scope`.
 
 ## B. Before a ticket is `Done`
 

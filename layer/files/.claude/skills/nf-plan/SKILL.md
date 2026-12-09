@@ -1,21 +1,21 @@
 ---
 name: nf-plan
-description: Keep the plan true in Linear (Nanofactory method): initiatives, pitches, deliveries as projects, triage, product and architecture documents, status updates. Use when the owner asks to plan or re-plan, to add an initiative, shape a pitch or start a delivery, when a delivery ends, when a decision was accepted, or when the triage must be sorted.
+description: Keep the plan true in Linear (Nanofactory method): initiatives, pitches, deliveries as projects, triage, product and architecture documents, project and initiative updates and statuses. Use when the owner asks to plan or re-plan, to add an initiative, shape a pitch or start a delivery, when a delivery ends, when a decision was accepted, or when the triage must be sorted.
 ---
 
 # Plan with Nanofactory
 
-Read `.nanofactory/METHOD.md` sections 3, 4 and 8 and `.nanofactory/protocol.md` first if they are not in context. `nanofactory.toml` gives the workspace and the team. Planning is the only writer of projects, initiatives, pitches, `Product`, `Architecture` and the drives of the team, the initiatives and the projects (the work of a ticket may only add deliverables to a project's drive).
+Read `.nanofactory/METHOD.md` sections 3, 4 (with its updates and statuses) and 8 and `.nanofactory/protocol.md` first if they are not in context. `nanofactory.toml` gives the workspace and the team. Planning is the only writer of projects, initiatives, pitches, `Product`, `Architecture` and the drives of the team, the initiatives and the projects (the work of a ticket may only add deliverables to a project's drive).
 
 ## Keep the plan true
 
 1. Read the team's projects and their initiatives, the `Product` document, the active project and its tickets.
 2. Exactly one project of the team is `In Progress`. If none is, propose the next one to the owner; do not choose alone between two real options, and never set `In Progress` yourself: it is the owner's go.
-3. A new initiative: `save_initiative`, description from `.nanofactory/templates/initiative.md`, status `Proposed`; its first `current` is an initiative status update (`current: <value> (<source>)`).
-4. A new delivery: `save_project` led by the team, in its initiative, description from `.nanofactory/templates/delivery.md`, the appetite as target date, status `Backlog`, or `Planned` when an accepted decision plans it.
+3. A new initiative: `save_initiative`, description from `.nanofactory/templates/initiative.md`, summary (the outcome), target date (the end of the period), status `Proposed`. The measure's value is never in the description: it is the `Current` line of its updates.
+4. A new delivery: `save_project` led by the team, in its initiative, description from `.nanofactory/templates/delivery.md`, its goal as summary, the appetite as target date, status `Backlog`, or `Planned` when an accepted decision plans it; then the update **Planned** on the project and on its initiative.
 5. When the solution is unclear, shape a pitch first: a document of the initiative titled `Pitch: ...`, from `.nanofactory/templates/pitch.md`. A pitch never holds tickets. The owner bets on it by accepting the decision that authorises it; then the project is created and links the pitch.
 6. When a choice needs measuring, start a bench (`nf-bench`).
-7. At least once a week while the active project moves, and when a run of tickets closes, write a project status update: what moved, what is left, health (`onTrack`, `atRisk`, `offTrack`).
+7. **Updates and statuses** (`METHOD.md` section 4, table of events; shapes in `.nanofactory/templates/updates.md`): after each event of the table, write the update of the project and, where the table says, of its initiative (`save_status_update`, with its health), and set the statuses of the same row. A **Progress** update when a run of tickets closes, and at least once a week while the active project moves; **At risk** or **Off track** as soon as the health changes. No update without news. Before you hand back, read the statuses of the project and its initiative: one that no longer says the truth is set, or asked of the owner when the move is theirs.
 
 ## Apply an accepted decision
 
@@ -27,7 +27,7 @@ When the owner has moved a decision to `Done` and its `## Delta` is not empty: a
 2. Read the telemetry lines of the **Done** comments of its tickets (`METHOD.md` section 8): time against budget, cause, review verdicts, tickets handed over past their budget. If a cause repeats, propose a decision on the method (`nf-decide`).
 3. Run `nf-audit` on the team; what it reports is fixed or listed for the owner.
 4. Gather the drive: the deliverables of its tickets (the `Deliverables` of their **Done** comments) that outlive the delivery are moved to the project's drive, or to the team's when they hold for the whole repository (`save_document` with the new parent); working notes stay with their ticket. Write the project's `Delivery summary` from `.nanofactory/templates/delivery-summary.md`.
-5. Write the last project status update, set the project `Completed`, and write the initiative's `current` if it moved, with its source.
+5. Write the update **Completed** on the project and set it `Completed`; then the update **Delivery completed** on its initiative, with `Current` if the measure moved and its source, and what comes next. If it was the initiative's last delivery and the outcome is reached, propose **Completed** for the initiative to the owner.
 6. Sort the triage (below), then propose the next delivery.
 
 ## Sort the triage

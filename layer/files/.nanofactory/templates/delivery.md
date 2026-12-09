@@ -1,13 +1,7 @@
 <!-- Template of a delivery, the milestone: the description of a Linear project led by the team, in its initiative.
-     Status: Backlog (draft), Planned (cites an accepted decision), In Progress (the owner's go: the active delivery),
-     Completed, Canceled. The appetite is the project's target date. Its tickets are the project's issues. -->
-```toml nanofactory
-goal = "What is true when it is done, in one sentence."
-origin = "human"            # pitch | human
-plan = ""                   # the accepted decision that plans it, e.g. "FOR-3"
-pitch = ""                  # the title of the pitch document, if any
-```
-
+     Native: the goal is the project's summary, in one sentence; the appetite is its target date; the pitch, if any, is linked.
+     Status: Backlog (draft), Planned (an accepted decision plans it), In Progress (the owner's go: the active delivery),
+     Completed, Canceled. Its tickets are the project's issues. -->
 ## Exit criteria
 
 - [ ] Observable conditions that end the delivery.
@@ -19,3 +13,7 @@ What could make it fail or grow, and the bench or decision that would reduce it.
 ## Out of scope
 
 What belongs to a later delivery.
+
+## Details
+
+- Decided by: FOR-3 (the accepted decision that plans it, if any)

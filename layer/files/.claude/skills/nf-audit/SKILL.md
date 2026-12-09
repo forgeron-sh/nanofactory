@@ -10,7 +10,7 @@ Read `.nanofactory/protocol.md` (sections 2, 6 and 7) first if it is not in cont
 ## Scope
 
 - **A ticket** (`nf-audit FOR-12`): rules K1 and T1 to T13 on that issue, and Q2 on the questions that block it.
-- **The team** (default): every rule, on the active project's tickets, on the tickets of any project that are `In Progress`, `In Review`, `Human` or `Problem`, on the triage, and on the decisions changed since the last project status update.
+- **The team** (default): every rule, on the active project's tickets, on the tickets of any project that are `In Progress`, `In Review`, `Human` or `Problem`, on the triage, and on the decisions changed since the last project update, and on the projects and initiatives of the team with their updates (P3, P4).
 
 ## What to read
 
@@ -18,7 +18,7 @@ Read `.nanofactory/protocol.md` (sections 2, 6 and 7) first if it is not in cont
 - Git and GitHub: `git ls-remote --heads origin` for the branches; `gh api repos/{owner}/{repo}/pulls?state=all&head={owner}:{branch}` for each ticket's pull request; `gh api repos/{owner}/{repo}/commits/{sha}/check-runs` for CI.
 - The repository: `python3 .nanofactory/check.py` (rule A2).
 
-Parse each `toml nanofactory` block as TOML; a block that does not parse is a drift (T1), not a reason to stop. Read a comment as protocol section 2 says: undo the escaping, its kind is its first line, in bold; its facts are the labelled lines, and a fact left out means none.
+Read the facts of a description from its `## Details` list, by label (METHOD section 3); a missing `Budget` or `Scope` is a drift (T1), not a reason to stop. Read a comment as protocol section 2 says: undo the escaping, its kind is its first line, in bold; its facts are the labelled lines, and a fact left out means none.
 
 ## What you may fix alone
 

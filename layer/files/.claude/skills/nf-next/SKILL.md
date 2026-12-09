@@ -12,11 +12,11 @@ Read `.nanofactory/METHOD.md`, `.nanofactory/protocol.md` and `.nanofactory/chec
 3. **Choose** the tickets of the project, in `Backlog`, that move the delivery towards an exit criterion, the highest priority first. If none serves the active delivery, stop and ask the owner.
 4. **Make each one ready**, editing its description from `.nanofactory/templates/ticket.md`:
    - its acceptance: checks runnable today. If the answer is not known (a choice between options, an unclear need), it stays `Backlog`, and you say what would settle it: a decision, a bench, the owner;
-   - its fields: `budget` (minutes; more than two hours means a split), `scope` in words (the orchestrator schedules on it, the merge checks against it), `areas`, `decided` (accepted decisions only);
+   - its details, the last section `## Details`: `Budget` (minutes; more than two hours means a split), `Scope` in words (the orchestrator schedules on it, the merge checks against it), `Areas`, `Decisions` (accepted decisions only);
    - its labels: `Mode` `afk`, or `hitl` only when a person must take a named decision, written in the description; the review labels of `METHOD.md` section 7 that apply, with the riskiest invariant;
    - *blocked by*: the tickets it waits for.
 5. **Split** a ticket that does not fit one pull request: write the smaller tickets as its sub-issues, in the same project, each ready on its own; the large one stays as their parent and is never worked itself.
-6. **Lint** each ticket with checklist A, line by line, until every line holds. Read it back and check that the fields block parses.
+6. **Lint** each ticket with checklist A, line by line, until every line holds. Read it back and check that its details survived the write.
 7. **Set** `Todo`.
 
 Tell the owner, or the orchestrator, the tickets made ready, with their mode, budget and review triggers, and those left in `Backlog` with what they wait for, in a few lines.

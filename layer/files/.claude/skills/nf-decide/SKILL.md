@@ -22,7 +22,7 @@ Read `.nanofactory/METHOD.md` section 3 and `.nanofactory/protocol.md` first if 
 ## A decision
 
 1. Search the team's issues of kind `Decision` for one on the same subject.
-2. An issue of kind `Decision`, status `In Review`, description from `.nanofactory/templates/decision.md`: context, decision, options set aside with their reason, consequences; the fields `kind`, `gain`, `risk`, `size`, `size_means`, `review_if`, `from`.
+2. An issue of kind `Decision`, status `In Review`, description from `.nanofactory/templates/decision.md`: context, decision, options set aside with their reason, consequences; and its details `Kind`, `Gain`, `Risk`, `Size` (with what it means here), `Review if`, `From`.
 3. Write the `## Delta`: the entries of the `Product` and `Architecture` documents it adds, changes or removes. Planning applies it once the decision is accepted.
 4. When it comes from a bench, a question or a ticket, relate it to that issue.
 5. When it replaces or amends an accepted decision, say so in the context and relate it to that decision. The owner marks the old one `Duplicate` of the new one when it is superseded; an amended one gets an **Amended** comment from planning.

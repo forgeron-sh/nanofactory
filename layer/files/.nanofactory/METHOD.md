@@ -77,18 +77,18 @@ Workspace labels, created by `nf-setup` (with the views of section 11 and the wo
 
 ### Fields
 
-What Linear has no field for is written in a fenced block at the top of the description, with the info string `toml nanofactory`:
+What Linear has a field for goes in that field: a project's goal is its summary, its appetite its target date; an initiative's outcome is its summary, its period its target date; links between issues are relations. What Linear has no field for is written for a person, as the last section of the description, `## Details`, one labelled fact per line:
 
-````markdown
-```toml nanofactory
-budget = 60
-scope = "The configuration parser and its tests."
-areas = ["crates/parser"]
-decided = ["FOR-3"]
+```markdown
+## Details
+
+- Budget: 60 min
+- Scope: the configuration parser and its tests.
+- Areas: crates/parser, crates/cli
+- Decisions: FOR-3
 ```
-````
 
-`nf-audit` parses it: it must stay valid TOML.
+A fact that does not apply is left out. The labels are those of the templates; `nf-audit` reads a fact by its label, so keep the label and the shape of the value (`60 min`, identifiers separated by commas).
 
 ### Statuses
 
@@ -109,23 +109,23 @@ Issue statuses of a team: the standard `Backlog`, `Todo`, `In Progress`, `Done`,
 
 **Initiative > Pitch > Delivery > Ticket.** Pitches are optional.
 
-**Initiative.** An outcome over a period, with a measure. Fields: `why`, `measure`, `target`, `period`, `plan` (the decision that plans it). The value of `current` is an initiative status update whose first line is `current: <value> (<source>)`; its health says whether the trend is on track.
+**Initiative.** An outcome over a period, with a measure: its summary says the outcome, its target date ends the period, its description says why now and what value of the measure means achieved; `Decided by` names the decision that plans it, if any. The current value of the measure is never written in the description: it is the `Current` line of its updates (section 4), whose health says whether the trend is on track.
 
-**Pitch.** A Shape Up proposal, as a document of its initiative: problem, appetite, solution, rabbit holes, no-gos, the delta it would bring to `Product`. Its state (`idea`, `exploring`, `shaped`, `bet`, `dropped`) is in its fields block. A bet creates the delivery's project, which links the pitch.
+**Pitch.** A Shape Up proposal, as a document of its initiative: problem, appetite, solution, rabbit holes, no-gos, the delta it would bring to `Product`. Its `State` (`idea`, `exploring`, `shaped`, `bet`, `dropped`) and `Appetite` are in its details. A bet creates the delivery's project, which links the pitch.
 
-**Delivery.** The milestone: a project led by the team, with a goal and exit criteria (checkboxes in the description), fields `origin` (`pitch`, `human`) and `plan`, an appetite (the project's target date). It belongs to its initiative. Its tickets are the project's issues. Exactly one project per team is `In Progress`: the active delivery. Its progress is a project status update, written by planning.
+**Delivery.** The milestone: a project led by the team, its goal in one sentence as the project's summary, exit criteria as checkboxes in the description, an appetite as the target date, `Decided by` in its details when a decision plans it, and its pitch linked when it comes from one. It belongs to its initiative. Its tickets are the project's issues. Exactly one project per team is `In Progress`: the active delivery. Its life is told by its updates (section 4), written by planning.
 
-**Ticket.** The unit of work: an issue of a ticket kind, with a priority (`High`, `Medium`, `Low`, or none). Its description says what is wrong or wanted, where, and its **acceptance**: checks that are commands or observations runnable today. To be `Todo` it also needs its fields: `budget` (minutes of agent time, all sessions together), `scope` (the part of the code it may change, in words), `areas` (paths or modules that locate the scope: landmarks, not a closed list), `decided` (accepted decisions it applies); and, natively, its project, its `Mode` and review labels, and *blocked by* (the tickets it waits for). With a review label, the description names the riskiest invariant; in `hitl` mode, the decision a person must take. Nobody edits the description while the ticket is worked: it is the contract.
+**Ticket.** The unit of work: an issue of a ticket kind, with a priority (`High`, `Medium`, `Low`, or none). Its description says what is wrong or wanted, where, and its **acceptance**: checks that are commands or observations runnable today. To be `Todo` it also needs its details: `Budget` (minutes of agent time, all sessions together), `Scope` (the part of the code it may change, in words), `Areas` (paths or modules that locate the scope: landmarks, not a closed list), `Decisions` (accepted decisions it applies), `From` (where it comes from, when it is not a relation); and, natively, its project, its `Mode` and review labels, and *blocked by* (the tickets it waits for). With a review label, the description names the riskiest invariant; in `hitl` mode, the decision a person must take. Nobody edits the description while the ticket is worked: it is the contract.
 
 A ticket too large for one pull request is not `Todo`: planning splits it into smaller tickets, its sub-issues; the large one is never worked itself and is `Done` when all its sub-issues are. A ticket found while working another is created in `Triage`, *related to* it. A question that blocks a ticket *blocks* it. When a question closes, its answer goes where it binds future work: a decision, the `Product` or `Architecture` document, or another ticket.
 
 A ticket may take several sessions: each one starts with **Started** or **Resumed** and ends with **Done**, **Handed over** or **Blocked**, so that the next one starts from the last comment. Its telemetry is the last lines of its **Done** comment (section 8).
 
-**Decision.** An issue of kind `Decision`: what is decided, why, what was set aside, consequences, and a `## Delta` of the `Product` and `Architecture` documents. Fields: `kind` (`product`, `architecture`, `process`), `gain`, `risk`, `size` (`XS` to `XL`), `size_means`, `review_if`, `from` (a pitch, a bench, a question, a ticket, or `human`). Planning applies the delta once the owner accepts it. An accepted decision is never edited: a later one supersedes it (*duplicate of*) or amends it (*related to*, and an **Amended** comment on the older one).
+**Decision.** An issue of kind `Decision`: what is decided, why, what was set aside, consequences, and a `## Delta` of the `Product` and `Architecture` documents. Details: `Kind` (`product`, `architecture`, `process`), `Gain`, `Risk`, `Size` (`XS` to `XL`, with what it means here), `Review if`, `From` (a pitch, a bench, a question, a ticket, or the owner). Planning applies the delta once the owner accepts it. An accepted decision is never edited: a later one supersedes it (*duplicate of*) or amends it (*related to*, and an **Amended** comment on the older one).
 
 **Bench.** A measured choice between options (section 5).
 
-**Research.** A document of the team titled `Research: ...`: what was learnt, with sources and dates. Fields: `kind` (`benchmark`, `survey`, `study`, `watch`), `checked`, `feeds`. Stale when `checked` is too old for what it feeds.
+**Research.** A document of the team titled `Research: ...`: what was learnt, with sources and dates. Details: `Kind` (`benchmark`, `survey`, `study`, `watch`), `Checked` (the date the sources were last checked), `Feeds`. Stale when `Checked` is too old for what it feeds.
 
 **Product and architecture.** Two documents of the team: what the product is (identity, glossary, features) and how it is built (components, conventions, pitfalls, libraries and tools). They change only through an accepted decision's delta, or a question's answer.
 
@@ -139,6 +139,24 @@ A ticket may take several sessions: each one starts with **Started** or **Resume
 6. **Close** (`nf-run`): checklist B, the pull request, comment **Done**, status `Done`. `nf-audit` on the ticket prints nothing. The merge follows section 10 and is recorded by **Merged**.
 
 A choice between real options goes through `nf-decide`. If it needs measuring, `nf-bench` first.
+
+### Updates and statuses
+
+A project and an initiative tell their life in Linear's updates (the activity of the project or initiative), not in their description. An update is written by planning when something happened that a person following the work would want to know, and only then: no update without news, and never one per ticket. Each has a health (`On track`, `At risk`, `Off track`) and the human shape of `.nanofactory/templates/updates.md`: the event alone in bold, then plain sentences, then labelled facts.
+
+| Event | Project update | Initiative update | Status set in the same step |
+| --- | --- | --- | --- |
+| A delivery is created or planned | **Planned** | **Planned**, naming the new delivery | project `Backlog` or `Planned` |
+| The owner starts a delivery | **Started** | **Started** if it is its first delivery, with `Current` | project `In Progress` (owner); initiative `Active` (owner) |
+| A run of tickets closed, or a week passed while tickets closed | **Progress** | none | the tickets' own |
+| The health changes (budget overrun, exit criterion in doubt, blocked on the owner) | **At risk** or **Off track** | **At risk** if the outcome is in doubt | none |
+| A delivery is paused | **Paused**, with the reason | none | project `Planned` |
+| A delivery ends | **Completed**, with its outcome and the `Delivery summary` | **Delivery completed**, with `Current` if the measure moved, and what comes next | project `Completed`; its tickets all closed |
+| A delivery is abandoned | **Canceled**, with the reason | **Delivery canceled** | project `Canceled` |
+| The measure moves without a delivery ending | none | **Progress**, with `Current` | none |
+| The initiative is achieved or dropped | none | **Completed** or **Canceled**, with the last `Current` | initiative `Completed` or `Canceled`, its projects closed |
+
+A status that no longer says the truth is a drift, whatever caused it: after each event above, planning reads back the statuses of the ticket's project and of its initiative, and sets them or asks the owner for the moves that are theirs.
 
 ## 5. The bench
 

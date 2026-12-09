@@ -37,14 +37,6 @@ Do not flag: formatting the check already enforces, naming preferences, alternat
 ## The `Review` document
 
 ````markdown
-```toml nanofactory
-ticket = "FOR-n"
-verdict = "valid"            # valid | not_valid
-triggers = ["fs"]
-round = 1
-commit = ""                  # the reviewed commit
-```
-
 ## Invariant attacked
 One sentence.
 
@@ -59,4 +51,12 @@ B1. Scenario: input or state → wrong result. Where. The failing test.
 
 ## Non-blocking
 - One line each.
+
+## Details
+
+- Ticket: FOR-n
+- Verdict: valid (valid or not valid)
+- Triggers: fs
+- Round: 1
+- Commit: the reviewed commit
 ````

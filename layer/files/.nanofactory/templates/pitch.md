@@ -1,9 +1,5 @@
-<!-- Template of a pitch: a document of its initiative, titled "Pitch: <proposal>". Never tickets inside a pitch: they belong to the delivery a bet creates. -->
-```toml nanofactory
-state = "idea"              # idea | exploring | shaped | bet | dropped; "bet" is the owner's move
-appetite = "1 week"
-```
-
+<!-- Template of a pitch: a document of its initiative, titled "Pitch: <proposal>".
+     Never tickets inside a pitch: they belong to the delivery a bet creates. "Bet" is the owner's move. -->
 ## Problem
 
 What hurts, for whom, with evidence.
@@ -27,3 +23,8 @@ The entries of the `Product` document it would add (+), change (~) or remove (-)
 ## Research and sketches
 
 Links to `Research:` documents, files and issues.
+
+## Details
+
+- State: idea (idea, exploring, shaped, bet or dropped)
+- Appetite: 1 week

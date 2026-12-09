@@ -52,7 +52,7 @@ Import into the team, in this order, so that relations can point to what already
 | `product.md`, `architecture.md` | the documents `Product` and `Architecture` (replace the template) |
 | `research/RES-*` | documents `Research: title` |
 | `decisions/DEC-*` | issues of kind `Decision`; status `Done` (accepted), `In Review` (proposed), `Canceled` (rejected), `Duplicate` of the successor (superseded) |
-| `initiatives/INI-*` | initiatives; `current` and its history become status updates |
+| `initiatives/INI-*` | initiatives; `current` and its history become initiative updates, with a `Current` line |
 | `pitches/PIT-*` | documents `Pitch: title` of their initiative |
 | `deliveries/DLV-*` | projects, with their status; at most one `In Progress`, and only if it was `active` |
 | `tickets/*` and `tickets/triage/*` | issues of the ticket kinds; their status; QST `open` → `Backlog`, `answered`/`assumed` → `Done` with an **Answered** comment |
@@ -63,8 +63,8 @@ Import into the team, in this order, so that relations can point to what already
 
 Rules of the import:
 
-- The body of each file becomes the description, its TOML front matter the `toml nanofactory` block (without `id` and `status`, which Linear holds).
-- Titles carry no old identifier: Linear's are the only numbers (METHOD principle 9). The old one goes in the fields block, `was = "DEC-0081"` (for a document, the same field in its block), so that a search finds it. An old identifier inside a text is rewritten to its new identifier where it is a relation, and kept as is in prose.
+- The body of each file becomes the description. Its front matter goes to Linear's own fields where it has one (status, dates, summary, relations), and the rest to a `## Details` list at the end, in the labels of the templates; `id` and `status` are not copied.
+- Titles carry no old identifier: Linear's are the only numbers (METHOD principle 9). The old one goes in the details, `- Was: DEC-0081`, so that a search finds it. An old identifier inside a text is rewritten to its new identifier where it is a relation, and kept as is in prose.
 - Write the import's relations last, when every issue exists.
 - A mission `running` at the time of the import: finish it under 0.3.0 first, or import it as a ticket `In Progress` with a **Started** comment naming its existing branch.
 - Comment **Audit fix** on nothing: the import writes records, not fixes.
@@ -81,5 +81,7 @@ A team that ran Nanofactory 0.4 has issues of kind `Mission`. Follow `layer/migr
 2. **A mission `Done` or `Canceled`** stays as it is, with its label `Mission`, its sub-issues and its comments: history. The audit leaves it alone (protocol section 7).
 3. **Labels, statuses, views, templates**: create the views of METHOD section 11 that are missing, and update *Waiting on a human* (no more mission clause); update the template `Ticket`; rewrite the descriptions of the statuses `In Review`, `Human`, `Problem` and of the labels `Mode`, `afk`, `hitl`, `Question` that still speak of missions or of bracket prefixes; create nothing for missions, and list for the owner what to delete (the label `Mission` to archive, the templates `Mission` and `Report`, the view *Active delivery*, replaced by *Roadmap*).
 4. **`nanofactory.toml`**: `mission_branch` becomes `ticket_branch` (`python3 .nanofactory/check.py` says so).
+5. **Details instead of TOML**: in each issue not closed, each project, initiative and document of the team, rewrite the `toml nanofactory` block as METHOD section 3 says (Linear's own fields first, then the last section `## Details`, one `- Label: value` per line, labels of the templates); `origin` is dropped, `plan` becomes `Decided by`. Read each one back. Update the workspace templates from the files.
+6. **Updates**: write one update on the active project and one on its initiative, in the shapes of `.nanofactory/templates/updates.md`, with their health, so that their activity starts from the true state; check that every project and initiative status says the truth (protocol rule P4).
 
 Tell the owner what was created, what was imported or retired (counts per kind), and what is left for them to do.

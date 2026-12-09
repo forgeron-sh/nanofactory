@@ -1,5 +1,13 @@
 # Changelog of the layer `nanofactory`
 
+## 0.4.1
+
+The connector can now create teams, workflow statuses, views and templates (Nanofactory NF-18, which amends DEC-0007). No migration: `codebase update`, then run `nf-setup` again to create what is missing.
+
+- **`nf-setup` sets up the team in full**: the team (after asking the owner for its key), the triage setting, the statuses `In Review`, `Human`, `Problem` (type `started`), the workspace labels with a check that `Kind` is exclusive, the three views shared with the team, workspace templates generated from `.nanofactory/templates/`, and the documents `Product` and `Architecture`. It creates only what is missing and lists it for the owner.
+- **Import rules** learnt on this repository's import: superseded decisions, `[amended]` and `[delta]` comments, `[done]` and `[merged]` from the GitHub record for done missions, projects `active` but not kept `In Progress` become `Planned`.
+- **The method follows what the service does** (protocol rule 9): fields that a program reads stay in the `toml nanofactory` block, which comes back as written; a reader undoes the escaping of comments and status updates (`\[claim\]`, `pull\_request`) before parsing; no bold that ends with inline code; checklists only `[ ]` and `[x]`; only the existing statuses, so a paused delivery is `Planned` with the reason in its summary.
+
 ## 0.4.0
 
 The work moves to Linear (Nanofactory DEC-0007). A breaking change: migration from 0.3.0 in [`migrations/README.md`](migrations/README.md).

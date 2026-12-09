@@ -1,0 +1,14 @@
+# Nanofactory: where this repository's work lives (layer/files/.nanofactory/METHOD.md section 2).
+# Filled by nf-setup on 2026-12-07; the work of work/ (0.3.0) was imported into Linear then.
+
+[linear]
+workspace = "forgeronsh"         # URL key of the Linear workspace
+team = "NF"                      # key of this repository's team (nanofactory)
+
+[git]
+mission_branch = "mis/{id}-{slug}"     # {id} = the mission's Linear identifier; pushing it claims the mission
+bench_branch = "bench/{id}-{slug}"
+
+[check]
+# CI also renders the layer with Codebase and runs `codebase check` in it (.github/workflows/check.yml).
+command = "python3 -m unittest tests/test_check.py && python3 layer/files/.nanofactory/check.py"

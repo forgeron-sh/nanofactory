@@ -14,6 +14,8 @@ No more missions: the ticket is the unit of work, the delivery is the milestone 
 - **Audit rules** renumbered: K1, T1 to T13 on tickets, Q1 and Q2 for triage and questions; A, P and D unchanged. A 0.4 mission `Done` or `Canceled` is history, left alone.
 - **Skills**: `nf-next` makes the next tickets ready (it no longer composes missions); `nf-run`, `nf-review`, `nf-orchestrate` and `nf-audit` work on tickets; `nf-setup` retires the missions of a 0.4 team (section 4).
 - **`check.py`**: `git.mission_branch` is now `git.ticket_branch`, and the check says so.
+- **Eight views** (METHOD section 11), after those of the owner's other workspaces: *Today*, *This week*, *Up next*, *Waiting on a human*, *At risk*, *Triage*, *Decisions*, and *Roadmap* for projects, which replaces *Active delivery*. *At risk* is made for agents: a ticket in flight untouched for a day, an urgent ticket ready and untouched for 3 days, a finding older than a week in `Triage`.
+- **`nf-setup` leads a conversation**: it looks first, explains in a few lines, asks only what it cannot find (each question with its proposal), shows the plan, waits for the owner's go, then creates and reports. "Help me set up Nanofactory" is enough to start it.
 - **Protocol rule 9**: the service refuses bold text that contains inline code, not only bold that ends with it.
 
 ## 0.4.1

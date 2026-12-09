@@ -48,7 +48,7 @@ Everything else is in Linear, in the repository's **team** (one team per reposit
 | Bench | issue of kind `Bench`, with documents `Frame` and `Rounds` | `FOR-n` |
 | Research | document of the team, titled `Research: ...` | its title |
 | Product, architecture | documents of the team, titled `Product` and `Architecture` | — |
-| Plan | the project `In Progress` and three views | — |
+| Plan | the project `In Progress` and the views of section 11 | — |
 
 ### Drives
 
@@ -69,7 +69,7 @@ The templates of `.nanofactory/templates/` are the bodies to write in those desc
 
 ### Labels
 
-Workspace labels, created by `nf-setup` (with the three views and the workspace templates generated from `.nanofactory/templates/`):
+Workspace labels, created by `nf-setup` (with the views of section 11 and the workspace templates generated from `.nanofactory/templates/`):
 
 - **`Kind`**, an exclusive group: `Decision`, `Bench`, `Defect`, `Risk`, `Debt`, `Task`, `Request`, `Question`. Every issue has exactly one.
 - **`Mode`**, an exclusive group: `afk` (the agent finishes alone), `hitl` (a person must take a named decision). Tickets only; none means `afk`.
@@ -219,7 +219,24 @@ An orchestrator is an agent that runs tickets through other agents (skill `nf-or
 
 Everything that waits on a person (tickets `Human` or `Problem`, decisions `In Review`, blocking questions) is in the view *Waiting on a human*; the orchestrator also sends it as one digest, and goes on with the rest.
 
-## 11. What Nanofactory leaves out, on purpose
+## 11. The views
+
+`nf-setup` creates these views, shared with the team, so that the owner sees the work without asking an agent. They answer the questions an owner asks of agents that work while they are away; what Linear already shows (all issues, my issues, the backlog, a project's page) is not repeated.
+
+| View | Question | Filter | Display |
+| --- | --- | --- | --- |
+| *Today* | What moved since yesterday? | closed in the last day, or `started` and updated in the last day | board by status, latest first |
+| *This week* | Where does the week stand? | closed in the last 7 days, or `unstarted` or `started` | board by status, by priority |
+| *Up next* | What will the agents take? | `Todo`, kind neither `Decision` nor `Bench` | list by project, by priority |
+| *Waiting on a human* | What waits on me? | `Human` or `Problem`; or kind `Decision` in `In Review`; or kind `Question` that *blocks* and is not closed | list by status |
+| *At risk* | What is about to go wrong? | `In Progress` or `In Review` (not a decision) untouched for a day; `Todo` urgent or high untouched for 3 days; `Triage` older than a week | list by status, oldest first |
+| *Triage* | What was found and not sorted? | `Triage` | list, newest first |
+| *Decisions* | What did we decide, what is proposed? | kind `Decision`, every status | list by status, latest first |
+| *Roadmap* (projects) | Where are the deliveries? | the team's projects | timeline by initiative, with progress, health and target date |
+
+A ticket *At risk* is not a drift: it says where to look. A session that died leaves its ticket `In Progress` and untouched; an urgent ticket that nobody takes waits on planning; a finding that rots in `Triage` waits on `nf-plan`.
+
+## 12. What Nanofactory leaves out, on purpose
 
 - **A second record.** Nothing of the work is mirrored in files: Linear is the record, git holds the code.
 - **Missions.** Until 0.4, a mission grouped several tickets under one brief, one branch and one report. Rounds were long and tickets closed late; since 0.5.0 the ticket carries its own brief, and the delivery is the grouping.

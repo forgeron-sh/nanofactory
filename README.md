@@ -28,7 +28,7 @@ extends = [
 ]
 ```
 
-Then `codebase update` (an existing repository; from an earlier version, follow [`layer/migrations/README.md`](layer/migrations/README.md)) or `codebase new <dir> --layer gh:forgeron-sh/nanofactory//layer@v0.5.0` (a new one). Then ask an agent to run the skill `nf-setup`: it fills `nanofactory.toml` and creates in Linear what is missing (the team, its statuses, the labels, three views, the templates, the documents `Product` and `Architecture`), then lists what it created.
+Then `codebase update` (an existing repository; from an earlier version, follow [`layer/migrations/README.md`](layer/migrations/README.md)) or `codebase new <dir> --layer gh:forgeron-sh/nanofactory//layer@v0.5.0` (a new one). Then ask an agent "help me set up Nanofactory" (the skill `nf-setup`): it looks at the repository and the workspace, asks only what it cannot find, shows its plan, and once you agree creates in Linear what is missing (the team, its statuses, the labels, eight views, the templates, the documents `Product` and `Architecture`) and fills `nanofactory.toml`.
 
 Without Codebase, copy `layer/files/` into the repository and append `layer/files/AGENTS.md` to its `AGENTS.md`.
 

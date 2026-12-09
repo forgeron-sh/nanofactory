@@ -1,11 +1,24 @@
 ---
 name: nf-setup
-description: Prepare a repository and its Linear team for the Nanofactory method, and import an existing work/ folder of an earlier version into Linear. Use when the owner asks to set up Nanofactory or Linear for a repository, when nanofactory.toml is not filled in, when nf-audit reports A1, or when migrating from an earlier Nanofactory (a work/ folder of 0.3.0, or the missions of 0.4).
+description: Set up Nanofactory for a repository with the owner, step by step, as a conversation - the Linear team, its statuses, labels, views and templates, and nanofactory.toml - and import or migrate the work of an earlier version. Use when the owner asks, in any words or language, to set up, configure, install or start Nanofactory or Linear for a repository ("help me set up Nanofactory"), when nanofactory.toml is not filled in, when nf-audit reports A1, or when migrating from an earlier Nanofactory (a work/ folder of 0.3.0, or the missions of 0.4).
 ---
 
-# Set up a team, import a work/ folder, retire the missions
+# Set up Nanofactory, with the owner
 
-Read `.nanofactory/METHOD.md` sections 2 and 3 and `.nanofactory/protocol.md` first if they are not in context.
+Read `.nanofactory/METHOD.md` sections 2, 3 and 11 and `.nanofactory/protocol.md` first if they are not in context.
+
+## 0. A guided conversation
+
+The owner may know nothing of the method yet. Lead them, one short step at a time, in their language:
+
+1. **Look first, say what you see.** Read the repository (`nanofactory.toml`, a `work/` folder, the CI, how the check runs) and the Linear workspaces the connector opens (`list_workspaces`, `list_teams`). Tell the owner in three or four lines what exists and what is missing.
+2. **Explain in a few lines** what Nanofactory will add: a team in Linear for this repository, deliveries as milestones, tickets as the unit of work, the comments the agents write, and the views of METHOD section 11. Offer to say more; do not lecture.
+3. **Ask only what you cannot find**, a few questions at a time, each with your proposal: the workspace; the team's key and name (propose one from the repository's name); the check command (propose the one CI runs); the branch pattern (propose `nf/{id}-{slug}`); whether a `work/` folder or 0.4 missions are to be imported or retired.
+4. **Show the plan** before any write: what you will create, what you will change, what only the owner can do. Wait for their go.
+5. **Do it** (sections 1 to 4), reading every record back, and report as you go in one line per step.
+6. **Hand over**: the views to open first (*Today*, *Up next*, *Waiting on a human*), what the owner must still do, and the first move: `nf-plan` to start a delivery, or `nf-next` to make its first tickets ready.
+
+When the owner gave everything in one message, or asks to go fast, skip the questions and show the plan.
 
 ## 1. Check, then create what is missing
 
@@ -19,11 +32,7 @@ Read what exists first, and create only what is missing: never a duplicate, neve
    - the group `Mode` and its labels `afk`, `hitl`;
    - the labels `review:fs`, `review:secrets`, `review:input`, `review:concurrency`, `review:contract`, `review:data`.
    Check that a group is exclusive: adding a second `Kind` label to an issue must be refused. If it is not, tell the owner (`nf-audit` K1 then carries the rule alone).
-5. **Views** shared with the team (`list_custom_views`, then `save_custom_view`; filters by IDs from `list_issue_statuses` and `list_issue_labels`):
-   - *Active delivery*: projects of the team whose status type is `started`;
-   - *Triage*: issues of the team in `Triage`;
-   - *Waiting on a human*: issues of the team in `Human` or `Problem`; or with label `Decision` in `In Review`; or with label `Question`, a *blocks* relation, and not closed.
-   Read each view back with `list_issues` or `list_projects` and its `customView`.
+5. **Views**: the eight views of `METHOD.md` section 11, shared with the team (`list_custom_views`, then `save_custom_view` with `shared: team`; filters by IDs from `list_issue_statuses` and `list_issue_labels`; relative dates are written `P1D`, `P3D`, `P1W`, and `after P1D` means "in the last day"). The filter and display of each are in that section. Read each view back with `list_issues` or `list_projects` and its `customView`, and check that it holds what it should.
 6. **Templates** (`list_templates`), workspace templates generated from `.nanofactory/templates/`, without the opening HTML comment (it becomes the template's description): issue templates `Ticket` (labels `Task`, `afk`), `Decision` (label `Decision`), `Bench` (label `Bench`); project template `Delivery`; document templates `Pitch`, `Research`, `Deliverable`, `Delivery summary`, `Rounds`. The files stay the source: when the layer changes a template, update the Linear one (`save_template` with its `id`).
 7. **Documents of the team**: `Product` and `Architecture`, from `.nanofactory/templates/product.md` and `architecture.md`, if they do not exist.
 8. Recommended to the owner, not created: a Linear user for the agent, so that its writes do not carry the owner's name.
@@ -70,7 +79,7 @@ A team that ran Nanofactory 0.4 has issues of kind `Mission`. Follow `layer/migr
 
 1. **A mission not closed** (`Backlog`, `Todo`, `In Progress`, `In Review`, `Human`, `Problem`): if it runs, let it finish under 0.4 first. Otherwise, each of its tickets not `Done` gets what the mission carried for it: `budget` (the mission's, shared out), `scope`, `areas`, `decided`, the `Mode` and review labels, the riskiest invariant or the human decision; it leaves the mission (no parent) and is linted with checklist A. The mission is then `Canceled`, with a comment that names the tickets that took its place.
 2. **A mission `Done` or `Canceled`** stays as it is, with its label `Mission`, its sub-issues and its comments: history. The audit leaves it alone (protocol section 7).
-3. **Labels, views, templates**: update the view *Waiting on a human* and the template `Ticket`, create none for missions, and list for the owner what to delete.
+3. **Labels, statuses, views, templates**: create the views of METHOD section 11 that are missing, and update *Waiting on a human* (no more mission clause); update the template `Ticket`; rewrite the descriptions of the statuses `In Review`, `Human`, `Problem` and of the labels `Mode`, `afk`, `hitl`, `Question` that still speak of missions or of bracket prefixes; create nothing for missions, and list for the owner what to delete (the label `Mission` to archive, the templates `Mission` and `Report`, the view *Active delivery*, replaced by *Roadmap*).
 4. **`nanofactory.toml`**: `mission_branch` becomes `ticket_branch` (`python3 .nanofactory/check.py` says so).
 
 Tell the owner what was created, what was imported or retired (counts per kind), and what is left for them to do.

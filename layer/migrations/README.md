@@ -9,7 +9,7 @@ Steps that rendering the layer again cannot do. Codebase reserves `v<X.Y.Z>/` fo
 1. **Finish what runs.** A mission `In Progress`, `In Review`, `Human` or `Problem` is finished, or handed over, under 0.4 before step 3. No new mission is written.
 2. **`nanofactory.toml`**: rename `mission_branch` to `ticket_branch` (for example `ticket_branch = "nf/{id}-{slug}"`). `python3 .nanofactory/check.py` must print nothing.
 3. **Retire the missions**, with `nf-setup` section 4: each ticket of a mission not closed takes over its budget, scope, areas, decisions, mode and review labels and leaves it; the mission is `Canceled` with a comment naming those tickets. Missions `Done` or `Canceled` stay as history, with their label.
-4. **Linear, by the owner** (deletions are the owner's, protocol section 6): archive the label `Mission`; delete the workspace templates `Mission` and `Report`; check that the view *Waiting on a human* no longer filters on `Mission` (`nf-setup` updates it).
+4. **Linear, by the owner** (deletions are the owner's, protocol section 6): archive the label `Mission`; delete the workspace templates `Mission` and `Report`; delete the view *Active delivery*, replaced by *Roadmap*. `nf-setup` creates the views of METHOD section 11 that are missing and updates *Waiting on a human* (no more mission clause).
 5. **Branches.** Branches of the old pattern (`mis/...`) of missions already merged can be deleted; a branch still open belongs to a mission of step 1.
 6. **Audit**: `nf-audit` on the team prints nothing, or only drifts the owner accepts.
 

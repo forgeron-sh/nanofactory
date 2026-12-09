@@ -42,10 +42,11 @@ jobs:
           if python3 .nanofactory/check.py; then echo "the seeded nanofactory.toml should not pass" >&2; exit 1; fi
           sed -i -e 's/^workspace = ""/workspace = "demo"/' -e 's/^team = ""/team = "DEMO"/' -e 's/^command = ""/command = "true"/' nanofactory.toml
           python3 .nanofactory/check.py
-      - name: Test the checks and run the 0.3.0 work check on this repository's work
+      - name: Test the checks, the plugin build, and run the 0.3.0 work check on this repository's work
         run: |
           set -euo pipefail
-          python3 -m unittest tests/test_check.py tests/test_check_work.py
+          python3 -m unittest tests/test_check.py tests/test_check_work.py tests/test_build_plugin.py
+          python3 tools/build_plugin.py --check
           python3 tools/check_work.py work
       - name: Render the layer from the pushed tag and check the result
         if: startsWith(github.ref, 'refs/tags/v')

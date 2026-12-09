@@ -1,0 +1,12 @@
+{
+  "name": "nanofactory",
+  "description": "The Nanofactory work method as a Claude Code plugin.",
+  "owner": { "name": "Forgeron" },
+  "plugins": [
+    {
+      "name": "nanofactory",
+      "source": "./plugin",
+      "description": "Skills nf-* and the method they follow, read from the plugin: nothing is copied into the repository."
+    }
+  ]
+}

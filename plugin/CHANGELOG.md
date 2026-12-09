@@ -1,4 +1,16 @@
-# Changelog of the layer `nanofactory`
+# Changelog of Nanofactory
+
+Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
+
+## 0.6.0
+
+The method is a Claude Code plugin (Nanofactory NF-33, proposed). A breaking change for every repository: migration in [`reference/migrations.md`](reference/migrations.md).
+
+- **Install once per machine**: `claude plugin marketplace add forgeronsh/nanofactory`, then `claude plugin install nanofactory@nanofactory`. The skills are `/nanofactory:nf-run` and so on; the method, the protocol, the checklist, the review and the templates are read from the plugin's `reference/`.
+- **A repository keeps one section of its `AGENTS.md`** (METHOD section 2) that names the plugin, its skills, and the workspace and team. No more `.nanofactory/`, copied skills or `nanofactory.toml`.
+- **The check** is the one the repository's `AGENTS.md` names; **branches** are `nf/<ID>-<slug>` and `bench/<ID>-<slug>`, and a team document `Configuration` holds what differs.
+- **No script**: `check.py` is gone; `nf-setup` writes and checks the section, and audit rule A2 reports a missing section or a copy left.
+- **No layer**: this repository is a marketplace with one plugin, `plugin/`, written directly.
 
 ## 0.5.1
 
@@ -10,7 +22,7 @@ Descriptions everywhere, and tickets without code (Nanofactory NF-30, NF-31). No
 
 ## 0.5.0
 
-No more missions: the ticket is the unit of work, the delivery is the milestone (Nanofactory NF-19, proposed). A breaking change: migration from 0.4.x in [`migrations/README.md`](migrations/README.md).
+No more missions: the ticket is the unit of work, the delivery is the milestone (Nanofactory NF-19, proposed). A breaking change: migration from 0.4.x in [`reference/migrations.md`](reference/migrations.md).
 
 - **The ticket carries its own brief.** `budget`, `scope`, `areas` and `decided` move from the mission to the ticket's details, the `Mode` and review labels to the ticket, *blocked by* between tickets. A ticket is `Todo` when its acceptance, budget and scope are written and it fits one pull request; a larger one is split into sub-issues and never worked itself. One ticket, one branch (`ticket_branch`, `nf/{id}-{slug}` by default), one pull request, one agent at a time, over one or more sessions.
 - **Smaller rounds.** The review, the merge rule, the scope check, the budget and the orchestrator work on tickets; tickets close as soon as their acceptance holds, without waiting for a group.
@@ -38,7 +50,7 @@ The connector can now create teams, workflow statuses, views and templates (Nano
 
 ## 0.4.0
 
-The work moves to Linear (Nanofactory DEC-0007). A breaking change: migration from 0.3.0 in [`migrations/README.md`](migrations/README.md).
+The work moves to Linear (Nanofactory DEC-0007). A breaking change: migration from 0.3.0 in [`reference/migrations.md`](reference/migrations.md).
 
 - **Linear is the record.** Initiatives, pitches (documents), deliveries (projects), missions, reports and reviews (documents of the mission), tickets, decisions, benches, research, product and architecture (documents of the team) live in Linear. `work/` is gone; a repository keeps `nanofactory.toml` (workspace, team, branch patterns, check command), seeded by the layer.
 - **One team per repository**; Linear numbers every issue (`FOR-12`). The "one writer per number" rule of 0.3.0 goes away.
@@ -57,7 +69,7 @@ The work moves to Linear (Nanofactory DEC-0007). A breaking change: migration fr
 
 ## 0.3.0
 
-Built for an orchestrator that runs several agents in parallel (Nanofactory DEC-0006). Migration from 0.2.0: [`migrations/README.md`](migrations/README.md).
+Built for an orchestrator that runs several agents in parallel (Nanofactory DEC-0006). Migration from 0.2.0: [`reference/migrations.md`](reference/migrations.md).
 
 - **One file per ticket**, `work/tickets/<ID>-slug.md`, with a template. A ticket found during a mission is born without a number in `work/tickets/triage/MIS-nnnn-slug.md`; `nf-plan` numbers it when it sorts. `work/tickets.md` is gone.
 - **A mission writes only its own files**: its folder, the code, the tickets it creates or closes. `work/log.md` is gone: the telemetry is the front matter of `report.md` (minutes, budget, review, verdict, blocking, cause, verified, not verified, deviations, tickets created). Deliveries no longer list their missions.

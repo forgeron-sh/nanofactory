@@ -115,7 +115,7 @@ Each rule has an identifier, used in the **Audit fix** comment and in the audit'
 | Rule | Drift | Fix |
 | --- | --- | --- |
 | A1 | The team lacks a status, a label or the documents `Product` and `Architecture` that the method needs | report (`nf-setup`) |
-| A2 | `nanofactory.toml` is invalid (`python3 check.py`) | report |
+| A2 | The repository's `AGENTS.md` has no Nanofactory section naming the workspace and the team, or a copy of the method is left (`.nanofactory/`, `.claude/skills/nf-*`, `nanofactory.toml`) | report (`nf-setup`) |
 | P1 | No project, or more than one, is `In Progress` in the team | report |
 | P2 | The active project has no update for a week while tickets of it closed | report |
 | P3 | A project or an initiative changed status (started, completed, canceled, paused) without an update after the change; or a project is `Completed` or `Canceled` while its initiative has no update since | report |

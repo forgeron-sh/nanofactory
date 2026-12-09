@@ -1,6 +1,18 @@
 # Migrations
 
-Steps that rendering the layer again cannot do. Codebase reserves `v<X.Y.Z>/` folders for its own `<id>.toml` migrations, so the steps done by hand are written here, one section per version.
+The steps a repository and its team take from one version of the method to the next, one section per version. Since 0.6.0 the method is a Claude Code plugin and nothing of it is copied into a repository; the sections before 0.6.0 speak of the Codebase layer, `codebase update` and `.nanofactory/`, which were how it was installed then.
+
+## From 0.5.x to 0.6.0
+
+Nothing changes in Linear. In the repository, in one pull request:
+
+1. **Install the plugin**: `claude plugin marketplace add forgeronsh/nanofactory`, then `claude plugin install nanofactory@nanofactory` (`--scope project` for this clone only). Optionally declare it in `.claude/settings.json` (`extraKnownMarketplaces`, `enabledPlugins`) so that everyone who opens the repository is offered it.
+2. **Remove the copy of the method**: `.nanofactory/`, `.claude/skills/nf-*`, and the Nanofactory region of `AGENTS.md`. With Codebase, remove the layer from `extends` in `codebase.toml` first, so that `codebase update` does not bring them back.
+3. **Write the section of METHOD section 2** at the end of `AGENTS.md`, with the workspace and the team of `nanofactory.toml`, then delete `nanofactory.toml`. Its `check.command` is the check that `AGENTS.md` names before a push: add that line if `AGENTS.md` names none. If its `ticket_branch` or `bench_branch` is not the default (`nf/{id}-{slug}`, `bench/{id}-{slug}`), write it in the team document `Configuration`.
+4. **Drop `python3 .nanofactory/check.py`** from the repository's check and its CI.
+5. **Audit**: `nf-audit` on the team prints nothing (rule A2 checks the section and that no copy is left).
+
+`nf-setup` does steps 2 to 4 when it finds a copy of the method.
 
 ## From 0.4.x to 0.5.0
 

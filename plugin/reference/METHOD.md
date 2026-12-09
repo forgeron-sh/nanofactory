@@ -4,7 +4,7 @@ Nanofactory is a work method for a repository built by an owner and agents. The 
 
 The method aims for short rounds with agents working in parallel: small tickets, each one branch and one pull request, closed as soon as its acceptance holds. It keeps rigour where it pays: written decisions, tickets with runnable acceptance, measured choices (the bench), an independent review of risky tickets only, and a record that is never behind the work.
 
-Part of the `nanofactory` Claude Code plugin; the paths in this file are relative to its folder, the plugin's `reference/`. A repository keeps none of these files, only `nanofactory.toml`; the method changes in `forgeronsh/nanofactory`, and a repository gets it by updating the plugin.
+Part of the `nanofactory` Claude Code plugin; the paths in this file are relative to its folder, the plugin's `reference/`. A repository keeps none of these files, only a section of its `AGENTS.md` (section 2); the method changes in `forgeronsh/nanofactory`, and a repository gets it by updating the plugin.
 
 ## 1. Principles
 
@@ -20,20 +20,18 @@ Part of the `nanofactory` Claude Code plugin; the paths in this file are relativ
 
 ## 2. Where things are
 
-A repository holds its code and one file of the method, `nanofactory.toml` at its root:
+A repository holds its code and, of the method, one section at the end of its `AGENTS.md`, written by `nf-setup`:
 
-```toml
-[linear]
-workspace = "forgeronsh"         # URL key of the Linear workspace
-team = "FOR"                     # key of this repository's team
+```markdown
+## Work method: Nanofactory
 
-[git]
-ticket_branch = "nf/{id}-{slug}"
-bench_branch = "bench/{id}-{slug}"
+The work of this repository lives in Linear with the Nanofactory method, from the Claude Code plugin `nanofactory@nanofactory` (`forgeronsh/nanofactory`).
 
-[check]
-command = "cargo xtask check"    # the repository's own check
+- Linear: workspace `forgeronsh`, team `FOR`.
+- Use the plugin's skills: `nf-run` to work a ticket, `nf-next`, `nf-plan`, `nf-decide`, `nf-bench`, `nf-review`, `nf-orchestrate`, `nf-audit`, `nf-setup`. Without the plugin, read `plugin/reference/METHOD.md` of `forgeronsh/nanofactory` before any work.
 ```
+
+The repository's check is the one its `AGENTS.md` names before a push. A ticket's branch is `nf/<ID>-<slug>` and a bench's `bench/<ID>-<slug>`, `<ID>` being the issue's identifier (`nf/FOR-12-login-form`). A repository that needs something else says so in a document of its team titled `Configuration`, in plain text, one fact per line; skills read it when it exists. Nothing else of the method is in the repository: no `.nanofactory/`, no copy of the skills, no script.
 
 Everything else is in Linear, in the repository's **team** (one team per repository):
 
@@ -224,14 +222,14 @@ With a review, the comment also names the verdict (`Review: valid (fs)`). When a
 
 ## 9. The checks
 
-- **`python3 check.py`** (Python 3.11 or later, standard library only) validates `nanofactory.toml` and refuses a `work/` folder left from an earlier version. Run it in the repository's check, in CI.
+- There is no script. `nf-setup` writes and checks the section of `AGENTS.md` and the team; `nf-audit` reports a missing section or a copy of the method left by an earlier version (rule A2).
 - **`nf-audit`** compares Linear with git and GitHub: every rule of `protocol.md` section 7. It cannot run in CI (it needs the agent's connector); it runs at each orchestrator cycle, at the end of each ticket and of each delivery.
 
 ## 10. Orchestration and merging
 
 An orchestrator is an agent that runs tickets through other agents (skill `nf-orchestrate`). It may run several tickets at once because of three rules:
 
-- **The branch is the lock.** A ticket is taken once its branch exists on `origin`. The agent pushes the branch before anything else; git refuses to create a branch that exists, so the first push wins and the other agent stops. The pattern is `ticket_branch` in `nanofactory.toml`.
+- **The branch is the lock.** A ticket is taken once its branch exists on `origin`. The agent pushes the branch before anything else; git refuses to create a branch that exists, so the first push wins and the other agent stops. The pattern is in section 2.
 - **Parallel only on separate scopes.** Two tickets run at the same time only if their scopes and areas clearly concern different parts of the code, and neither is *blocked by* the other. In doubt, one after the other. A scope that turns out to overlap costs a merge of the default branch, not a broken record.
 - **Main must be green.** If the default branch's CI is red, the next ticket is the one that makes it green.
 

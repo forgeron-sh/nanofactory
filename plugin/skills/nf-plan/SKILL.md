@@ -5,7 +5,7 @@ description: Keep the plan true in Linear (Nanofactory method): initiatives, pit
 
 # Plan with Nanofactory
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` sections 3, 4 (with its updates and statuses) and 8 and `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` first if they are not in context. `nanofactory.toml` gives the workspace and the team. Planning is the only writer of projects, initiatives, pitches, `Product`, `Architecture` and the drives of the team, the initiatives and the projects (the work of a ticket may only add deliverables to a project's drive).
+Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` sections 3, 4 (with its updates and statuses) and 8 and `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team. Planning is the only writer of projects, initiatives, pitches, `Product`, `Architecture` and the drives of the team, the initiatives and the projects (the work of a ticket may only add deliverables to a project's drive).
 
 ## Keep the plan true
 

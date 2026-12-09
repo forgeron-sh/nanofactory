@@ -23,7 +23,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 
 - [ ] Every acceptance check holds, and the **Done** comment says how each passed.
 - [ ] Tests came before the code where there is behaviour; a test changed after its commit is named in the **Done** comment.
-- [ ] The repository's check passes locally, `python3 check.py` included.
+- [ ] The repository's check, the one its `AGENTS.md` names, passes locally.
 - [ ] No secret, no real personal data, in code, fixtures, logs, comments or documents.
 - [ ] Every change outside the scope is named with why in the **Done** comment.
 - [ ] Documentation that the change makes false is updated in the same pull request.

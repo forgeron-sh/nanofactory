@@ -46,7 +46,7 @@ Waiting on: FOR-25
 
 **Paused**
 
-We stop here until the codebase release is out: the layer cannot be rendered without it.
+We stop here until the codebase release is out: the new version cannot be built without it.
 
 Resumes when: the codebase tag is published
 

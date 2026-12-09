@@ -1,11 +1,11 @@
 ---
 name: nf-run
-description: Work a ticket end to end, or resume it, in one branch and one pull request, keeping Linear true at every step (Nanofactory method). Use when the owner or an orchestrator says to run, do, take, resume or finish a ticket (a Linear issue, e.g. FOR-12), or to continue the work, in a repository that has nanofactory.toml.
+description: Work a ticket end to end, or resume it, in one branch and one pull request, keeping Linear true at every step (Nanofactory method). Use when the owner or an orchestrator says to run, do, take, resume or finish a ticket (a Linear issue, e.g. FOR-12), or to continue the work, in a repository whose AGENTS.md has a Nanofactory section.
 ---
 
 # Work a ticket
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md`, `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` and `${CLAUDE_PLUGIN_ROOT}/reference/checklist.md` first if they are not in context. `nanofactory.toml` gives the workspace, the team, the branch pattern and the check command. Every Linear call names that workspace.
+Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md`, `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` and `${CLAUDE_PLUGIN_ROOT}/reference/checklist.md` first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team; the repository's `AGENTS.md` names its check; METHOD section 2 gives the branch pattern. Every Linear call names that workspace.
 
 The protocol binds you: each event below is written to Linear before you go on, and read back. If Linear cannot be written, stop (protocol section 5). Every comment follows its shape in `${CLAUDE_PLUGIN_ROOT}/reference/templates/comments.md`: the kind alone in bold on the first line, then what happened in plain sentences, then the facts that have something to say.
 
@@ -18,7 +18,7 @@ Read the ticket (`get_issue` with its relations and documents) and its comments,
 **First session** (no **Started** on the ticket):
 
 1. Check: a ticket kind, status `Todo`, in the active project, no sub-issues, acceptance, `Budget` and `Scope` written in its details, every ticket it is *blocked by* `Done`, every issue in its `Decisions` a `Done` decision. Otherwise stop and say why.
-2. If the scope is only Linear records (views, labels, templates, descriptions: no file of the repository), there is no branch: go to step 3, and write `Branch: none, Linear only` in **Started**. Otherwise create the branch from the default branch, named by `ticket_branch` (`nf/FOR-12-slug`), and push it at once. If the push is rejected because the branch exists, another agent has the ticket: stop, change nothing, and say so.
+2. If the scope is only Linear records (views, labels, templates, descriptions: no file of the repository), there is no branch: go to step 3, and write `Branch: none, Linear only` in **Started**. Otherwise create the branch from the default branch, named by the ticket branch pattern (`nf/FOR-12-slug`), and push it at once. If the push is rejected because the branch exists, another agent has the ticket: stop, change nothing, and say so.
 3. Then, on the ticket: status `In Progress`, assignee `me`, a link to the branch, the comment **Started**. Read it back.
 
 **Later session** (a **Started** exists):
@@ -33,7 +33,7 @@ Note the time. The `budget` counts all sessions: what is left is the budget minu
 
 - Tests first where there is behaviour (a commit of tests, then a commit of code); then the acceptance, check by check.
 - A result worth recording is a **Progress** comment: tests written, the check green, the pull request opened, a change outside the scope and why. Two to five comments for the whole ticket, not one per command.
-- Run the repository's check (`check.command`) and `python3 "${CLAUDE_PLUGIN_ROOT}/reference/check.py"` locally before each push.
+- Run the repository's check, the one its `AGENTS.md` names, locally before each push.
 - Stay within the `scope`. If the ticket needs more, do it, say why in a **Progress**, and name it in the **Done** comment.
 - Write only your own records: the ticket, its documents and comments, the tickets you create. Never a project, an initiative, a pitch, `Product` or `Architecture`: if one is false, say so in the **Done** comment.
 - Never edit the ticket's description: if its acceptance is wrong, that is a **Blocked**.

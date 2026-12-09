@@ -1,6 +1,6 @@
 # Migration of the three repositories
 
-> **Since layer 0.4.0 (DEC-0007)** the target is Linear, not `work/` files: a repository moves with `nf-setup` and [`layer/migrations/README.md`](../layer/migrations/README.md). The notes below on each repository's history still say what its import must carry.
+> **Since layer 0.4.0 (DEC-0007)** the target is Linear, not `work/` files: a repository moves with `nf-setup` and [`plugin/reference/migrations.md`](../plugin/reference/migrations.md). The notes below on each repository's history still say what its import must carry.
 
 Two deliveries, in order (projects P-NF-2 and P-NF-3 of the Linear team NF). This document lists what each repository holds and what moving it implies.
 
@@ -18,7 +18,7 @@ Paused until Codebase is reworked (the blockers are tickets TSK-0001, TSK-0002, 
 
 Until Codebase can install the layer, the files of `layer/files/` are copied by hand, with the `AGENTS.md` region between the markers the layer would use, so that a later `codebase update` merges cleanly. Existing numbers are kept (DEC-0003).
 
-Under 0.2.0 each repository got one draft pull request (codebase#84, minifactory#168 stacked on #161, stackforge#249), with its adoption decision `proposed`. Moving them to 0.3.0 follows [`layer/migrations/README.md`](../layer/migrations/README.md), plus what each history needs:
+Under 0.2.0 each repository got one draft pull request (codebase#84, minifactory#168 stacked on #161, stackforge#249), with its adoption decision `proposed`. Moving them to 0.3.0 follows [`plugin/reference/migrations.md`](../plugin/reference/migrations.md), plus what each history needs:
 
 **codebase.**
 - Missions become folders and `work/runs/MIS-nnnn/*` move into them.

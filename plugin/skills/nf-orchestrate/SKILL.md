@@ -1,6 +1,6 @@
 ---
 name: nf-orchestrate
-description: Orchestrate the tickets of the active delivery through other agents, in parallel where it is safe, keep Linear true, and merge what the merge rule allows (Nanofactory method). Use when the owner asks to run the delivery, to work autonomously, to run tickets in parallel, or to orchestrate, in a repository that has nanofactory.toml.
+description: Orchestrate the tickets of the active delivery through other agents, in parallel where it is safe, keep Linear true, and merge what the merge rule allows (Nanofactory method). Use when the owner asks to run the delivery, to work autonomously, to run tickets in parallel, or to orchestrate, in a repository whose AGENTS.md has a Nanofactory section.
 ---
 
 # Orchestrate tickets
@@ -11,7 +11,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` (sections 3, 4, 6, 10), `${CLAU
 
 1. **Audit.** Run `nf-audit` on the team. Apply the fixes it may make alone; a drift it only reports goes into the digest, and a ticket it concerns does not run until it is fixed.
 2. **Main is green.** Read the CI of the default branch's last commit (`gh api`). If it is red, the next ticket is the one that makes it green: make it ready (`nf-next`) and run it alone before anything else.
-3. **Take stock.** The tickets of the active project by status, and the branches of the `ticket_branch` pattern on `origin`: a branch means the ticket is taken.
+3. **Take stock.** The tickets of the active project by status, and the ticket branches on `origin` (METHOD section 2): a branch means the ticket is taken.
 4. **Fill the queue.** If fewer tickets are `Todo` than you can run, make the next ones ready with `nf-next`.
 5. **Choose what runs now.** Among tickets `Todo` whose *blocked by* are all `Done` and that have no branch yet, and tickets `Problem` whose last comment is **Handed over** (they resume), take those whose `scope` and `areas` clearly concern other parts of the code than each other and than the running tickets. In doubt, one after the other. Write in the digest why you ran two tickets side by side when it was a judgement call.
 6. **Launch.** One agent per ticket, each in its own worktree, with this prompt: the ticket identifier, the workspace, "use the skill nf-run and follow the protocol it names", the branch name, and the budget left. The agent claims by pushing its branch, or resumes it; if it reports the branch existed for a ticket it was to claim, drop it from this cycle. Launching a ticket again after a **Handed over** is normal.

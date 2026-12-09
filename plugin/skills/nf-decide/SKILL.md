@@ -5,7 +5,7 @@ description: Write a decision or a research entry in Linear (Nanofactory method)
 
 # Decide, or learn first
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` section 3 and `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` first if they are not in context. `nanofactory.toml` gives the workspace and the team.
+Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` section 3 and `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team.
 
 ## Is the answer known?
 

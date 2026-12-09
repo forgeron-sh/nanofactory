@@ -1,11 +1,11 @@
 ---
 name: nf-next
-description: Make the next tickets of the active delivery ready to be worked (Nanofactory method): acceptance, budget, scope, labels, split when too large, linted, then Todo. Use when the owner or an orchestrator asks what comes next, to prepare or write the next tickets, or when no ticket is ready, in a repository that has nanofactory.toml.
+description: Make the next tickets of the active delivery ready to be worked (Nanofactory method): acceptance, budget, scope, labels, split when too large, linted, then Todo. Use when the owner or an orchestrator asks what comes next, to prepare or write the next tickets, or when no ticket is ready, in a repository whose AGENTS.md has a Nanofactory section.
 ---
 
 # Make the next tickets ready
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md`, `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` and `${CLAUDE_PLUGIN_ROOT}/reference/checklist.md` first if they are not in context. `nanofactory.toml` gives the workspace and the team.
+Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md`, `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` and `${CLAUDE_PLUGIN_ROOT}/reference/checklist.md` first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team.
 
 1. **Find the active delivery**: the team's project `In Progress` (`list_projects` with the team and state). None, or more than one: stop and use `nf-plan`.
 2. **Check what exists** (`list_issues` on the project). A `Todo` ticket whose *blocked by* are all `Done` and that has no branch yet is the next one: say so and do not prepare more than the orchestrator or the owner asked. Tickets `In Progress`, `In Review`, `Human` or `Problem` come first.

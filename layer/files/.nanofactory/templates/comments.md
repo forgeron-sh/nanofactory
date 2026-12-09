@@ -13,6 +13,8 @@ I'm taking this ticket on the branch nf/FOR-12-parse-config.
 Branch: nf/FOR-12-parse-config, from 3f2a9c1
 Budget: 60 min
 
+A ticket that changes only Linear records writes `Branch: none, Linear only`, and later `Pull request: none, Linear only` in its **Done**.
+
 ## Resumed
 
 **Resumed**

@@ -57,7 +57,7 @@ The service stores comments with Markdown escaped (rule 9). Write the plain form
 | Event | Writes, in this order |
 | --- | --- |
 | Ticket made ready (`nf-next`) | description from `templates/ticket.md` with acceptance, budget and scope; project, `Mode` and review labels, *blocked by*; status `Todo` |
-| Claim, first session (`nf-run`) | push the branch; then on the ticket: status `In Progress`, assignee, link to the branch, comment **Started** |
+| Claim, first session (`nf-run`) | push the branch; then on the ticket: status `In Progress`, assignee, link to the branch, comment **Started**. A ticket of Linear records only: no branch, and the **Started** says `Branch: none, Linear only` (METHOD section 4) |
 | Resume, later session (`nf-run`) | check out the branch; then on the ticket: status `In Progress`, comment **Resumed** |
 | A result worth recording, or a change outside the scope | comment **Progress** |
 | A deliverable is produced | a document in the drive it belongs to (the ticket, or added to the project), from `templates/deliverable.md`; cited later in the **Done** comment |
@@ -120,12 +120,13 @@ Each rule has an identifier, used in the **Audit fix** comment and in the audit'
 | P2 | The active project has no update for a week while tickets of it closed | report |
 | P3 | A project or an initiative changed status (started, completed, canceled, paused) without an update after the change; or a project is `Completed` or `Canceled` while its initiative has no update since | report |
 | P4 | A status no longer says the truth: a project `In Progress` whose tickets are all closed and whose exit criteria are all checked, a project `Completed` with tickets not closed, an initiative `Active` with no project open, or `Completed` with a project open | report |
+| P5 | A project of the team or its initiative has no summary or an empty description | report |
 | K1 | An issue has no `Kind` label, or two; or an issue not closed carries the label `Mission` | report |
 | T1 | A ticket is `Todo` or later without a project, without the `Budget` and `Scope` of its details, or without an acceptance | report |
 | T2 | A ticket's branch exists on `origin` and the ticket is `Backlog` or `Todo` | report (a claim not recorded) |
-| T3 | A ticket is `In Progress`, `In Review`, `Human` or `Problem` without **Started**, or without its branch on `origin`; or it is `In Progress` and its last agent comment is **Handed over** without **Resumed** after it | report |
+| T3 | A ticket is `In Progress`, `In Review`, `Human` or `Problem` without **Started**, or without its branch on `origin` while its **Started** does not say `Branch: none, Linear only`; or it is `In Progress` and its last agent comment is **Handed over** without **Resumed** after it | report |
 | T4 | A ticket is `Human` and its last agent comment is not **Blocked**, or `Problem` and it is not **Handed over** | report |
-| T5 | A worked ticket is `Done` without a **Done** comment that has its `Pull request` line and its `Time` and `Cause`, or its branch has commits and it has no pull request | report |
+| T5 | A worked ticket is `Done` without a **Done** comment that has its `Pull request` line (a link, or `none, Linear only` for a ticket of Linear records only) and its `Time` and `Cause`, or its branch has commits and it has no pull request | report |
 | T6 | A ticket's **Done** names files outside the scope without a reason, and the orchestrator merged it | report |
 | T7 | A ticket's pull request is merged and the ticket has no **Merged** comment | **fix**: write **Merged**, by the owner, with the merge commit |
 | T8 | A ticket's pull request is closed without merge and the ticket is `Done` | **fix**: **Handed over** with the reason, status `Problem` |

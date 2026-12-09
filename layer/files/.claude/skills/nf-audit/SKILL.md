@@ -10,7 +10,7 @@ Read `.nanofactory/protocol.md` (sections 2, 6 and 7) first if it is not in cont
 ## Scope
 
 - **A ticket** (`nf-audit FOR-12`): rules K1 and T1 to T13 on that issue, and Q2 on the questions that block it.
-- **The team** (default): every rule, on the active project's tickets, on the tickets of any project that are `In Progress`, `In Review`, `Human` or `Problem`, on the triage, and on the decisions changed since the last project update, and on the projects and initiatives of the team with their updates (P3, P4).
+- **The team** (default): every rule, on the active project's tickets, on the tickets of any project that are `In Progress`, `In Review`, `Human` or `Problem`, on the triage, and on the decisions changed since the last project update, and on the projects and initiatives of the team with their updates, statuses and descriptions (P3 to P5). A ticket whose **Started** says `Branch: none, Linear only` has no branch nor pull request to find.
 
 ## What to read
 

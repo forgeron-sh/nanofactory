@@ -115,6 +115,8 @@ Issue statuses of a team: the standard `Backlog`, `Todo`, `In Progress`, `Done`,
 
 **Delivery.** The milestone: a project led by the team, its goal in one sentence as the project's summary, exit criteria as checkboxes in the description, an appetite as the target date, `Decided by` in its details when a decision plans it, and its pitch linked when it comes from one. It belongs to its initiative. Its tickets are the project's issues. Exactly one project per team is `In Progress`: the active delivery. Its life is told by its updates (section 4), written by planning.
 
+A project and an initiative always have both: a summary of one sentence, and a description from their template (`delivery.md`, `initiative.md`), even short. Neither is ever left empty: a person who opens one must learn what it is for without asking (`nf-audit` rule P5).
+
 **Ticket.** The unit of work: an issue of a ticket kind, with a priority (`High`, `Medium`, `Low`, or none). Its description says what is wrong or wanted, where, and its **acceptance**: checks that are commands or observations runnable today. To be `Todo` it also needs its details: `Budget` (minutes of agent time, all sessions together), `Scope` (the part of the code it may change, in words), `Areas` (paths or modules that locate the scope: landmarks, not a closed list), `Decisions` (accepted decisions it applies), `From` (where it comes from, when it is not a relation); and, natively, its project, its `Mode` and review labels, and *blocked by* (the tickets it waits for). With a review label, the description names the riskiest invariant; in `hitl` mode, the decision a person must take. Nobody edits the description while the ticket is worked: it is the contract.
 
 A ticket too large for one pull request is not `Todo`: planning splits it into smaller tickets, its sub-issues; the large one is never worked itself and is `Done` when all its sub-issues are. A ticket found while working another is created in `Triage`, *related to* it. A question that blocks a ticket *blocks* it. When a question closes, its answer goes where it binds future work: a decision, the `Product` or `Architecture` document, or another ticket.
@@ -137,6 +139,8 @@ A ticket may take several sessions: each one starts with **Started** or **Resume
 4. **Work** (`nf-run`): tests first where there is behaviour, then the acceptance, check by check. A result worth recording is a **Progress** comment. Past the `budget`, stop: **Handed over**, `Problem`.
 5. **Review, only if a trigger applies** (`nf-review`): `In Review`, one pass by a fresh session, at most one round of fixes; the reviewer also checks the diff against the scope.
 6. **Close** (`nf-run`): checklist B, the pull request, comment **Done**, status `Done`. `nf-audit` on the ticket prints nothing. The merge follows section 10 and is recorded by **Merged**.
+
+A ticket whose scope is only Linear records (views, labels, templates, descriptions: no file of the repository) has no branch and no pull request: its **Started** says `Branch: none, Linear only`, its **Done** says `Pull request: none, Linear only`, and the audit asks neither of it.
 
 A choice between real options goes through `nf-decide`. If it needs measuring, `nf-bench` first.
 
@@ -251,6 +255,19 @@ Everything that waits on a person (tickets `Human` or `Problem`, decisions `In R
 | *Triage* | What was found and not sorted? | `Triage` | list, newest first |
 | *Decisions* | What did we decide, what is proposed? | kind `Decision`, every status | list by status, latest first |
 | *Roadmap* (projects) | Where are the deliveries? | the team's projects | timeline by initiative, with progress, health and target date |
+
+Each view carries a description, which tells a person who opens it what it answers. `nf-setup` writes these, word for word:
+
+| View | Description |
+| --- | --- |
+| *Today* | What moved since yesterday: tickets closed in the last 24 hours, and those in flight that an agent or a person touched. |
+| *This week* | The week on one board: tickets ready, in flight, and closed in the last 7 days. |
+| *Up next* | The queue the agents take from: tickets Todo, by delivery and priority. A ticket here has its acceptance, budget and scope written. |
+| *Waiting on a human* | What waits on the owner: tickets Human or Problem, decisions In Review, questions that block a ticket. |
+| *At risk* | What is about to go wrong: a ticket in flight untouched for a day (a session may have died), an urgent or high ticket ready and untouched for 3 days, a finding left in Triage for a week. |
+| *Triage* | What was found and not sorted yet; nf-plan sorts it, at the latest when the delivery ends. |
+| *Decisions* | The register of decisions: proposed (In Review) first, then accepted, rejected and superseded. Only the owner moves them. |
+| *Roadmap* | The deliveries (milestones) on a timeline, grouped by initiative, with progress, health and target dates. |
 
 A ticket *At risk* is not a drift: it says where to look. A session that died leaves its ticket `In Progress` and untouched; an urgent ticket that nobody takes waits on planning; a finding that rots in `Triage` waits on `nf-plan`.
 

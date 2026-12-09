@@ -1,5 +1,13 @@
 # Changelog of the layer `nanofactory`
 
+## 0.5.1
+
+Descriptions everywhere, and tickets without code (Nanofactory NF-30, NF-31). No migration: `codebase update`, then `nf-setup` gives the views their descriptions.
+
+- **Every view has its description**, written word for word in METHOD section 11, so that a person who opens it knows what it answers; `nf-setup` writes it, and gives one to an existing view that has none.
+- **A project and an initiative always have a summary and a description** from their template, never left empty; new audit rule P5 reports one without.
+- **A ticket of Linear records only** (views, labels, templates, descriptions) has no branch and no pull request: its **Started** says `Branch: none, Linear only`, its **Done** `Pull request: none, Linear only`, and T3 and T5 no longer report it. `nf-run` skips the branch and the pull request for it.
+
 ## 0.5.0
 
 No more missions: the ticket is the unit of work, the delivery is the milestone (Nanofactory NF-19, proposed). A breaking change: migration from 0.4.x in [`migrations/README.md`](migrations/README.md).

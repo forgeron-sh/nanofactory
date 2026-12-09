@@ -17,8 +17,8 @@ Read the ticket (`get_issue` with its relations and documents) and its comments,
 
 **First session** (no **Started** on the ticket):
 
-1. Check: a ticket kind, status `Todo`, in the active project, no sub-issues, acceptance, `budget` and `scope` written, every ticket it is *blocked by* `Done`, every issue in `decided` a `Done` decision. Otherwise stop and say why.
-2. Create the branch from the default branch, named by `ticket_branch` (`nf/FOR-12-slug`), and push it at once. If the push is rejected because the branch exists, another agent has the ticket: stop, change nothing, and say so.
+1. Check: a ticket kind, status `Todo`, in the active project, no sub-issues, acceptance, `Budget` and `Scope` written in its details, every ticket it is *blocked by* `Done`, every issue in its `Decisions` a `Done` decision. Otherwise stop and say why.
+2. If the scope is only Linear records (views, labels, templates, descriptions: no file of the repository), there is no branch: go to step 3, and write `Branch: none, Linear only` in **Started**. Otherwise create the branch from the default branch, named by `ticket_branch` (`nf/FOR-12-slug`), and push it at once. If the push is rejected because the branch exists, another agent has the ticket: stop, change nothing, and say so.
 3. Then, on the ticket: status `In Progress`, assignee `me`, a link to the branch, the comment **Started**. Read it back.
 
 **Later session** (a **Started** exists):
@@ -51,7 +51,7 @@ Open the pull request, comment **Progress** saying the review is asked, set `In 
 
 ## Close
 
-1. Push, and open the pull request (if not open yet): its title names the ticket (`FOR-12: ...`); its body says what was verified and what was not, and links the ticket.
+1. A ticket of Linear records only has no pull request: skip steps 1 to 3, and write `Pull request: none, Linear only` in **Done**. Otherwise push, and open the pull request (if not open yet): its title names the ticket (`FOR-12: ...`); its body says what was verified and what was not, and links the ticket.
 2. Wait for CI when you can; read its state with `gh api` on the head commit.
 3. List the files the pull request changes that are outside the `areas` (`gh api repos/{owner}/{repo}/pulls/{n}/files`); each goes in the **Done** comment with why.
 4. Go through checklist B line by line.

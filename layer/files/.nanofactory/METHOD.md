@@ -182,21 +182,23 @@ The procedure is in `review.md`: one pass aimed at the riskiest invariant the ti
 
 ## 8. Telemetry: the end of the Done comment
 
-The **Done** comment of a ticket ends with two lines that a program can read (`templates/comments.md`), so that an orchestrator decides without reading prose and planning can count:
+The **Done** comment of a ticket ends with labelled facts that a program can read (`templates/comments.md`), so that an orchestrator decides without reading prose and planning can count:
 
 ```
-Not verified: Windows paths. Outside the scope: none. New tickets: FOR-31. Deliverables: none.
-Time: 42 of 60 min, 1 session. Cause: none.
+Not verified: Windows paths. New tickets: FOR-31.
+Time: 42 of 60 min. Cause: none.
 ```
 
-- `Not verified`: what was not checked, or `nothing`.
-- `Outside the scope`: the changed files outside the areas, with why, and tests changed after their commit; or `none`.
-- `New tickets`: identifiers of the tickets created while working it, or `none`.
-- `Deliverables`: documents produced, each `title (drive)`, or `none`.
-- `Time`: agent time, all sessions together, against the budget, and the number of sessions. Over the budget, the ticket did not close in this comment: it was handed over first.
+The last line is always there; the others only when they have something to say (a missing one means none).
+
+- `Not verified`: what was not checked.
+- `Outside the scope`: the changed files outside the areas, with why, and tests changed after their commit.
+- `New tickets`: identifiers of the tickets created while working it.
+- `Deliverables`: documents produced, each `title (drive)`.
+- `Time`: agent time, all sessions together, against the budget, and the number of sessions when there was more than one. Over the budget, the ticket did not close in this comment: it was handed over first.
 - `Cause`: what cost time: `contract`, `infra`, `scope`, `review-loop`, `none`.
 
-With a review, the comment also names the verdict (`Review: valid, fs`). When a delivery ends, `nf-plan` reads these lines for every ticket of the delivery. If a cause repeats, it proposes a decision to change the method.
+With a review, the comment also names the verdict (`Review: valid (fs)`). When a delivery ends, `nf-plan` reads these lines for every ticket of the delivery. If a cause repeats, it proposes a decision to change the method.
 
 ## 9. The checks
 

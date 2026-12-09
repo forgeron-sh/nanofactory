@@ -30,7 +30,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] Non-blocking findings are tickets in `Triage`, *related to* this one.
 - [ ] The targeted review, if any, is `valid`, or a human accepted the remaining findings.
 - [ ] Every deliverable is a document in the drive it belongs to, with its title prefix, and is cited in the **Done** comment; a file that is not text is in git and linked by commit.
-- [ ] The comments follow `templates/comments.md`: **Started** (and a **Resumed** per later session), the **Progress** that matter, and **Done** with its two telemetry lines.
+- [ ] The comments follow `templates/comments.md`: **Started** (and a **Resumed** per later session), the **Progress** that matter, and **Done** with its checks and its telemetry.
 - [ ] The work wrote no record of planning: no project, initiative, pitch, `Product` or `Architecture`, and edited no project or team document it did not create.
 - [ ] `nf-audit` on this ticket prints nothing.
 - [ ] The pull request names the ticket's identifier, and says what was verified and what was not.

@@ -18,7 +18,7 @@ Read `.nanofactory/protocol.md` (sections 2, 6 and 7) first if it is not in cont
 - Git and GitHub: `git ls-remote --heads origin` for the branches; `gh api repos/{owner}/{repo}/pulls?state=all&head={owner}:{branch}` for each ticket's pull request; `gh api repos/{owner}/{repo}/commits/{sha}/check-runs` for CI.
 - The repository: `python3 .nanofactory/check.py` (rule A2).
 
-Parse each `toml nanofactory` block as TOML; a block that does not parse is a drift (T1), not a reason to stop. Read a comment as protocol section 2 says: undo the escaping, its kind is the bold words at its start, its facts are the labelled lines.
+Parse each `toml nanofactory` block as TOML; a block that does not parse is a drift (T1), not a reason to stop. Read a comment as protocol section 2 says: undo the escaping, its kind is its first line, in bold; its facts are the labelled lines, and a fact left out means none.
 
 ## What you may fix alone
 

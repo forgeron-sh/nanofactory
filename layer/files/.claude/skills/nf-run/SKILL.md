@@ -7,7 +7,7 @@ description: Work a ticket end to end, or resume it, in one branch and one pull 
 
 Read `.nanofactory/METHOD.md`, `.nanofactory/protocol.md` and `.nanofactory/checklist.md` first if they are not in context. `nanofactory.toml` gives the workspace, the team, the branch pattern and the check command. Every Linear call names that workspace.
 
-The protocol binds you: each event below is written to Linear before you go on, and read back. If Linear cannot be written, stop (protocol section 5). Every comment follows its shape in `.nanofactory/templates/comments.md`: the kind in bold, one sentence for a person, then the facts.
+The protocol binds you: each event below is written to Linear before you go on, and read back. If Linear cannot be written, stop (protocol section 5). Every comment follows its shape in `.nanofactory/templates/comments.md`: the kind alone in bold on the first line, then what happened in plain sentences, then the facts that have something to say.
 
 ## Read
 
@@ -55,7 +55,7 @@ Open the pull request, comment **Progress** saying the review is asked, set `In 
 2. Wait for CI when you can; read its state with `gh api` on the head commit.
 3. List the files the pull request changes that are outside the `areas` (`gh api repos/{owner}/{repo}/pulls/{n}/files`); each goes in the **Done** comment with why.
 4. Go through checklist B line by line.
-5. On the ticket: the link to the pull request, the comment **Done** with every acceptance check and its two telemetry lines, status `Done`. Read it back.
+5. On the ticket: the link to the pull request, the comment **Done** with every acceptance check and its telemetry, status `Done`. Read it back.
 6. Run `nf-audit` on this ticket. Fix what it reports before you hand back.
 7. Merge only under the rule of `METHOD.md` section 10, and then comment **Merged**.
 

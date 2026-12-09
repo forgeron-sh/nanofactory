@@ -23,33 +23,34 @@ Linear is the record of the work, and nothing updates it but the agents and the 
 
 ## 2. Comments
 
-An agent's comment follows one of the shapes of `templates/comments.md`. It opens with its **kind in bold**, then a dash and one sentence that a person reads without context. The facts follow in short lines, each with its label (`Branch:`, `Time:` …), in the order of the template. A comment that does not open with one of these kinds is a person's.
+An agent's comment follows one of the shapes of `templates/comments.md`. Its first line is its **kind**, alone and in bold. Then what happened, in plain sentences that a person reads without context. Then the facts, one per line, each with its label (`Branch:`, `Time:` …), in the order of the template; a fact with nothing to say is left out. A comment whose first line is not one of these kinds is a person's.
 
 | Kind | When | What it must say |
 | --- | --- | --- |
-| **Started** | the first session pushed the ticket's branch | the branch, the commit it starts from, the budget, the agent (session or worker name) |
-| **Resumed** | a later session takes the ticket up | the commit it starts from, the comment it resumes after, the time already spent, the agent |
+| **Started** | the first session pushed the ticket's branch | the branch, the commit it starts from, the budget |
+| **Resumed** | a later session takes the ticket up | where it starts from (commit), the time already spent |
 | **Progress** | a result worth recording: tests written, tests green, check green, pull request opened, review asked, a change outside the scope and why | the result, the commit, and the command when a command proves it |
-| **Blocked** | the ticket goes to `Human` | the question, the options, what the owner must do, the `Question` ticket if any |
-| **Handed over** | a session ends without closing the ticket (budget exceeded, session over, review loop, pull request closed) | what is done, what is left, the next action, the commit, the time spent so far |
-| **Done** | the acceptance holds and the pull request is open | what changed, the pull request, the commit, CI (`green`, `red` or `pending`), each acceptance check and how it passed, then the two telemetry lines of METHOD section 8 |
-| **Merged** | the pull request is merged | the pull request, the merge commit, by whom (`orchestrator` or `owner`) |
-| **Answered** | a question is answered or assumed | the answer, where it now binds (a decision, a document, a ticket), `answered` or `assumed` |
-| **Amended** | on an accepted decision that a later one amends | the later decision |
-| **Delta applied** | planning applied an accepted decision's delta | the documents and the entries |
-| **Audit fix** | `nf-audit` fixed a drift alone | the rule (section 7), what was found, what was fixed |
+| **Blocked** | the ticket goes to `Human` | the question and its options, in the sentence; what the owner must do, and where (here or the `Question` ticket) |
+| **Handed over** | a session ends without closing the ticket (budget exceeded, session over, review loop, pull request closed) | what is done and what is left, in the sentence; the next action, the commit, the time spent so far |
+| **Done** | the acceptance holds and the pull request is open | what changed and the state of CI (`green`, `red` or `pending`), in the sentence; each acceptance check and how it passed; the pull request; the telemetry of METHOD section 8 |
+| **Merged** | the pull request is merged | by whom (`orchestrator` or `owner`), in the sentence; the pull request and the merge commit |
+| **Answered** | a question is answered or assumed | the answer, and whether it was answered or assumed, in the sentence; where it now binds (a decision, a document, a ticket) |
+| **Amended** | on an accepted decision that a later one amends | the later decision, in the sentence |
+| **Delta applied** | planning applied an accepted decision's delta | the documents and what changed in them, in the sentence |
+| **Audit fix** | `nf-audit` fixed a drift alone | what was found and what was fixed, in the sentence; the rule (section 7) |
 
 Example:
 
 ```
-**Started** — I'm taking this ticket on the branch nf/FOR-12-parse-config.
+**Started**
+
+I'm taking this ticket on the branch nf/FOR-12-parse-config.
 
 Branch: nf/FOR-12-parse-config, from 3f2a9c1
 Budget: 60 min
-Agent: worker-2
 ```
 
-The service stores comments with Markdown escaped (rule 9). Write the plain form; when you read a comment, undo that escaping, then read its kind from the bold words at its start and its facts from the labels.
+The service stores comments with Markdown escaped (rule 9). Write the plain form; when you read a comment, undo that escaping, then read its kind from its first line and its facts from the labels.
 
 ## 3. Events and their writes
 
@@ -122,7 +123,7 @@ Each rule has an identifier, used in the **Audit fix** comment and in the audit'
 | T2 | A ticket's branch exists on `origin` and the ticket is `Backlog` or `Todo` | report (a claim not recorded) |
 | T3 | A ticket is `In Progress`, `In Review`, `Human` or `Problem` without **Started**, or without its branch on `origin`; or it is `In Progress` and its last agent comment is **Handed over** without **Resumed** after it | report |
 | T4 | A ticket is `Human` and its last agent comment is not **Blocked**, or `Problem` and it is not **Handed over** | report |
-| T5 | A worked ticket is `Done` without a **Done** comment whose telemetry lines are complete, or its branch has commits and it has no pull request | report |
+| T5 | A worked ticket is `Done` without a **Done** comment that has its `Pull request` line and its `Time` and `Cause`, or its branch has commits and it has no pull request | report |
 | T6 | A ticket's **Done** names files outside the scope without a reason, and the orchestrator merged it | report |
 | T7 | A ticket's pull request is merged and the ticket has no **Merged** comment | **fix**: write **Merged**, by the owner, with the merge commit |
 | T8 | A ticket's pull request is closed without merge and the ticket is `Done` | **fix**: **Handed over** with the reason, status `Problem` |

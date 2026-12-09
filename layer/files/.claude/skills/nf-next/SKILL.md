@@ -1,25 +1,22 @@
 ---
 name: nf-next
-description: Compose the next mission, the brief that gives one or more ready tickets to an agent, as a Linear issue (Nanofactory method). Use when the owner or an orchestrator asks for the next mission, to write a mission, or "what do we do next", in a repository that has nanofactory.toml and .nanofactory/.
+description: Make the next tickets of the active delivery ready to be worked (Nanofactory method): acceptance, budget, scope, labels, split when too large, linted, then Todo. Use when the owner or an orchestrator asks what comes next, to prepare or write the next tickets, or when no ticket is ready, in a repository that has nanofactory.toml and .nanofactory/.
 ---
 
-# Compose the next mission
+# Make the next tickets ready
 
 Read `.nanofactory/METHOD.md`, `.nanofactory/protocol.md` and `.nanofactory/checklist.md` first if they are not in context. `nanofactory.toml` gives the workspace and the team.
 
-A mission does not describe the work: its tickets do. You choose tickets and write their brief.
-
 1. **Find the active delivery**: the team's project `In Progress` (`list_projects` with the team and state). None, or more than one: stop and use `nf-plan`.
-2. **Check what exists** (`list_issues` on the project, kind `Mission`). A mission `Todo` whose *blocked by* are all `Done` is the next one: do not write another. Missions `In Progress`, `In Review`, `Human` or `Problem` come first.
-3. **Choose the tickets**: `Todo` tickets of the delivery (in its project, or sorted for it), not already in a mission, that move it towards an exit criterion. Take together what shares a scope and fits one pull request; one ticket alone is a valid mission. A ticket that is not ready (no runnable acceptance) is not taken: say so, or make it ready if it is planning's to do (`nf-plan`). If no ticket serves the active delivery, stop and ask the owner.
-4. **Write the brief**: an issue of kind `Mission` in the project, from `.nanofactory/templates/mission.md`. Linear gives its identifier.
-   - Title: what the set of tickets achieves, in a few words.
-   - Sub-issues: the chosen tickets (`parentId` on each ticket).
-   - Labels: `Mode` `afk`, or `hitl` only when a person must take a named decision; the review labels of `METHOD.md` section 7 that apply to any of its tickets.
-   - *Blocked by*: the missions it depends on.
-   - Fields: `budget` (minutes for all its tickets, all sessions; more than a few hours means two missions), `scope` (in words: the part of the code it may change; the orchestrator schedules on it, the merge checks against it), `areas` (landmarks), `decided` (accepted decisions only).
-   - Description: why these tickets together, their order if it matters, out of scope, the riskiest invariant with a review label, the human decision in `hitl`, when to stop.
-5. **Lint** with checklist A (A1 for each ticket, A2 for the brief), line by line, until every line holds. Read the issue back and check that the fields block parses.
-6. **Set** `Todo` (in `hitl` mode, `Backlog` until the owner says go).
+2. **Check what exists** (`list_issues` on the project). A `Todo` ticket whose *blocked by* are all `Done` and that has no branch yet is the next one: say so and do not prepare more than the orchestrator or the owner asked. Tickets `In Progress`, `In Review`, `Human` or `Problem` come first.
+3. **Choose** the tickets of the project, in `Backlog`, that move the delivery towards an exit criterion, the highest priority first. If none serves the active delivery, stop and ask the owner.
+4. **Make each one ready**, editing its description from `.nanofactory/templates/ticket.md`:
+   - its acceptance: checks runnable today. If the answer is not known (a choice between options, an unclear need), it stays `Backlog`, and you say what would settle it: a decision, a bench, the owner;
+   - its details, the last section `## Details`: `Budget` (minutes; more than two hours means a split), `Scope` in words (the orchestrator schedules on it, the merge checks against it), `Areas`, `Decisions` (accepted decisions only);
+   - its labels: `Mode` `afk`, or `hitl` only when a person must take a named decision, written in the description; the review labels of `METHOD.md` section 7 that apply, with the riskiest invariant;
+   - *blocked by*: the tickets it waits for.
+5. **Split** a ticket that does not fit one pull request: write the smaller tickets as its sub-issues, in the same project, each ready on its own; the large one stays as their parent and is never worked itself.
+6. **Lint** each ticket with checklist A, line by line, until every line holds. Read it back and check that its details survived the write.
+7. **Set** `Todo`.
 
-Tell the owner the mission's identifier, its tickets, its mode, its budget and its review triggers in a few lines.
+Tell the owner, or the orchestrator, the tickets made ready, with their mode, budget and review triggers, and those left in `Backlog` with what they wait for, in a few lines.

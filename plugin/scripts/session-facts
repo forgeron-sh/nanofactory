@@ -1,0 +1,332 @@
+#!/usr/bin/env python3
+"""Measure one agent session from its transcript and GitHub, with no self-assessment.
+
+Prints counters, tool names and links, never a command, a prompt or a file's contents.
+A value that cannot be established prints `unknown`. Standard library only, plus `gh api`.
+Exit codes: 0 facts printed, 1 a source failed, 2 the transcript is not identified.
+"""
+
+import argparse
+import base64
+import collections
+import datetime
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+UNKNOWN = "unknown"
+DOC_SUFFIXES = (".md", ".txt", ".json", ".yml", ".yaml", ".toml")
+TEMPLATE_BY_TYPE = {"feat": "feature.md", "fix": "fix.md", "docs": "docs.md", "chore": "chore.md",
+                    "refactor": "refactor.md"}
+
+
+def fail(message, code=1):
+    print(f"session-facts: {message}", file=sys.stderr)
+    sys.exit(code)
+
+
+def shown(value):
+    return UNKNOWN if value is None else str(value)
+
+
+# Transcript ------------------------------------------------------------------------------
+
+def records(path):
+    with open(path, encoding="utf-8") as handle:
+        for text in handle:
+            text = text.strip()
+            if not text:
+                continue
+            try:
+                yield json.loads(text)
+            except ValueError:
+                continue
+
+
+def first_user_text(path):
+    for record in records(path):
+        if record.get("type") != "user" or record.get("isMeta"):
+            continue
+        content = (record.get("message") or {}).get("content")
+        if isinstance(content, str):
+            return content
+        if isinstance(content, list):
+            texts = [b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text"]
+            if texts:
+                return "\n".join(texts)
+    return ""
+
+
+def names_ticket(text, ticket):
+    return re.search(rf"(?<![A-Za-z0-9]){re.escape(ticket)}(?![0-9])", text) is not None
+
+
+def find_transcript(ticket):
+    root = Path(os.environ.get("SESSION_FACTS_PROJECTS") or Path.home() / ".claude" / "projects")
+    paths = list(root.glob("*/*.jsonl")) + list(root.glob("*/*/subagents/*.jsonl"))
+    found = sorted((p for p in paths if names_ticket(first_user_text(p), ticket)),
+                   key=lambda p: p.stat().st_mtime, reverse=True)
+    if not found:
+        fail(f"no transcript under {root} has a first user message naming {ticket}; pass --transcript", 2)
+    if len(found) > 1:
+        listing = "\n".join(f"  {p}" for p in found)
+        fail(f"{len(found)} transcripts name {ticket}, most recently written first; pass --transcript:\n{listing}", 2)
+    return found[0]
+
+
+def parse_time(text):
+    return datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
+def measure(path):
+    times, requests, served, requested = [], set(), collections.Counter(), set()
+    tokens = collections.Counter()
+    tools, uses_seen, errors, refusals = collections.Counter(), set(), set(), 0
+    last_status, command_of = {}, {}
+    retries = compactions = 0
+    saw_system = saw_decision = False
+    for record in records(path):
+        if record.get("timestamp"):
+            try:
+                times.append(parse_time(record["timestamp"]))
+            except ValueError:
+                pass
+        kind = record.get("type")
+        message = record.get("message") or {}
+        if kind == "system":
+            saw_system = True
+            if record.get("subtype") == "compact_boundary":
+                compactions += 1
+        if record.get("isCompactSummary"):
+            compactions += 1
+        if kind == "assistant":
+            if record.get("requestedModel"):
+                requested.add(record["requestedModel"])
+            request = record.get("requestId") or message.get("id")
+            if request not in requests:
+                requests.add(request)
+                served[message.get("model")] += 1
+                usage = message.get("usage") or {}
+                for key in ("output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "input_tokens"):
+                    tokens[key] += usage.get(key) or 0
+            for block in message.get("content") or []:
+                if not isinstance(block, dict) or block.get("type") != "tool_use" or block.get("id") in uses_seen:
+                    continue
+                uses_seen.add(block.get("id"))
+                tools[block.get("name")] += 1
+                command = (block.get("input") or {}).get("command")
+                if block.get("name") == "Bash" and isinstance(command, str):
+                    digest = hashlib.sha256(command.encode()).hexdigest()
+                    command_of[block["id"]] = digest
+                    if last_status.get(digest) == "error":
+                        retries += 1
+        if kind == "user":
+            if "permissionDecision" in record:
+                saw_decision = True
+                decision = record["permissionDecision"]
+                if (isinstance(decision, dict) and decision.get("decision") == "reject") or record.get("toolDenialKind"):
+                    refusals += 1
+            content = message.get("content")
+            for block in content if isinstance(content, list) else []:
+                if isinstance(block, dict) and block.get("type") == "tool_result":
+                    failed = block.get("is_error") is True
+                    if failed:
+                        errors.add(block.get("tool_use_id"))
+                    digest = command_of.get(block.get("tool_use_id"))
+                    if digest:
+                        last_status[digest] = "error" if failed else "ok"
+    return {
+        "start": min(times) if times else None,
+        "end": max(times) if times else None,
+        "served": served,
+        "requested": sorted(requested),
+        "calls": len(requests),
+        "tokens": tokens,
+        "tools": tools,
+        "errors": len(errors),
+        "retries": retries,
+        "refusals": refusals if saw_decision else None,
+        "compactions": compactions if saw_system or compactions else None,
+    }
+
+
+# GitHub ----------------------------------------------------------------------------------
+
+def gh(path):
+    command = os.environ.get("SESSION_FACTS_GH", "gh")
+    proc = subprocess.run([command, "api", path], capture_output=True, text=True)
+    if proc.returncode != 0:
+        fail(f"gh api {path.split('?')[0]} failed")
+    return json.loads(proc.stdout)
+
+
+def gh_pages(path):
+    items, page = [], 1
+    while True:
+        chunk = gh(f"{path}?per_page=100&page={page}")
+        items.extend(chunk)
+        if len(chunk) < 100:
+            return items
+        page += 1
+
+
+def default_repo():
+    proc = subprocess.run(["git", "config", "--get", "remote.origin.url"], capture_output=True, text=True)
+    match = re.search(r"github\.com[:/]([^/]+/[^/.\s]+)", proc.stdout)
+    return match.group(1) if match else None
+
+
+def is_test(path):
+    parts = path.split("/")
+    name = parts[-1]
+    return (any(p in ("test", "tests", "__tests__", "spec", "specs") for p in parts[:-1])
+            or re.match(r"test[_.-]", name) is not None
+            or re.search(r"[_.-](test|spec)\.[^.]+$", name) is not None
+            or re.search(r"\.(test|spec)\.", name) is not None)
+
+
+def is_code(path):
+    return not is_test(path) and not path.endswith(DOC_SUFFIXES)
+
+
+def template_headings(text):
+    return [re.sub(r"^#+\s*", "", t).strip().lower() for t in text.splitlines() if re.match(r"#+\s", t)]
+
+
+def pull_facts(repo, number, areas):
+    base = f"repos/{repo}"
+    pull = gh(f"{base}/pulls/{number}")
+    commits = gh_pages(f"{base}/pulls/{number}/commits")
+    files = gh_pages(f"{base}/pulls/{number}/files")
+    if pull.get("merged"):
+        outcome = f"pull request {number} merged, commit {str(pull.get('merge_commit_sha') or UNKNOWN)[:7]}"
+    else:
+        state = "draft" if pull.get("draft") else pull.get("state", UNKNOWN)
+        outcome = f"pull request {number} {pull.get('state', UNKNOWN)}"
+        outcome += ", draft" if state == "draft" else ""
+        outcome += f", head {str((pull.get('head') or {}).get('sha', UNKNOWN))[:7]}"
+    failed, seen_ci = 0, False
+    first_test = first_code = None
+    for index, commit in enumerate(commits):
+        runs = gh(f"{base}/commits/{commit['sha']}/check-runs").get("check_runs", [])
+        ci = [r for r in runs if r.get("name") == "ci-ok"]
+        seen_ci = seen_ci or bool(ci)
+        if any(r.get("conclusion") in ("failure", "timed_out") for r in ci):
+            failed += 1
+        names = [f["filename"] for f in gh(f"{base}/commits/{commit['sha']}").get("files", [])]
+        if first_test is None and any(is_test(n) for n in names):
+            first_test = index
+        if first_code is None and any(is_code(n) for n in names):
+            first_code = index
+    ci_line = f"{len(commits)} commits, {failed if seen_ci else UNKNOWN} with a failed ci-ok"
+    if first_code is None and first_test is None:
+        order = UNKNOWN
+    elif first_code is None:
+        order = "yes"
+    else:
+        order = "yes" if first_test is not None and first_test <= first_code else "no"
+    if areas is None:
+        outside = UNKNOWN
+    else:
+        stray = [f["filename"] for f in files if not any(f["filename"].startswith(a) for a in areas)]
+        outside = f"{len(stray)} ({', '.join(stray)})" if stray else "0"
+    removed = sum(f.get("deletions", 0) for f in files if is_test(f["filename"]))
+    match = re.match(r"(\w+)(\([^)]*\))?!?:", pull.get("title") or "")
+    template = TEMPLATE_BY_TYPE.get(match.group(1) if match else "", None)
+    headings = UNKNOWN
+    if template:
+        ref = (pull.get("base") or {}).get("ref", "main")
+        try:
+            raw = gh(f"{base}/contents/.github/PULL_REQUEST_TEMPLATE/{template}?ref={ref}")
+            wanted = template_headings(base64.b64decode(raw["content"]).decode())
+            present = set(template_headings(pull.get("body") or ""))
+            headings = f"{sum(1 for h in wanted if h in present)} of {len(wanted)}"
+        except SystemExit:
+            headings = UNKNOWN
+    checks = (f"tests before code {order}, files outside areas {outside}, test lines removed {removed}, "
+              f"template headings {headings}")
+    return outcome, ci_line, checks, (failed if seen_ci else None)
+
+
+# Output ----------------------------------------------------------------------------------
+
+def duration(start, end):
+    if start is None:
+        return None
+    seconds = int((end - start).total_seconds())
+    return f"{seconds // 60} min {seconds % 60:02d} s"
+
+
+def build(args, facts, pr):
+    tokens = facts["tokens"]
+    side = tokens["cache_read_input_tokens"] + tokens["cache_creation_input_tokens"] + tokens["input_tokens"]
+    share = f"{round(100 * tokens['cache_read_input_tokens'] / side)}%" if side else None
+    served = ", ".join(f"{shown(m)} ({n} calls)" for m, n in facts["served"].most_common()) or UNKNOWN
+    requested = ", ".join(facts["requested"]) or UNKNOWN
+    tools = ", ".join(f"{n} {c}" for n, c in sorted(facts["tools"].items(), key=lambda t: (-t[1], str(t[0])))) or "none"
+    start, end = facts["start"], facts["end"]
+    when = f"{start:%Y-%m-%dT%H:%M:%SZ} to {end:%Y-%m-%dT%H:%M:%SZ}" if start else UNKNOWN
+    outcome, ci_line, checks, red = pr if pr else (UNKNOWN, UNKNOWN, UNKNOWN, None)
+    lines = [
+        f"Session: {shown(args.role)} on {shown(args.ticket)}, round {shown(args.round)}",
+        f"Model: served {served}; requested {requested}",
+        f"Time: {when}, {shown(duration(start, end))}, budget {shown(args.budget)} min" if args.budget
+        else f"Time: {when}, {shown(duration(start, end))}, budget {UNKNOWN}",
+        f"Activity: {facts['calls']} model calls, {sum(facts['tools'].values())} tool calls ({tools})",
+        f"Tokens: generated {tokens['output_tokens']}, cache read {tokens['cache_read_input_tokens']} "
+        f"({shown(share)} re-read from cache), cache creation {tokens['cache_creation_input_tokens']}, "
+        f"new input {tokens['input_tokens']}",
+        f"Friction: tool errors {facts['errors']}, identical retries {facts['retries']}, "
+        f"refusals {shown(facts['refusals'])}, compactions {shown(facts['compactions'])}",
+        f"Outcome: {outcome}",
+        f"CI: {ci_line}",
+        f"Checks: {checks}",
+    ]
+    fingerprint = hashlib.sha256("\n".join(lines).encode()).hexdigest()[:12]
+    unknown = sum(t.count(UNKNOWN) for t in lines)
+    if args.format == "row":
+        cells = [f"{start:%Y-%m-%d %H:%M}" if start else UNKNOWN, shown(args.role), shown(args.ticket),
+                 ", ".join(shown(m) for m in facts["served"]) or UNKNOWN, shown(duration(start, end)),
+                 facts["calls"], tokens["output_tokens"], shown(share), facts["errors"],
+                 shown(facts["refusals"]), shown(facts["compactions"]), shown(red), unknown, fingerprint]
+        return "| " + " | ".join(str(c) for c in cells) + " |\n"
+    return "\n".join(lines + [f"Fingerprint: {fingerprint}", "Brief:"]) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--transcript", help="the transcript JSONL; else found by --ticket")
+    parser.add_argument("--ticket", help="the ticket identifier, e.g. NF-68")
+    parser.add_argument("--pr", help="the pull request number, for the GitHub facts")
+    parser.add_argument("--repo", help="owner/name; default: origin of the current repository")
+    parser.add_argument("--areas", help="comma-separated path prefixes the ticket may touch")
+    parser.add_argument("--role")
+    parser.add_argument("--round")
+    parser.add_argument("--budget", help="minutes")
+    parser.add_argument("--format", choices=("comment", "row"), default="comment")
+    args = parser.parse_args()
+    if args.transcript:
+        path = Path(args.transcript)
+        if not path.is_file():
+            fail("the transcript does not exist", 2)
+    elif args.ticket:
+        path = find_transcript(args.ticket)
+    else:
+        fail("give --transcript or --ticket", 2)
+    facts = measure(path)
+    pr = None
+    if args.pr:
+        repo = args.repo or default_repo()
+        if not repo:
+            fail("no repository: pass --repo", 2)
+        areas = [a.strip() for a in args.areas.split(",") if a.strip()] if args.areas else None
+        pr = pull_facts(repo, args.pr, areas)
+    sys.stdout.write(build(args, facts, pr))
+
+
+if __name__ == "__main__":
+    main()

@@ -11,6 +11,13 @@ Dailies live in a system project, each as a Markdown document that links its pag
 - **`nf-daily`** creates the project and the index when missing, then writes the page, the document and the row; **`nf-setup`** creates the label `system` and the project, and the document template `Daily`.
 - **Audit**: P9 (a system project without its label, or with a date, a `Delivery` label or an issue), H2 (a `Dailies` document at the team's root), H3 (a daily made without its Markdown document); P1 to P8 concern deliveries and initiatives only.
 
+A script measures an agent session from its transcript and GitHub, so that no figure of a session report comes from the agent (Nanofactory NF-68). Nothing to migrate: no skill or method text uses it yet.
+
+- **`plugin/scripts/session-facts`** (Python 3, standard library, `gh api`): finds the session's transcript (`--transcript`, or the one under `~/.claude/projects`, subagents included, whose first user message names `--ticket`; none or several: exit 2) and reads served and requested model, start, end, model calls (one per request id), tokens, tool calls by tool, tool errors, identical retries, permission refusals and compactions. A signal the transcript holds no marker for prints `unknown`.
+- **With `--pr`**: merge state, commits and those with a failed `ci-ok`, tests before code, files outside `--areas`, test lines removed, pull request template headings present.
+- **Two outputs**: `--format comment` (the fixed Session block, with an empty Brief line) and `--format row` (one row for the Sessions document), both carrying the same fingerprint (12 hex digits of the SHA-256 of the facts lines). It never prints a command, a prompt or a file's contents.
+- The test (`scripts/tests/test_session_facts.py`, run by `scripts/test`) uses a synthetic transcript and a stub `gh`.
+
 ## 0.17.0
 
 A daily on request: a visual health report of a team or a project, indexed at the team's root (Nanofactory NF-67). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).

@@ -59,7 +59,7 @@ The service stores comments with Markdown escaped (rule 9). Write the plain form
 | Event | Writes, in this order |
 | --- | --- |
 | Ticket made ready (`nf-next`) | description from `templates/ticket.md` with acceptance, budget and scope; project, `Mode` and review labels, *blocked by*, due date; status `Todo` |
-| Claim, first session (`nf-run`) | push the branch with its empty commit `chore: start FOR-12`; open the draft pull request; then on the ticket: status `In Progress`, assignee, links to the branch and the pull request, comment **Started**. A ticket of Linear records only: no branch and no pull request, and the **Started** says `Branch: none, Linear only` (METHOD section 4) |
+| Claim, first session (`nf-run`) | push the branch with its empty commit `chore: start FOR-12`; open the draft pull request, its body in the repository's template (METHOD section 4); then on the ticket: status `In Progress`, assignee, links to the branch and the pull request, comment **Started**. A ticket of Linear records only: no branch and no pull request, and the **Started** says `Branch: none, Linear only` (METHOD section 4) |
 | Resume, later session (`nf-run`) | check out the branch; then on the ticket: status `In Progress`, comment **Resumed** |
 | A result worth recording, or a change outside the scope | comment **Progress** |
 | A deliverable is produced | a document in the drive it belongs to (the ticket, or added to the project), from `templates/deliverable.md`; cited later in the **Done** comment |

@@ -1,9 +1,9 @@
-"""Tests of plugin/scripts/cycle-data on synthetic planning snapshots and a stub `gh`.
+"""Tests of plugin/scripts/factory-data on synthetic planning snapshots and a stub `gh`.
 
 No Linear, no network, no real ticket: every identifier, model, price and date below is made up. The
-snapshot is Thursday 2026-12-10 at 12:00 UTC. Four cycles in November give the planning productivity (2, 3,
-5 and 1 points per agent hour), two cycles in December fall in the 15-day window of the health report, and
-one cycle is in progress. GitHub is faked by a stub `gh` serving closed pull requests and workflow runs.
+snapshot is Thursday 2026-12-10. Seven working days have work closed and agent time (2, 3, 5, 1, 2, 2 and
+1.5 points per agent hour): four in November, three in the 15-day window of the health report. GitHub is
+faked by a stub `gh` serving closed pull requests and workflow runs.
 """
 
 import hashlib
@@ -23,15 +23,14 @@ import test_schedule as ts
 import test_velocity as tv
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = ROOT / "plugin" / "scripts" / "cycle-data"
+SCRIPT = ROOT / "plugin" / "scripts" / "factory-data"
 SCHEDULE = ROOT / "plugin" / "scripts" / "schedule"
 PROTOCOL = ROOT / "plugin" / "reference" / "protocol.md"
 
 REPO = "o/r"
 P1, P2 = "P-AAA-1", "P-AAA-2"
 # The sections of the output that hold figures; each must have its entry in `sources`.
-SECTIONS = {"cycles", "milestones", "projects", "current", "health", "positions", "calibration", "github"}
-OPTIONAL = {"current"}
+SECTIONS = {"productivity", "milestones", "projects", "health", "positions", "calibration", "github"}
 
 
 def pull(number, merged_at):
@@ -98,29 +97,26 @@ def tk(identifier, status, points, done=None, project=None, kind="Task", blocked
     return ticket
 
 
-def ses(start, hours, tokens=None, model="model-a", team="AAA", ticket=None):
-    return {"start": start, "team": team, "ticket": ticket, "model": model, "active_seconds": hours * 3600,
-            "tokens": tokens}
+def ses(start, hours, tokens=None, model="model-a"):
+    return {"start": start, "model": model, "active_seconds": hours * 3600, "tokens": tokens}
 
 
 def tokens(inp=0, out=0, read=0, create=0):
     return {"input": inp, "output": out, "cache_read": read, "cache_creation": create}
 
 
-def cycle(number, start, length=24, budget=4, closed=None, milestones=()):
-    return {"number": number, "team": "AAA", "start": start, "length_hours": length, "budget_hours": budget,
-            "closed_at": closed, "milestones": [{"project": p, "name": n, "tickets": list(t)}
-                                                 for p, n, t in milestones]}
-
-
-def milestone(name, order, tickets):
-    return {"name": name, "order": order, "tickets": list(tickets)}
+def milestone(name, order, tickets, target=None, outcome=None, criterion=None):
+    """A milestone whose description holds the `- Outcome:` and `- Done when:` lines, as Linear's does."""
+    lines = (["A few words of context."] if outcome or criterion else []) + \
+        ([f"- Outcome: {outcome}"] if outcome else []) + ([f"- Done when: {criterion}"] if criterion else [])
+    return {"name": name, "order": order, "tickets": list(tickets),
+            "description": "\n".join(lines) or None, "target_date": target}
 
 
 PRICES = {"currency": "EUR", "prices": [{"model": "model-a", "input": 3, "output": 15, "cache_read": 0.3,
                                           "cache_creation": 3.75}]}
 
-# Planned points, agent hours and productivity of the November cycles: 4/2, 6/2, 5/1, 3/3.
+# Planned points and agent hours of the four November days: 4/2, 6/2, 5/1, 3/3.
 NOVEMBER = [(1, "2026-11-02", 4, 2), (2, "2026-11-03", 6, 2), (3, "2026-11-04", 5, 1), (4, "2026-11-05", 3, 3)]
 
 
@@ -138,37 +134,36 @@ def base():
         # P2 depends on P1; no relation in it, so its milestones go in their order.
         tk("AAA-E1", "Todo", 3, None, P2),
         tk("AAA-E2", "Todo", 2, None, P2),
-        # Work closed inside the cycles, outside any project.
+        # Work closed outside any project.
         tk("AAA-61", "Done", 4, "2026-12-03T12:00:00Z", None, rounds=1),
         # Debt and Defect: two open, one closed in the window, without points.
         tk("AAA-91", "Todo", None, None, None, kind="Debt", created="2026-11-20T09:00:00Z"),
         tk("AAA-92", "Todo", None, None, None, kind="Defect", created="2026-12-05T09:00:00Z"),
         tk("AAA-93", "Done", None, "2026-12-04T12:00:00Z", None, kind="Defect", created="2026-12-01T09:00:00Z"),
     ]
-    cycles, sessions = [], []
+    sessions = []
     for number, day, points, hours in NOVEMBER:
         tickets.append(tk(f"AAA-1{number}", "Done", points, f"{day}T12:00:00Z"))
         sessions.append(ses(f"{day}T10:00:00Z", hours))
-        cycles.append(cycle(number, f"{day}T09:00:00Z", closed=f"{day}T18:00:00Z"))
-    cycles += [
-        cycle(5, "2026-12-01T09:00:00Z", closed="2026-12-02T09:00:00Z", milestones=[(P1, "M1", ["AAA-A1", "AAA-A2"])]),
-        cycle(6, "2026-12-03T09:00:00Z", closed="2026-12-04T09:00:00Z", milestones=[(P1, "M2", ["AAA-B1", "AAA-B2"])]),
-        cycle(7, "2026-12-10T08:00:00Z", length=8, budget=4, milestones=[(P1, "M2", ["AAA-B1", "AAA-B2"])]),
-    ]
     sessions += [
         ses("2026-12-01T10:00:00Z", 2.5, tokens(inp=1_000_000, out=500_000)),
         ses("2026-12-03T10:00:00Z", 2, tokens(inp=1_000_000)),
         ses("2026-12-10T09:00:00Z", 2),
     ]
     p1 = ts.dated(P1)
-    p1.update(depends_on=[], milestones=[milestone("M1", 1, ["AAA-A1", "AAA-A2"]),
-                                         milestone("M2", 2, ["AAA-B1", "AAA-B2"]),
-                                         milestone("M3", 3, ["AAA-C1", "AAA-C2"]),
-                                         milestone("M4", 4, ["AAA-D1"])])
+    # M1 is completed on 12-01, before its target; "Fixes" on 12-04, after its target; "Later" has no ticket yet.
+    p1.update(depends_on=[], milestones=[
+        milestone("M1", 1, ["AAA-A1", "AAA-A2"], "2026-12-05", "The first slice ships", "Its tests pass in CI"),
+        milestone("M2", 2, ["AAA-B1", "AAA-B2"], "2026-12-16"),
+        milestone("M3", 3, ["AAA-C1", "AAA-C2"]),
+        milestone("M4", 4, ["AAA-D1"]),
+        milestone("Fixes", 5, ["AAA-61", "AAA-93"], "2026-12-03"),
+        milestone("Later", 6, [], None, "Something to be cut into tickets"),
+    ])
     p2 = ts.dated(P2, start="2026-12-21", target="2027-01-15", status="Planned", priority=3)
     p2.update(depends_on=[P1], milestones=[milestone("N1", 1, ["AAA-E1"]), milestone("N2", 2, ["AAA-E2"])])
     snap = tv.snapshot(tickets, projects=[p1, p2], weeks=ts.share_of(P1, 0.5))
-    snap.update(at="2026-12-10T12:00:00Z", cycles=cycles, sessions=sessions, calibration={"version": 2, **PRICES})
+    snap.update(sessions=sessions, calibration={"version": 2, **PRICES})
     return snap
 
 
@@ -176,9 +171,15 @@ def copy(snap):
     return json.loads(json.dumps(snap))
 
 
-def only_november(count):
+# The days that have work and agent time, oldest first.
+DAYS = ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-12-01", "2026-12-03", "2026-12-10"]
+
+
+def with_days(count):
+    """The base with agent time on its first `count` productive days only."""
     snap = base()
-    snap["cycles"] = [c for c in snap["cycles"] if c["number"] <= count]
+    kept = DAYS[:count]
+    snap["sessions"] = [x for x in snap["sessions"] if x["start"][:10] in kept]
     return snap
 
 
@@ -198,7 +199,7 @@ class Base(unittest.TestCase):
     def run_script(self, snap, *args, gh=None, repo=REPO):
         path = self.dir / "snapshot.json"
         path.write_text(snap if isinstance(snap, str) else json.dumps(snap), encoding="utf-8")
-        env = {**os.environ, "CYCLE_DATA_GH": str(gh or self.gh)}
+        env = {**os.environ, "FACTORY_DATA_GH": str(gh or self.gh)}
         extra = ["--repo", repo] if repo else []
         return subprocess.run([sys.executable, str(SCRIPT), "--snapshot", str(path), *extra, *args],
                               capture_output=True, text=True, check=False, env=env)
@@ -229,7 +230,7 @@ class Version(Base):
     def test_the_order_of_the_snapshot_does_not_change_the_fingerprint(self):
         snap = base()
         shuffled = copy(snap)
-        for name in ("tickets", "projects", "cycles", "sessions"):
+        for name in ("tickets", "projects", "sessions"):
             shuffled[name].reverse()
         self.assertEqual(self.build(snap)["version"]["fingerprint"], self.build(shuffled)["version"]["fingerprint"])
 
@@ -291,66 +292,93 @@ class Sources(Base):
         self.assertTrue(entry["scope"])
 
 
-class Cycles(Base):
-    def test_a_past_cycle_has_its_points_hours_and_productivity(self):
-        past = {c["number"]: c for c in self.build()["cycles"]["past"]}
-        self.assertEqual(sorted(past), [1, 2, 3, 4, 5, 6])
-        self.assertEqual((past[1]["points"], past[1]["agent_hours"]), (4, 2))
-        self.assertAlmostEqual(past[1]["productivity"], 2.0)
-        self.assertAlmostEqual(past[3]["productivity"], 5.0)
-        self.assertAlmostEqual(past[4]["productivity"], 1.0)
-        self.assertEqual((past[5]["points"], past[5]["agent_hours"]), (5, 2.5))
+class Productivity(Base):
+    def daily(self, data):
+        return {d["day"]: d for d in data["productivity"]["daily"]}
 
-    def test_only_work_closed_inside_the_cycle_counts(self):
+    def test_a_working_day_has_its_points_hours_and_productivity(self):
+        days = self.daily(self.build())
+        self.assertEqual(sorted(days), DAYS)
+        self.assertEqual((days["2026-11-02"]["points"], days["2026-11-02"]["agent_hours"]), (4, 2))
+        self.assertAlmostEqual(days["2026-11-02"]["productivity"], 2.0)
+        self.assertAlmostEqual(days["2026-11-04"]["productivity"], 5.0)
+        self.assertAlmostEqual(days["2026-11-05"]["productivity"], 1.0)
+        self.assertEqual((days["2026-12-01"]["points"], days["2026-12-01"]["agent_hours"]), (5, 2.5))
+
+    def test_only_work_closed_that_day_counts(self):
         snap = base()
-        next(t for t in snap["tickets"] if t["identifier"] == "AAA-11")["completed_at"] = "2026-11-02T19:00:00Z"
-        past = {c["number"]: c for c in self.build(snap)["cycles"]["past"]}
-        self.assertEqual(past[1]["points"], 0)
-        self.assertEqual(past[1]["productivity"], 0)
-        self.assertEqual(self.build(snap)["cycles"]["planning"]["cycles"], 5)
+        next(t for t in snap["tickets"] if t["identifier"] == "AAA-11")["completed_at"] = "2026-11-03T08:00:00Z"
+        days = self.daily(self.build(snap))
+        self.assertEqual((days["2026-11-02"]["points"], days["2026-11-02"]["productivity"]), (0, 0))
+        self.assertEqual(days["2026-11-03"]["points"], 10)
+
+    def test_a_day_is_a_day_of_the_calendars_time_zone(self):
+        snap = base()
+        snap["calendar"]["time_zone"] = "Pacific/Auckland"  # 2026-11-02T12:00Z is already the 3rd there
+        days = self.daily(self.build(snap))
+        self.assertEqual(days["2026-11-03"]["points"], 4 + 6)
+
+    def test_a_day_not_worked_is_left_out(self):
+        snap = base()
+        snap["tickets"].append(tk("AAA-70", "Done", 8, "2026-12-06T12:00:00Z"))
+        snap["sessions"].append(ses("2026-12-06T10:00:00Z", 1))
+        self.assertNotIn("2026-12-06", self.daily(self.build(snap)))
+        snap["calendar"]["days_off"] = ["2026-11-02"]
+        self.assertNotIn("2026-11-02", self.daily(self.build(snap)))
+        self.assertEqual(self.build(snap)["productivity"]["planning"]["days"], 6)
 
     def test_the_planning_productivity_is_the_median_with_its_interquartile_range(self):
-        planning = self.build()["cycles"]["planning"]
-        values = [2.0, 3.0, 5.0, 1.0, 2.0, 2.0]
+        planning = self.build()["productivity"]["planning"]
+        values = [2.0, 3.0, 5.0, 1.0, 2.0, 2.0, 1.5]
         q1, _, q3 = statistics.quantiles(values, n=4, method="inclusive")
         self.assertAlmostEqual(planning["value"], statistics.median(values))
         self.assertAlmostEqual(planning["q1"], q1)
         self.assertAlmostEqual(planning["q3"], q3)
-        self.assertEqual(planning["cycles"], 6)
+        self.assertEqual(planning["days"], 7)
         self.assertFalse(planning["provisional"])
 
-    def test_the_median_covers_the_last_15_cycles_only(self):
+    def test_the_median_covers_the_last_15_working_days_only(self):
         snap = base()
-        snap["tickets"] = [t for t in snap["tickets"] if t["identifier"] not in {"AAA-11", "AAA-12", "AAA-13", "AAA-14"}]
-        # Twenty older cycles at 10 points an hour, then the six of the base.
-        for n in range(20):
-            day = f"2026-10-{n + 1:02d}"
+        older = tv.workdays(20, start="2026-10-01")
+        for n, day in enumerate(older):
             snap["tickets"].append(tk(f"AAA-2{n:02d}", "Done", 10, f"{day}T12:00:00Z"))
             snap["sessions"].append(ses(f"{day}T10:00:00Z", 1))
-            snap["cycles"].append(cycle(100 + n, f"{day}T09:00:00Z", closed=f"{day}T18:00:00Z"))
-        planning = self.build(snap)["cycles"]["planning"]
-        self.assertEqual(planning["cycles"], 15)
+        planning = self.build(snap)["productivity"]["planning"]
+        self.assertEqual(planning["days"], 15)
+        self.assertEqual(planning["first_day"], older[12].isoformat())  # 7 recent days, then the 8 latest older
 
-    def test_under_three_cycles_the_productivity_is_provisional(self):
+    def test_under_three_working_days_the_productivity_is_provisional(self):
         for count, provisional in ((2, True), (3, False)):
-            planning = self.build(only_november(count))["cycles"]["planning"]
-            self.assertEqual((planning["cycles"], planning["provisional"]), (count, provisional))
-        self.assertAlmostEqual(self.build(only_november(2))["cycles"]["planning"]["value"], 2.5)
+            planning = self.build(with_days(count))["productivity"]["planning"]
+            self.assertEqual((planning["days"], planning["provisional"]), (count, provisional))
+        self.assertAlmostEqual(self.build(with_days(2))["productivity"]["planning"]["value"], 2.5)
+        self.assertEqual(self.build(with_days(2))["productivity"]["planning"]["label"], "provisional")
 
-    def test_a_cycle_without_a_closed_ticket_does_not_count(self):
-        snap = only_november(4)
+    def test_a_day_without_a_closed_ticket_does_not_count(self):
+        snap = base()
         snap["tickets"] = [t for t in snap["tickets"] if t["identifier"] != "AAA-12"]
-        planning = self.build(snap)["cycles"]["planning"]
-        self.assertEqual(planning["cycles"], 3)
+        data = self.build(snap)
+        self.assertEqual(data["productivity"]["planning"]["days"], 6)
+        self.assertEqual(self.daily(data)["2026-11-03"]["productivity"], 0)
 
-    def test_without_any_cycle_the_productivity_is_not_estimable(self):
-        planning = self.build(only_november(0))["cycles"]["planning"]
+    def test_a_day_with_points_and_no_agent_time_does_not_count(self):
+        data = self.build(with_days(3))
+        day = self.daily(data)["2026-12-10"]
+        self.assertEqual((day["points"], day["agent_hours"], day["productivity"]), (3, 0, None))
+        self.assertEqual(data["productivity"]["planning"]["days"], 3)
+
+    def test_without_any_agent_time_the_productivity_is_not_estimable(self):
+        planning = self.build(with_days(0))["productivity"]["planning"]
         self.assertIsNone(planning["value"])
         self.assertTrue(planning["provisional"])
-        self.assertEqual(planning["cycles"], 0)
+        self.assertEqual((planning["days"], planning["label"]), (0, "not estimable"))
+        self.assertIsNone(planning["first_day"])
 
-    def test_the_cycle_in_progress_is_not_a_past_cycle(self):
-        self.assertNotIn(7, [c["number"] for c in self.build()["cycles"]["past"]])
+    def test_the_document_has_no_cycle_section(self):
+        data = self.build()
+        for name in ("cycles", "current"):
+            self.assertNotIn(name, data)
+            self.assertNotIn(name, data["sources"])
 
 
 class Milestones(Base):
@@ -364,15 +392,14 @@ class Milestones(Base):
     def test_milestones_are_listed_per_delivery_in_their_order(self):
         data = self.build()
         deliveries = {d["project"]: [m["name"] for m in d["milestones"]] for d in data["milestones"]["deliveries"]}
-        self.assertEqual(deliveries[P1], ["M1", "M2", "M3", "M4"])
+        self.assertEqual(deliveries[P1], ["M1", "M2", "M3", "M4", "Fixes", "Later"])
         self.assertEqual(data["milestones"]["cap"], 20)
 
-    def test_a_milestone_over_20_points_is_flagged_and_cannot_be_taken(self):
+    def test_a_milestone_over_20_points_is_flagged(self):
         m = self.milestones(self.build())[(P1, "M3")]
         self.assertEqual(m["points"], 21)
         self.assertTrue(m["over_cap"])
         self.assertTrue(m["available"])
-        self.assertFalse(m["takeable"])
 
     def test_exactly_20_points_is_under_the_cap(self):
         snap = base()
@@ -382,8 +409,52 @@ class Milestones(Base):
     def test_a_milestone_with_an_unestimated_ticket_is_to_estimate(self):
         m = self.milestones(self.build())[(P1, "M4")]
         self.assertTrue(m["to_estimate"])
-        self.assertFalse(m["takeable"])
         self.assertEqual(m["points"], 0)
+
+    def test_a_milestone_carries_its_outcome_done_criterion_and_target_date(self):
+        ms = self.milestones(self.build())
+        self.assertEqual((ms[(P1, "M1")]["outcome"], ms[(P1, "M1")]["done_criterion"], ms[(P1, "M1")]["target_date"]),
+                         ("The first slice ships", "Its tests pass in CI", "2026-12-05"))
+        self.assertEqual((ms[(P1, "M3")]["outcome"], ms[(P1, "M3")]["done_criterion"], ms[(P1, "M3")]["target_date"]),
+                         (None, None, None))
+
+    def test_the_outcome_and_done_criterion_are_read_from_the_description_lines(self):
+        snap = base()
+        m1 = next(m for p in snap["projects"] for m in p["milestones"] if m["name"] == "M1")
+        m1["description"] = "Intro\n\n- Done when:   it ships \n- Outcome: One sentence.\n- Other: ignored\nOutcome: no dash"
+        got = self.milestones(self.build(snap))[(P1, "M1")]
+        self.assertEqual((got["outcome"], got["done_criterion"]), ("One sentence.", "it ships"))
+        m1["description"] = "Only prose."
+        got = self.milestones(self.build(snap))[(P1, "M1")]
+        self.assertEqual((got["outcome"], got["done_criterion"]), (None, None))
+
+    def test_a_milestone_without_tickets_is_valid_and_not_to_estimate(self):
+        m = self.milestones(self.build())[(P1, "Later")]
+        self.assertEqual((m["points"], m["tickets"]), (0, []))
+        self.assertFalse(m["to_estimate"])
+        self.assertFalse(m["done"])
+        self.assertTrue(m["available"])
+        self.assertEqual(m["outcome"], "Something to be cut into tickets")
+
+    def test_a_milestone_stands_against_its_target_date(self):
+        m2 = self.milestones(self.build())[(P1, "M2")]
+        # 5 points left, at 2 points an hour, over the 5 working days of 2026-12-10 to 2026-12-16.
+        self.assertEqual((m2["remaining_points"], m2["working_days"]), (5, 5))
+        self.assertAlmostEqual(m2["hours_needed"], 2.5)
+        self.assertAlmostEqual(m2["hours_per_working_day"], 0.5)
+        self.assertFalse(m2["overdue"])
+
+    def test_a_milestone_past_its_target_date_and_not_done_is_overdue(self):
+        snap = base()
+        next(m for p in snap["projects"] for m in p["milestones"] if m["name"] == "M2")["target_date"] = "2026-12-09"
+        ms = self.milestones(self.build(snap))
+        self.assertTrue(ms[(P1, "M2")]["overdue"])
+        self.assertIsNone(ms[(P1, "M2")]["hours_per_working_day"])
+        self.assertFalse(ms[(P1, "Fixes")]["overdue"])  # done, whatever its date
+
+    def test_without_a_planning_productivity_a_milestones_hours_are_not_estimable(self):
+        m2 = self.milestones(self.build(with_days(0)))[(P1, "M2")]
+        self.assertIsNone(m2["hours_needed"])
 
     def test_a_wait_is_derived_from_a_ticket_relation(self):
         data = self.build()
@@ -392,7 +463,6 @@ class Milestones(Base):
                          [("milestone", P1, "M1")])
         self.assertTrue(m2["waits_for"][0]["met"])
         self.assertTrue(m2["available"])
-        self.assertTrue(m2["takeable"])
 
     def test_a_wait_on_a_milestone_not_done_makes_it_unavailable(self):
         m4 = self.milestones(self.build())[(P1, "M4")]
@@ -427,7 +497,7 @@ class Milestones(Base):
 
     def test_a_relation_to_a_ticket_outside_any_milestone_is_not_a_wait(self):
         snap = base()
-        next(t for t in snap["tickets"] if t["identifier"] == "AAA-C2")["blocked_by"] = ["AAA-61"]
+        next(t for t in snap["tickets"] if t["identifier"] == "AAA-C2")["blocked_by"] = ["AAA-92"]
         self.assertEqual(self.milestones(self.build(snap))[(P1, "M3")]["waits_for"], [])
 
     def test_a_completed_project_has_no_milestone_section(self):
@@ -471,7 +541,7 @@ class Projects(Base):
         self.assertIsNone(project["working_days"])
 
     def test_without_a_productivity_the_hours_are_not_estimable(self):
-        project = self.project(self.build(only_november(0)))
+        project = self.project(self.build(with_days(0)))
         self.assertIsNone(project["hours_needed"])
         self.assertIsNone(project["hours_per_working_day"])
 
@@ -481,63 +551,6 @@ class Projects(Base):
         project = self.project(self.build(snap))
         self.assertEqual(project["working_days"], 0)
         self.assertIsNone(project["hours_per_working_day"])
-
-
-class Current(Base):
-    def test_it_is_absent_when_no_cycle_is_open(self):
-        snap = base()
-        snap["cycles"] = [c for c in snap["cycles"] if c["closed_at"]]
-        data = self.build(snap)
-        self.assertNotIn("current", data)
-        self.assertNotIn("current", data["sources"])
-
-    def test_time_and_budget_elapsed(self):
-        current = self.build()["current"]
-        self.assertEqual(current["number"], 7)
-        self.assertEqual(current["end"], "2026-12-10T16:00:00Z")
-        self.assertAlmostEqual(current["elapsed_hours"], 4.0)
-        self.assertAlmostEqual(current["elapsed_share"], 0.5)
-        self.assertEqual((current["length_hours"], current["budget_hours"]), (8, 4))
-        self.assertAlmostEqual(current["agent_hours_used"], 2.0)
-        self.assertAlmostEqual(current["budget_used"], 0.5)
-
-    def test_points_done_against_aimed_and_the_productivity_so_far(self):
-        current = self.build()["current"]
-        self.assertEqual((current["points_aimed"], current["points_done"]), (8, 3))
-        self.assertAlmostEqual(current["productivity_so_far"], 1.5)
-
-    def test_the_projection_at_the_end_at_the_current_pace(self):
-        current = self.build()["current"]
-        self.assertAlmostEqual(current["projection_points"], 6.0)
-        self.assertAlmostEqual(current["pace_now"], 0.75)
-        self.assertAlmostEqual(current["pace_needed"], 1.25)
-
-    def test_a_milestone_the_projection_does_not_reach_is_at_risk(self):
-        current = self.build()["current"]
-        self.assertEqual([(m["project"], m["name"]) for m in current["milestones_at_risk"]], [(P1, "M2")])
-        self.assertEqual(current["milestones"][0]["points_done"], 3)
-
-    def test_a_milestone_the_projection_reaches_is_not_at_risk(self):
-        snap = base()
-        next(t for t in snap["tickets"] if t["identifier"] == "AAA-B1")["status"] = "Done"
-        next(t for t in snap["tickets"] if t["identifier"] == "AAA-B1")["completed_at"] = "2026-12-10T11:00:00Z"
-        current = self.build(snap)["current"]
-        self.assertEqual(current["milestones_at_risk"], [])
-        self.assertEqual(current["points_done"], 8)
-
-    def test_no_time_elapsed_gives_no_projection(self):
-        snap = base()
-        snap["at"] = "2026-12-10T08:00:00Z"
-        current = self.build(snap)["current"]
-        self.assertIsNone(current["projection_points"])
-        self.assertIsNone(current["pace_now"])
-
-    def test_past_its_end_the_cycle_is_still_open_with_the_elapsed_time_capped(self):
-        snap = base()
-        snap["at"] = "2026-12-10T20:00:00Z"
-        current = self.build(snap)["current"]
-        self.assertAlmostEqual(current["elapsed_hours"], 8.0)
-        self.assertIsNone(current["pace_needed"])
 
 
 class Health(Base):
@@ -559,10 +572,69 @@ class Health(Base):
         self.assertAlmostEqual(days["2026-12-01"], 5 / 2.5)
         self.assertIsNone(days["2026-12-02"])
 
-    def test_the_share_of_cycles_whose_milestones_were_all_delivered(self):
+    def set_target(self, snap, name, target):
+        next(m for p in snap["projects"] for m in p["milestones"] if m["name"] == name)["target_date"] = target
+        return snap
+
+    def test_objectives_held_is_the_share_of_milestones_due_or_completed_in_the_window_that_were_on_time(self):
         held = self.vital("objectives_held")
-        self.assertAlmostEqual(held["value"], 0.5)  # cycle 5 delivered M1, cycle 6 did not deliver M2
-        self.assertEqual(held["cycles"], 2)
+        # M1 was completed on 12-01 for 12-05, "Fixes" on 12-04 for 12-03; M2 is due on 12-16.
+        self.assertAlmostEqual(held["value"], 0.5)
+        self.assertEqual((held["milestones"], held["on_time"], held["completed"], held["open_past_target"]),
+                         (2, 1, 2, 0))
+        days = {p["day"]: p["value"] for p in held["series"]}
+        self.assertEqual((days["2026-11-30"], days["2026-12-01"]), (None, 1.0))
+        self.assertAlmostEqual(days["2026-12-04"], 0.5)
+
+    def test_a_milestone_completed_on_its_target_date_is_held(self):
+        held = self.vital("objectives_held", self.build(self.set_target(base(), "Fixes", "2026-12-04")))
+        self.assertAlmostEqual(held["value"], 1.0)
+
+    def test_a_milestone_whose_target_fell_in_the_window_and_is_not_completed_is_missed(self):
+        held = self.vital("objectives_held", self.build(self.set_target(base(), "M2", "2026-12-08")))
+        self.assertAlmostEqual(held["value"], 1 / 3)
+        self.assertEqual((held["milestones"], held["open_past_target"]), (3, 1))
+
+    def test_a_target_date_after_the_window_end_is_not_yet_due(self):
+        held = self.vital("objectives_held", self.build(self.set_target(base(), "M2", "2026-12-11")))
+        self.assertEqual(held["milestones"], 2)
+
+    def test_a_milestone_completed_before_the_window_is_not_counted(self):
+        snap = base()
+        for ident in ("AAA-A1", "AAA-A2"):
+            ticket = next(t for t in snap["tickets"] if t["identifier"] == ident)
+            ticket["completed_at"] = "2026-11-20T10:00:00Z"
+        held = self.vital("objectives_held", self.build(snap))
+        self.assertEqual((held["milestones"], held["value"]), (1, 0.0))
+
+    def test_a_milestone_of_a_completed_project_counts(self):
+        snap = base()
+        next(p for p in snap["projects"] if p["identifier"] == P1)["status"] = "Completed"
+        self.assertEqual(self.vital("objectives_held", self.build(snap))["milestones"], 2)
+
+    def test_a_milestone_completed_without_a_target_date_counts_and_is_not_held(self):
+        held = self.vital("objectives_held", self.build(self.set_target(base(), "M1", None)))
+        self.assertEqual((held["milestones"], held["on_time"], held["value"]), (2, 0, 0.0))
+        self.assertEqual(held["without_target_date"], 1)
+
+    def test_a_milestone_without_tickets_is_never_completed(self):
+        snap = base()
+        for p in snap["projects"]:
+            for m in p["milestones"]:
+                m["tickets"] = []
+        held = self.vital("objectives_held", self.build(snap))
+        # M1 (12-05) and "Fixes" (12-03) fell in the window and nothing completed them.
+        self.assertEqual((held["milestones"], held["completed"], held["value"]), (2, 0, 0.0))
+
+    def test_without_a_milestone_completed_the_gauge_is_missing_and_health_leaves_it_out(self):
+        snap = base()
+        for p in snap["projects"]:
+            p["milestones"] = []
+        gauges = self.health(self.build(snap))["gauges"]
+        self.assertIsNone(gauges["objectives_held"]["value"])
+        self.assertEqual(gauges["health"]["missing"], ["objectives_held"])
+        others = [gauges[n]["value"] for n in ("pace", "debt")] + [0.75]
+        self.assertAlmostEqual(gauges["health"]["value"], sum(others) / 3)
 
     def test_the_ci_success_rate_on_main(self):
         ci = self.vital("ci_success")
@@ -660,7 +732,7 @@ class Health(Base):
         self.assertIsNone(self.vital("ci_success", self.build(None, "--no-github", repo=None))["trend"])
 
     def test_without_a_planning_productivity_the_pace_gauge_is_missing(self):
-        gauges = self.health(self.build(only_november(0)))["gauges"]
+        gauges = self.health(self.build(with_days(0)))["gauges"]
         self.assertIsNone(gauges["pace"]["value"])
         self.assertIn("pace", gauges["health"]["missing"])
 
@@ -682,11 +754,11 @@ class Inputs(Base):
         del snap["calibration"]
         self.assertEqual(self.build(snap)["calibration"]["version"], None)
 
-    def test_a_snapshot_without_the_cycle_fields_still_builds(self):
+    def test_a_snapshot_without_sessions_or_milestones_still_builds(self):
         snap = tv.snapshot([tk("AAA-1", "Done", 3, "2026-12-08T10:00:00Z")], projects=[ts.dated(P1)])
         data = self.build(snap, "--no-github", repo=None)
-        self.assertEqual(data["cycles"]["past"], [])
-        self.assertNotIn("current", data)
+        self.assertEqual(data["productivity"]["daily"], [])
+        self.assertIsNone(data["productivity"]["planning"]["value"])
         self.assertEqual(data["milestones"]["deliveries"], [])
 
     def test_an_invalid_snapshot_exits_2_and_says_where(self):
@@ -694,8 +766,11 @@ class Inputs(Base):
             (lambda s: s.update(version=2), "version"),
             (lambda s: s.update(calibration={"version": "x"}), "calibration.version"),
             (lambda s: s["calendar"].update(time_zone="Nowhere/Land"), "calendar.time_zone"),
-            (lambda s: s["cycles"][0].update(budget_hours=-1), "cycles[0].budget_hours"),
-            (lambda s: s["cycles"][0].update(start="yesterday"), "cycles[0].start"),
+            (lambda s: s["sessions"][0].update(start="yesterday"), "sessions[0].start"),
+            (lambda s: s["projects"][0]["milestones"][0].update(target_date="soon"),
+             "projects[0].milestones[0].target_date"),
+            (lambda s: s["projects"][0]["milestones"][0].update(description=3),
+             "projects[0].milestones[0].description"),
             (lambda s: s["sessions"][0].update(active_seconds="x"), "sessions[0].active_seconds"),
             (lambda s: s["projects"][0].update(milestones="M1"), "projects[0].milestones"),
             (lambda s: s["projects"][0]["milestones"][0].update(tickets=["AAA-NOPE"]), "AAA-NOPE"),
@@ -708,13 +783,6 @@ class Inputs(Base):
             self.assertEqual(out.returncode, 2, where)
             self.assertIn(where, out.stderr)
             self.assertEqual(out.stdout, "")
-
-    def test_two_open_cycles_of_one_team_are_refused(self):
-        snap = base()
-        snap["cycles"].append(cycle(8, "2026-12-10T09:00:00Z"))
-        out = self.run_script(snap)
-        self.assertEqual(out.returncode, 2)
-        self.assertIn("overlap", out.stderr)
 
     def test_a_snapshot_that_is_missing_exits_1_and_one_that_is_not_json_exits_2(self):
         self.assertEqual(self.run_script("not json").returncode, 2)
@@ -774,7 +842,7 @@ class GitHub(Base):
 
 class Output(Base):
     def test_output_writes_the_same_document_to_a_file(self):
-        target = self.dir / "out" / "cycle.json"
+        target = self.dir / "out" / "factory.json"
         out = self.run_script(base(), "--output", str(target))
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertEqual(out.stdout, "")
@@ -799,15 +867,15 @@ class ProtocolSection(unittest.TestCase):
         with self.assertRaises(AssertionError):
             load().get({"colour": "red"}, "tickets", "colour")
 
-    def test_the_protocol_says_what_cycle_data_does_with_the_snapshot(self):
+    def test_the_protocol_says_what_factory_data_does_with_the_snapshot(self):
         text = PROTOCOL.read_text(encoding="utf-8")
-        self.assertIn("scripts/cycle-data", text)
+        self.assertIn("scripts/factory-data", text)
         self.assertNotIn("cockpit-data", text)
 
 
 def load():
-    loader = importlib.machinery.SourceFileLoader("cycle_data_script", str(SCRIPT))
-    spec = importlib.util.spec_from_loader("cycle_data_script", loader)
+    loader = importlib.machinery.SourceFileLoader("factory_data_script", str(SCRIPT))
+    spec = importlib.util.spec_from_loader("factory_data_script", loader)
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
     return module

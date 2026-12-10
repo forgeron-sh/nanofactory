@@ -2,6 +2,10 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.12.2
+
+- A pull request's title is in Conventional Commits and ends with the ticket's identifier in parentheses (`feat: configurations can include files (FOR-12)`), in place of a title that starts with the identifier, so that the title check of repositories made from `forgeronsh/template` passes (nf-run, Close; checklist B).
+
 ## 0.12.1
 
 - The roadmap shows only the deliveries planned, active and completed: drafts in `Backlog` and canceled ones are left out (METHOD section 11). Migration in [`reference/migrations.md`](reference/migrations.md).

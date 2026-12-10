@@ -81,7 +81,7 @@ The service stores comments with Markdown escaped (rule 9). Write the plain form
 | A ticket's work changes what `Product` or `Architecture` says (`nf-run`, Close; METHOD section 3, The delta) | before **Done**: the entries applied with `patch` and read back, comment **Delta applied** on the ticket; the **Done** has its `Updates` line, and `Proof owed: <feature>` when a feature was finished or changed (its `Proof` cell is set to `owed`) |
 | A feature proof is made (`nf-plan`, after the merge) | the page from `templates/feature-proof.html` on the default branch at a named commit, published where `Configuration` says; its link, commit and date in the `Proof` cell of the feature's row |
 | Delivery or initiative event (`nf-plan`): planned, started, progress, health changed, paused, completed, canceled | the update of the project and, where METHOD section 4 says, of its initiative, from `templates/updates.md`, with its health; the statuses of the same row set in the same step; at the end of a delivery, the proofs rerun on the default branch at a named commit, the proof page published where `Configuration` says, the `Delivery summary` whose first line links it, its line in the team's `Deliveries` index, then, if the delivery produced research, its line in the team's `Research` index; at the end of an initiative, its proof page, the `Initiative summary` whose first line links it, and its line in the `Deliveries` index (METHOD section 4, The proof). Before the summary of a delivery, every item of its **Updates** line applied, the owed feature proofs made; the summary's `Updates` section keeps the result |
-| A daily on request (`nf-daily`) | the page published where `Configuration` says, then one row at the top of the table of the team's `Dailies` document (created from `templates/dailies.md` when missing), read back; nothing else is written in Linear |
+| A daily on request (`nf-daily`) | the page published where `Configuration` says; the `Dailies` system project when missing (name `Dailies`, label `system`, no date, no issues); in its drive, the daily's Markdown document from `templates/daily-document.md` whose first line links the page, then one row at the top of the table of its `Dailies` index (created from `templates/dailies.md` when missing), each read back; nothing else is written in Linear |
 
 A ticket is worked by one session at a time: a session resumes it only when the ticket's last agent comment is **Handed over**, or **Blocked** and the owner has answered.
 
@@ -122,6 +122,8 @@ Until the agent has a Linear user of its own, its writes carry the owner's name:
 
 Each rule has an identifier, used in the **Audit fix** comment and in the audit's output. **Fix** means the audit may fix it alone; otherwise it reports it. "Worked" means the ticket has a **Started** comment. The rules T apply to a spike as to a ticket (T15 aside: a spike has no delta), except T1, which S1 replaces, and T5: a spike has no pull request, so T5 asks its **Done** for the `Branch`, `Verdict` and `Research` lines instead of `Pull request`.
 
+Rules P1 to P8 concern deliveries and initiatives: a system project (label `system`) is not one and is checked by P9 only.
+
 | Rule | Drift | Fix |
 | --- | --- | --- |
 | A1 | The team lacks a status, a label or the documents `Product` and `Architecture` that the method needs | report (`nf-setup`) |
@@ -131,7 +133,8 @@ Each rule has an identifier, used in the **Audit fix** comment and in the audit'
 | P3 | A project or an initiative changed status (started, completed, canceled, paused) without an update after the change; or a project is `Completed` or `Canceled` while its initiative has no update since | report |
 | P4 | A status no longer says the truth: a project `In Progress` whose tickets are all closed and whose exit criteria are all checked, a project `Completed` with tickets not closed, an initiative `Active` with no project open, or `Completed` with a project open | report |
 | P5 | A project of the team or its initiative has no summary or an empty description | report |
-| P6 | A project of the team has no `Delivery` label, or more than one; or the team has more than one `Foundation` | report |
+| P6 | A delivery (a project of the team that is not a system project) has no `Delivery` label, or more than one; or the team has more than one `Foundation` | report |
+| P9 | A project named `Dailies` has no `system` label; or a `system` project has a `Delivery` label, a start or target date, or an issue | report |
 | P7 | A project `In Progress` without a start date and a target date, or `Planned` without a target date; or an initiative `Planned` or `Active` without a target date; or a target date passed while the project or initiative is open and has no update since | report |
 | P8 | A delivery is `Completed` with an **Updates** line in its description and an item of it not applied: a feature row not updated, a proof page missing or `owed`, a term or a section of `Architecture` not changed; or its `Delivery summary` has no `Updates` section. A delivery with no **Updates** line (completed before 0.16.0) is exempt | report |
 | K1 | An issue has no `Kind` label, or two | report |
@@ -160,6 +163,8 @@ Each rule has an identifier, used in the **Audit fix** comment and in the audit'
 | D3 | A decision is `Done` and has no **Delta applied** comment while its delta is not empty | report |
 | F1 | A feature of `Product` is `finished` and its `Proof` cell is empty, or is `owed` while the ticket that set it is merged and its delivery is `Completed` | report |
 | F2 | A feature's proof is older than the last merge that changed the feature: a ticket merged after the commit named in the `Proof` cell whose **Done** `Updates` line names that feature | report |
-| H1 | The team's `Dailies` document has a table that is not the one of `templates/dailies.md`: a column missing or out of order, a row with an empty cell or a `Page` that is not a link, or rows not newest first. No document at all is not a drift: the first daily creates it | report |
+| H1 | The `Dailies` index in the `Dailies` system project has a table that is not the one of `templates/dailies.md`: a column missing or out of order, a row with an empty cell or a `Page` that is not a link, or rows not newest first. No document at all is not a drift: the first daily creates it | report |
+| H2 | A document titled `Dailies` or `Daily · ...` is in the team's own drive (at the team's root): it belongs in the `Dailies` system project (`migrations.md`, From 0.17.0 to 0.18.0) | report |
+| H3 | A row of the `Dailies` index, dated after the creation of the `Dailies` project, whose `Page` has no document `Daily · ...` in the `Dailies` project whose first line links the same page | report |
 
 The audit prints one line per drift: `RULE identifier: what is wrong → what to do`, and nothing when Linear is true.

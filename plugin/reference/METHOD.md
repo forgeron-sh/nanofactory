@@ -59,12 +59,13 @@ The documents attached to a level are that level's **drive**: where its delivera
 
 | Drive | What goes there | Who writes |
 | --- | --- | --- |
-| **Team**: the repository as a whole | `Product`, `Architecture`, the `Research` index, the `Deliveries` index, the `Dailies` index, lasting guides, and research born outside any delivery | planning, and `nf-daily` for the `Dailies` index only; a ticket only through the delta of its own work or of an accepted decision (section 3, The delta) |
+| **Team**: the repository as a whole | `Product`, `Architecture`, the `Research` index, the `Deliveries` index, lasting guides, and research born outside any delivery | planning; a ticket only through the delta of its own work or of an accepted decision (section 3, The delta) |
 | **Initiative** | pitches, studies, measures, and the `Initiative summary` written when it is completed | planning |
 | **Project**: the delivery | the delivery's deliverables (specs, release notes, guides), the `Research: ...` documents of its spikes and benches, and the `Delivery summary` written when it ends | planning; a ticket may **add** a deliverable, never edit a document it did not create |
+| **System project** (section 3, System projects) | the factory's own records of that project: for `Dailies`, its index and one document per daily | the skill that makes them (`nf-daily` for `Dailies`) |
 | **Ticket** | `Review`, a deliverable proper to that ticket (an analysis, a diagnosis, a comparison), working notes | the agent that works the ticket; the reviewer for `Review` |
 
-A document's title starts with what it is: `Deliverable: ...`, `Spec: ...`, `Note: ...`, `Research: ...`, `Pitch: ...`; `Product`, `Architecture`, `Research` (the team's index of research), `Deliveries` (the team's index of what was delivered), `Dailies` (the team's index of dailies), `Review`, `Frame`, `Rounds`, `Delivery summary` and `Initiative summary` are fixed titles. A deliverable is cited in the **Done** comment of the ticket that produced it. When a delivery ends, planning moves the deliverables of its tickets that outlive the delivery to the project's or the team's drive; working notes stay with their ticket. Linear cannot move a document from one drive to another: to move one, copy it into the new drive, point every link to the copy, then archive the original.
+A document's title starts with what it is: `Deliverable: ...`, `Spec: ...`, `Note: ...`, `Research: ...`, `Pitch: ...`; `Product`, `Architecture`, `Research` (the team's index of research), `Deliveries` (the team's index of what was delivered), `Dailies` (the index of the `Dailies` system project), `Review`, `Frame`, `Rounds`, `Delivery summary` and `Initiative summary` are fixed titles; a daily's document is titled `Daily · scope · YYYY-MM-DD`. A deliverable is cited in the **Done** comment of the ticket that produced it. When a delivery ends, planning moves the deliverables of its tickets that outlive the delivery to the project's or the team's drive; working notes stay with their ticket. Linear cannot move a document from one drive to another: to move one, copy it into the new drive, point every link to the copy, then archive the original.
 
 The templates of `templates/` are the bodies to write in those descriptions, documents and comments; the HTML comment that opens each one is guidance, not to be copied. `nf-setup` prepares a team; `nf-audit` checks it.
 
@@ -79,9 +80,10 @@ Workspace labels, created by `nf-setup` (with the views of section 11 and the wo
 - **Review triggers**, plain labels: `review:fs`, `review:secrets`, `review:input`, `review:concurrency`, `review:contract`, `review:data` (section 7). Tickets only.
 - **`Verdict`**, an exclusive group: `confirmed`, `conditional`, `refuted`, `inconclusive`. Spikes only, set when the spike is `Done` (section 5).
 
-And one workspace **project** label group:
+And the workspace **project** labels:
 
-- **`Delivery`**, exclusive: `Foundation`, `Feature`, `Study`. Every project has exactly one (section 3, The chain).
+- **`Delivery`**, an exclusive group: `Foundation`, `Feature`, `Study`. Every delivery has exactly one (section 3, The chain).
+- **`system`**, a plain label: the mark of a system project (section 3, System projects).
 
 ### Fields
 
@@ -131,6 +133,8 @@ Every delivery has a type, its `Delivery` project label:
 - `Foundation`: the initialisation of a repository: rendered from its template, the check green, the team set up. One per team, the first delivery.
 - `Feature`: changes the product. The default.
 - `Study`: its output is knowledge, not product code: `Research` documents, proposed decisions, pitches. Its exit criteria are its questions, answered. Its issues are spikes, benches, questions and the decisions they lead to (section 5).
+
+**System projects.** The factory's own records never go at a team's root: they go in a **system project**, one set per team, created by `nf-setup` or by the skill that first needs it. A system project is a project of the team labelled `system`, with no target date and no issues; it is not a delivery, so it has no `Delivery` label, no exit criteria, no updates and no status to move, and it is never the active delivery. Its documents are its drive (section 2). The first is `Dailies`, below (section 4, The daily); others are added the same way.
 
 Exactly one `Foundation` or `Feature` project per team is `In Progress`: the active delivery. At most one `Study` may be `In Progress` beside it, because a study changes no product code and does not compete with the active delivery for the code.
 
@@ -291,16 +295,18 @@ It is a page built from `templates/daily.html`, with the art direction and the f
 **The formulas are fixed.** They belong to the method, not to the agent, and are the same at every daily; a page that redefines one is wrong.
 
 - **Scope**: the team, or one project. A team daily counts every ticket of the team; a project daily only those of the project and its own CI runs.
-- **Window**: from the end of the previous daily of the same scope (the `to` of its row in `Dailies`) to now. For the first daily of a scope, the calendar day, from midnight to now, in the team's time zone. Hours on the page are in that time zone.
+- **Window**: from the end of the previous daily of the same scope (the `to` of its row in the `Dailies` index) to now. For the first daily of a scope, the calendar day, from midnight to now, in the team's time zone. Hours on the page are in that time zone.
 - **Work**: the tickets of kind `Task`, `Defect` or `Debt` completed (`Done`) in the window. Decisions, questions, spikes, benches, risks, requests and imported records are not work: the page says how many were left out.
 - **Speed**: work tickets per active hour, the active hour running from the first close of the window to the last (never less than one hour, so that a single close is not infinite). Needle: per-hour value over 8, capped at 1.
 - **Quality**: the share of targeted reviews that are valid in round 1 (verdict `valid`, `Round: 1`), among the `Review` documents finished in the window. No review finished: the gauge says `n/a`.
 - **Debt**: the `Defect` and `Debt` tickets closed over those created in the window. The needle is capped at 100 %: above it the debt shrinks. Nothing created and something closed reads 100 %; nothing of either reads `n/a`.
 - **Health**: the mean of speed (on its 0-to-1 scale), quality, debt (capped) and the success rate of the CI workflow on the default branch (completed runs that succeeded over completed runs, in the window), shown out of 100. A gauge that is `n/a` leaves the mean, and the page says so.
 - **Zones** of every gauge: 0 to 0.4 pale pink, 0.4 to 0.7 amber, 0.7 to 1 emerald.
-- **Trend**: each gauge shows its delta against the previous daily of the same scope and against the mean of the last five of that scope, read from the rows of `Dailies`, in the unit of the gauge (points, or tickets per hour for speed). The first daily of a scope says so and draws no trend; with fewer than five previous dailies the mean is over those there are.
+- **Trend**: each gauge shows its delta against the previous daily of the same scope and against the mean of the last five of that scope, read from the rows of the `Dailies` index, in the unit of the gauge (points, or tickets per hour for speed). The first daily of a scope says so and draws no trend; with fewer than five previous dailies the mean is over those there are.
 
-The team's drive keeps the **`Dailies`** index (`templates/dailies.md`): one table, newest row first, with the date, the scope, the window, the four values, the one-sentence headline and the link to the page. A daily adds its row in the same step as the page, and the trend of the next one reads it. `nf-daily` creates the document when it is missing. A daily is never a substitute for the delivery proof, and changes no ticket, project or status.
+Each daily is also a Markdown document of its own, for agents and for search, in the drive of the team's **`Dailies`** system project (name `Dailies`, label `system`, no target date, no issues; section 3, System projects). It is built from `templates/daily-document.md` and titled `Daily · scope · YYYY-MM-DD` (scope `Team` or the project's short name, as in the index; a second daily of the same scope and day adds the time: `Daily · Team · 2026-12-10 20:40`). Its first line links the page, as a `Delivery summary` links its proof page; it holds as text the headline, the four gauge values with their inputs, what was done, the deliveries, the highlights and the sources. It says nothing the page does not, and the page nothing it does not.
+
+The same drive keeps the **`Dailies`** index (`templates/dailies.md`): one table, newest row first, with the date, the scope, the window, the four values, the one-sentence headline and the link to the page. A daily adds its row in the same step as the page and its document, and the trend of the next one reads it. `nf-daily` creates the project and the index when they are missing. A daily is never a substitute for the delivery proof, and changes no ticket, project or status.
 
 ## 5. Research: studies, spikes and benches
 

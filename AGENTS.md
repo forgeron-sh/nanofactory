@@ -1,6 +1,6 @@
 # nanofactory: instructions for agents
 
-This repository holds the Nanofactory method as a Claude Code plugin, and is its marketplace. Everything is in English, except the French summary at the top of `README.md`.
+This repository holds the Nanofactory method as a Claude Code plugin, and is its marketplace. Everything is in English.
 
 Run `./scripts/check` before every commit: the CI runs the same script, and the git hooks
 (`pre-commit install`) run it before a push. It validates the marketplace and the plugin

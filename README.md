@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <strong>The Nanofactory work method as a Claude Code plugin: tickets, deliveries and decisions in Linear, run by agents under a written protocol.</strong><br />
-  <sub>For a repository built by an owner and agents. The work lives in Linear, the code in git.</sub>
+  <strong>A work method for agents, as a Claude Code plugin.</strong><br />
+  <sub>The work lives in Linear, the code in git.</sub>
 </p>
 
 <p align="center">
@@ -23,8 +23,6 @@
 </p>
 
 ## About
-
-> **En bref (FR).** Nanofactory est une méthode de travail pour un dépôt construct par un propriétaire et des agents. Tout le travail vit dans **Linear** : initiatives, livraisons (projects, qui servent de jalons), tickets, décisions, benches, recherche, produit et architecture (documents). Le code reste dans git ; le dépôt ne garde qu'une section de son `AGENTS.md`, qui nomme le workspace et l'équipe. Le ticket est l'unité de travail, avec ses critères d'acceptation, son budget et son périmètre ; un ticket, une branche, une pull request, une revue ciblée seulement sure les surfaces à risque. On ne numérote plus rien soi-même : seuls comptent les identifiants de Linear. L'agent tient Linear à jour selon un protocole d'écriture (chaque étape écrite puis relue), avec des commentaries courts et lisibles, gabarités (**Started**, **Progress**, **Blocked**, **Done**…), et le skill `nf-audit` compare Linear avec git pour trouver tout écart. La branche sert de verrou. La méthode est une extension (plugin) Claude Code : elle s'installe en une commande et se met à jour sans rien recopier dans les dépôts.
 
 Nanofactory is a work method for a repository built by an owner and agents. The work lives in Linear, the code in git. There is no CLI and no server: agents read and write Linear through their connector, under a written protocol that keeps the record true.
 

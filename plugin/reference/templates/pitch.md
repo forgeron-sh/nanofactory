@@ -27,4 +27,4 @@ Links to `Research:` documents, files and issues.
 ## Details
 
 - State: idea (idea, exploring, shaped, bet or dropped)
-- Appetite: 1 week
+- Appetite: 1 working day

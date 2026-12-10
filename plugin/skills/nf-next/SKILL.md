@@ -14,7 +14,8 @@ Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md`, `${CLAUDE_PLUGIN_ROOT}/referen
    - its acceptance: checks runnable today. If the answer is not known (a choice between options, an unclear need), it stays `Backlog`, and you say what would settle it: a decision, a bench, the owner;
    - its details, the last section `## Details`: `Budget` (minutes; more than two hours means a split), `Scope` in words (the orchestrator schedules on it, the merge checks against it), `Areas`, `Decisions` (accepted decisions only);
    - its labels: `Mode` `afk`, or `hitl` only when a person must take a named decision, written in the description; the review labels of `METHOD.md` section 7 that apply, with the riskiest invariant;
-   - *blocked by*: the tickets it waits for.
+   - *blocked by*: the tickets it waits for;
+   - its due date (`METHOD.md` section 3, Dates): today plus one working day per open ticket it is *blocked by*, in chain; for a `hitl` ticket, the day the owner is asked to decide by. Then, if the delivery's target date is earlier than the latest due date of its tickets, tell `nf-plan`: the target moves in writing, or the scope is cut.
 5. **Split** a ticket that fails the split test or does not fit one pull request, with a pattern of `writing.md` section 2 (a vertical slice, a point of a decision, expand then migrate then contract, simple before complex, performance later, a spike first): write the smaller tickets as its sub-issues, in the same project, each ready on its own; the large one stays as their parent and is never worked itself.
 6. **Lint** each ticket with checklist A, line by line, until every line holds. Read it back and check that its details survived the write.
 7. **Set** `Todo`.

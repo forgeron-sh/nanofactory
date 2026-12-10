@@ -2,6 +2,15 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.12.0
+
+Work is dated from agent time and owner waits, and the views show open work by its dates (Nanofactory NF-53). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).
+
+- **Dates** (METHOD section 3): a ticket gets a due date when it goes `Todo`, from the tickets it is blocked by or the day the owner is asked to act; a delivery a start date and a target date, the latest due date of its tickets; an initiative the target date of its last planned delivery. Tickets in `Triage` and `Backlog` have none.
+- **Appetite in working days**: one by default, three at most, in place of one to three weeks; an initiative spans at most four weeks.
+- A date moves only in writing (old date, new date, why), and the **Completed** update and the `Delivery summary` give planned against actual, from which `nf-plan` recalibrates the defaults.
+- `nf-next` and `nf-plan` set the dates; `nf-audit` checks them with rules T14 and P7.
+
 ## 0.11.0
 
 A research document lives in the project that produced it, and one team document indexes it (Nanofactory NF-48). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).

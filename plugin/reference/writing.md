@@ -102,7 +102,7 @@ A spike answers one question (METHOD section 5). Its title is that question, end
 
 **Exit criteria.** Two to five, each an observation someone else can check (BMAD asks for observable completion checks; Linear for a project scoped to what can be shipped). An optional criterion says `(optional)`: it is the first scope cut. A `Study` has one criterion per question, each carried by a spike or a bench.
 
-**Appetite.** The target date says how much time the outcome is worth, not an estimate of the work: one week by default, three at most (Linear scopes projects to one to three weeks; Shape Up fixes the time and varies the scope). In the owner's repositories, deliveries had appetites of one to four weeks.
+**Appetite.** How much time the outcome is worth, not an estimate of the work, counted in working days: one by default, three at most (NF-53). Shape Up fixes the time and varies the scope, but its weeks measure people: measured in Linear, the deliveries P-NF-6, P-NF-11 and P-NF-12 took 27, 14 and 22 minutes from start to completion, while their target dates were a week away. The target date is the latest due date of the delivery's tickets, within the appetite (METHOD section 3, Dates).
 
 **Size.** Usually three to ten tickets. Past about twelve, cut the delivery into stages, each a delivery with its own outcome (Linear: break a long project into stages). This is a judgement from the owner's repositories, whose deliveries held 1 to 21 missions; the largest were the hardest to close.
 
@@ -114,7 +114,7 @@ A spike answers one question (METHOD section 5). Its title is that question, end
 
 **One aspect of the product, named by the outcome it aims at**: "Research is framed before it runs and feeds decisions", not a topic ("Caching") and not a version. Its measure says what is measured and the value that means achieved; the current value is the `Current` line of its updates, never its description.
 
-**Period.** One to three months, its target date. This is a judgement: the sources give no figure for an outcome over several deliveries.
+**Period.** At most four weeks, ending on the target date of its last planned delivery (NF-53). This is a judgement: the sources give no figure for an outcome over several deliveries, and one to five deliveries of at most three working days fit in it.
 
 **Size.** One to five deliveries, a judgement too. More means two outcomes, or a period too long to steer.
 

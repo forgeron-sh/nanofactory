@@ -1,7 +1,7 @@
 <!-- Template of a ticket: an issue of kind Defect, Risk, Debt, Task, Request or Question, with a priority or none.
      Found while working another ticket: status Triage, "related to" it, no project; Details may wait until it is made ready.
      Todo, ready to be worked, only when its acceptance and the Budget and Scope of Details are written and it fits one pull request.
-     Native: project (the delivery), Mode label (afk | hitl), review labels (review:fs ...), "blocked by" the tickets it waits for,
+     Native: project (the delivery), Mode label (afk | hitl), review labels (review:fs ...), "blocked by" the tickets it waits for, due date (set when it goes Todo, METHOD section 3, Dates),
      "related to" the ticket or decision it comes from. A Question that stops a ticket "blocks" it.
      Nobody edits this description while the ticket is worked. How to write and size it: reference/writing.md section 2.
      The title states what will be true, in a short sentence. -->

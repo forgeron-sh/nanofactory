@@ -15,6 +15,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] Its acceptance has one to six checks, each passing or failing, and every check is a command or an observation that exists today in this repository (no command to be invented, no check that only works after the merge).
 - [ ] It fits in one pull request that a person reads in a few minutes; otherwise it is split into sub-issues, and those are the tickets made ready.
 - [ ] `Budget` is set, in minutes (60 by default), and fits the work; more than two hours means two tickets.
+- [ ] Its due date is set: the day it is made ready plus one working day per open ticket it is *blocked by*, in chain, or the day the owner is asked to act by (METHOD section 3, Dates).
 - [ ] `Scope` says, in words, the part of the code the ticket may change; `Areas` locate it, including the lockfile, golden files, schemas and documentation the change makes false.
 - [ ] Out of scope is written when a reasonable agent might do more than asked.
 - [ ] Every issue in `Decisions` is a `Done` decision. None is `In Review`, `Canceled` or `Duplicate`.
@@ -56,7 +57,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] Its name states one outcome a person can see, in a short sentence, and carries no version number: the version is chosen at release (`writing.md` section 5).
 - [ ] Its summary says the goal in one sentence, and its description follows `templates/delivery.md`.
 - [ ] It has two to five exit criteria, each an observation someone else can check; optional ones say `(optional)`. A `Study` has one per question.
-- [ ] Its target date is its appetite: one week by default, three at most.
+- [ ] Its appetite is in working days, one by default, three at most; once its tickets are dated, its target date is the latest of their due dates.
 - [ ] It holds one outcome: work with another outcome, or with different dependencies, is another delivery.
 - [ ] It lists no implementation steps, and its likely size is three to ten tickets; past about twelve, it is cut into stages.
 - [ ] It has its `Delivery` label, its initiative, and a priority that places it among the team's deliveries.
@@ -66,5 +67,5 @@ Most blocked work in the repositories this method comes from was blocked by a de
 
 - [ ] Its name states the outcome it aims at, not a topic and not a version (`writing.md` section 6).
 - [ ] Its description follows `templates/initiative.md`: the outcome, why now, and a measure with the value that means achieved.
-- [ ] Its target date ends a period of one to three months.
+- [ ] Its target date is that of its last planned delivery, at most four weeks away.
 - [ ] It names no tickets, and is likely to hold one to five deliveries; when its solution is not known, its first delivery is a `Study`.

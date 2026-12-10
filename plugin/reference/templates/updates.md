@@ -59,6 +59,7 @@ Resumes when: the codebase tag is published
 Every exit criterion is met: configurations can include other files, and the sample repository uses it. Two tickets went over budget, both on the parser.
 
 Summary: the Delivery summary document of this project
+Proof page: its link, the first line of the Delivery summary
 Target: planned 2026-12-16, done 2026-12-15
 Time: 410 of 480 min
 Next: the pilot on another repository
@@ -125,6 +126,8 @@ Current: 6 of 20 tickets (Linear, 2027-01-15)
 The outcome is reached: agents deliver through Linear on both repositories.
 
 Current: 21 tickets worked end to end (Linear, 2027-02-02)
+Summary: the Initiative summary document of this initiative
+Proof page: its link, the first line of the Initiative summary
 
 ### Canceled
 

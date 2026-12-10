@@ -7,6 +7,17 @@ claude plugin marketplace add forgeronsh/nanofactory#v0.6.0
 claude plugin install nanofactory@nanofactory
 ```
 
+## From 0.17.0 to 0.18.0
+
+Dailies live in a system project, each as a Markdown document that links its page (NF-69): nothing new at a team's root. Nothing changes in the repository. In Linear, once per team (`nf-setup` does the first two steps, and reads every record back):
+
+1. Create the workspace project label `system` (plain, not in the `Delivery` group), then the team's project `Dailies`: name `Dailies`, label `system`, no start date, no target date, no issues, a one-line summary.
+2. Add the document template `Daily` from `templates/daily-document.md`, and update the template `Dailies index` from `templates/dailies.md`.
+3. Move the team's `Dailies` document, if it has one at the team's root, into the project: Linear cannot move a document between drives, so create `Dailies` in the drive of the `Dailies` project with the same table, point every link to it, then archive the original (METHOD section 2, Drives). Keep every row as it is. The dailies already made have no Markdown document: the audit asks for one only for a daily made after the project exists (H3). A team with no `Dailies` document does nothing: `nf-daily` creates the project and the index with its first daily.
+4. Any other document titled `Daily · ...` at the team's root, if there is one, moves the same way.
+
+From now on `nf-daily` writes, for each daily, the page, its Markdown document and its row in the project's index, and `nf-audit` reports P9 (a system project without its label, or with a date, a `Delivery` label or an issue), H2 (a `Dailies` document at the team's root) and H3 (a daily made without its document). P6 no longer asks a system project for a `Delivery` label.
+
 ## From 0.16.0 to 0.17.0
 
 A daily on request gives a team or a project a visual health report (NF-67). Nothing changes in the repository. In Linear, once per team (`nf-setup` does it, and reads every record back):
@@ -14,7 +25,7 @@ A daily on request gives a team or a project a visual health report (NF-67). Not
 1. Add the document template `Dailies index` from `templates/dailies.md`. Do not create the team's `Dailies` document: `nf-daily` creates it with the first daily, from that template.
 2. Check that `Configuration` has the two lines `Proof pages` and `Proof pages language`: a daily is published where they say. A team that has none adds them (0.15.0).
 
-From now on `nf-audit` reports H1 when the `Dailies` document of the team has a table that is not the one of its template. Nothing is scheduled: a daily is made only when someone asks for one (`nf-daily`).
+From now on `nf-audit` reports H1 when the `Dailies` document has a table that is not the one of its template. Nothing is scheduled: a daily is made only when someone asks for one (`nf-daily`).
 
 ## From 0.15.0 to 0.16.0
 

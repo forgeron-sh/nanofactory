@@ -19,7 +19,7 @@ The reviewer never edits code, tests, the ticket or its status. It writes one do
 1. Read the riskiest invariant the ticket names. If there is none, write one from the triggers before starting.
 2. Try to break it. Write the attempts as tests or commands, in a temporary directory. **Never touch files outside the repository and the temporary directory**, and never system files.
 3. Then read the rest of the diff once against the triggers.
-4. Compare the files the diff changes with the ticket's `scope` and `areas`, and with the changes outside the scope the author named: a change outside the scope that is large or not justified is a finding (blocking only if it breaks the invariant or a trigger; otherwise non-blocking, for the owner to weigh).
+4. Compare the files the diff changes with the ticket's `Scope` and `Areas`, and with the changes outside the scope the author named: a change outside the scope that is large or not justified is a finding (blocking only if it breaks the invariant or a trigger; otherwise non-blocking, for the owner to weigh).
 5. Write the verdict.
 
 ## What blocks

@@ -2,6 +2,16 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.7.0
+
+The legacy of the versions before the plugin is gone. A breaking change only for a repository or a team still on 0.5.x or older: it migrates with the plugin at tag `v0.6.0` first ([`reference/migrations.md`](reference/migrations.md)).
+
+- **`nf-setup` sets up, it no longer migrates**: the import of a `work/` folder (0.3.0) and the retirement of the missions (0.4) are removed; a repository or a team of an older version is sent to `v0.6.0`.
+- **`migrations.md` starts at 0.6.0**; the sections from 0.2.0 to 0.6.0 stay at tag `v0.6.0`. `docs/migration.md`, the plan of the copies by hand, is removed.
+- **The audit no longer knows the missions**: K1 drops the `Mission` clause, and the exemption of 0.4 missions goes. A2 reports any part of the method found in the repository besides its section.
+- **Field names are the labels of `## Details`** everywhere: `Budget`, `Scope`, `Areas`, `Decisions` (the checklist and rule T10 still named `decided`, a field of the TOML block of 0.4).
+- **Examples without missions**: the shapes of `templates/updates.md` and `templates/comments.md` use a neutral delivery and the owner `forgeronsh`.
+
 ## 0.6.0
 
 The method is a Claude Code plugin (Nanofactory NF-33, proposed). A breaking change for every repository: migration in [`reference/migrations.md`](reference/migrations.md).

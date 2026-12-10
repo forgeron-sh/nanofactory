@@ -1,6 +1,6 @@
 # Nanofactory
 
-> **En bref (FR).** Nanofactory est une méthode de travail pour un dépôt construit par un propriétaire et des agents. Tout le travail vit dans **Linear** : initiatives, livraisons (projets, qui servent de jalons), tickets, décisions, benchs, recherche, produit et architecture (documents). Le code reste dans git ; le dépôt ne garde qu'une section de son `AGENTS.md`, qui nomme le workspace et l'équipe. Depuis la 0.5.0, il n'y a plus de missions : le ticket est l'unité de travail, avec ses critères d'acceptation, son budget et son périmètre ; un ticket, une branche, une pull request, une revue ciblée seulement sur les surfaces à risque. On ne numérote plus rien soi-même : seuls comptent les identifiants de Linear. L'agent tient Linear à jour selon un protocole d'écriture (chaque étape écrite puis relue), avec des commentaires courts et lisibles, gabarités (**Started**, **Progress**, **Blocked**, **Done**…), et le skill `nf-audit` compare Linear avec git pour trouver tout écart. La branche sert de verrou. La méthode est une extension (plugin) Claude Code : elle s'installe en une commande et se met à jour sans rien recopier dans les dépôts.
+> **En bref (FR).** Nanofactory est une méthode de travail pour un dépôt construit par un propriétaire et des agents. Tout le travail vit dans **Linear** : initiatives, livraisons (projets, qui servent de jalons), tickets, décisions, benchs, recherche, produit et architecture (documents). Le code reste dans git ; le dépôt ne garde qu'une section de son `AGENTS.md`, qui nomme le workspace et l'équipe. Le ticket est l'unité de travail, avec ses critères d'acceptation, son budget et son périmètre ; un ticket, une branche, une pull request, une revue ciblée seulement sur les surfaces à risque. On ne numérote plus rien soi-même : seuls comptent les identifiants de Linear. L'agent tient Linear à jour selon un protocole d'écriture (chaque étape écrite puis relue), avec des commentaires courts et lisibles, gabarités (**Started**, **Progress**, **Blocked**, **Done**…), et le skill `nf-audit` compare Linear avec git pour trouver tout écart. La branche sert de verrou. La méthode est une extension (plugin) Claude Code : elle s'installe en une commande et se met à jour sans rien recopier dans les dépôts.
 
 Nanofactory is a work method for a repository built by an owner and agents. The work lives in Linear, the code in git. There is no CLI and no server: agents read and write Linear through their connector, under a written protocol that keeps the record true.
 
@@ -25,7 +25,7 @@ claude plugin marketplace add forgeronsh/nanofactory
 claude plugin install nanofactory@nanofactory
 ```
 
-Then ask an agent "help me set up Nanofactory" (the skill `/nanofactory:nf-setup`): it looks at the repository and the workspace, asks only what it cannot find, shows its plan, and once you agree creates in Linear what is missing (the team, its statuses, the labels, eight views, the templates, the documents `Product` and `Architecture`) and writes the Nanofactory section of `AGENTS.md`. Nothing else of the method goes into the repository. From an earlier version, follow [`plugin/reference/migrations.md`](plugin/reference/migrations.md).
+Then ask an agent "help me set up Nanofactory" (the skill `/nanofactory:nf-setup`): it looks at the repository and the workspace, asks only what it cannot find, shows its plan, and once you agree creates in Linear what is missing (the team, its statuses, the labels, eight views, the templates, the documents `Product` and `Architecture`) and writes the Nanofactory section of `AGENTS.md`. Nothing else of the method goes into the repository. A repository set up by a version older than 0.6.0 migrates first with the plugin at tag `v0.6.0` ([`plugin/reference/migrations.md`](plugin/reference/migrations.md)).
 
 ## Licence
 
@@ -33,4 +33,4 @@ Apache-2.0, see [`LICENSE`](LICENSE).
 
 ## This repository
 
-Nanofactory is built with its own method. Its work lives in Linear, workspace `forgeronsh`, team `NF` (the section at the end of `AGENTS.md`); its `work/` of 0.3.0 was imported there on 2026-12-07 and stays in git history.
+Nanofactory is built with its own method. Its work lives in Linear, workspace `forgeronsh`, team `NF` (the section at the end of `AGENTS.md`).

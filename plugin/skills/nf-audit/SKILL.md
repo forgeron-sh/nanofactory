@@ -16,7 +16,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` (sections 2, 6 and 7) first i
 
 - Linear: `list_issues` (team, project, state, label), `get_issue` (with the fields `documents`, `relations`, `links`, `stateHistory`), `list_comments`, `get_document`, `get_project` (with `includeResources`, for the project's drive), `list_documents` (team, project, initiative), `list_projects`, `get_status_updates`, `list_issue_statuses`, `list_issue_labels`.
 - Git and GitHub: `git ls-remote --heads origin` for the branches; `gh api repos/{owner}/{repo}/pulls?state=all&head={owner}:{branch}` for each ticket's pull request; `gh api repos/{owner}/{repo}/commits/{sha}/check-runs` for CI.
-- The repository: its `AGENTS.md` has one Nanofactory section that names the workspace and the team, and no copy of the method is left (`.nanofactory/`, `.claude/skills/nf-*`, `nanofactory.toml`) (rule A2).
+- The repository: its `AGENTS.md` has one Nanofactory section that names the workspace and the team, and nothing else of the method (rule A2).
 
 Read the facts of a description from its `## Details` list, by label (METHOD section 3); a missing `Budget` or `Scope` is a drift (T1), not a reason to stop. Read a comment as protocol section 2 says: undo the escaping, its kind is its first line, in bold; its facts are the labelled lines, and a fact left out means none.
 

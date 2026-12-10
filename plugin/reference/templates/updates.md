@@ -38,7 +38,7 @@ Time: 180 of 240 min
 
 **At risk**
 
-The migration needs a decision on what to do with the open missions, and the owner has not taken it yet. The target date holds if it comes this week.
+The parser change needs a decision on the include syntax, and the owner has not taken it yet. The target date holds if it comes this week.
 
 Waiting on: FOR-25
 
@@ -54,7 +54,7 @@ Resumes when: the codebase tag is published
 
 **Completed**
 
-Every exit criterion is met: version 0.5.0 is published and this team runs on it. Two tickets went over budget, both on the migration.
+Every exit criterion is met: configurations can include other files, and the sample repository uses it. Two tickets went over budget, both on the parser.
 
 Summary: the Delivery summary document of this project
 Time: 410 of 480 min
@@ -73,9 +73,9 @@ The pilot is dropped: the repository it targeted was archived.
 
 **Planned**
 
-A new delivery joins this initiative: Nanofactory 0.5, tickets without missions.
+A new delivery joins this initiative: configuration includes.
 
-Delivery: Nanofactory 0.5: tickets without missions
+Delivery: Configuration includes
 
 ### Started
 
@@ -89,7 +89,7 @@ Current: 0 tickets worked end to end by an agent (Linear, team NF)
 
 **Delivery completed**
 
-Nanofactory 0.5 is done: agents now work tickets end to end in this team. The next step is a second repository.
+Configuration includes are done: agents now work tickets end to end in this team. The next step is a second repository.
 
 Current: 6 tickets worked end to end by an agent (Linear, team NF, 2026-12-18)
 Next: the pilot delivery

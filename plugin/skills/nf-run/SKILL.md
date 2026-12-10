@@ -27,14 +27,14 @@ Read the ticket (`get_issue` with its relations and documents) and its comments,
 2. Check out the ticket's branch, merge the default branch into it if it moved, and start from the `Next` of the last **Handed over**.
 3. On the ticket: status `In Progress`, the comment **Resumed**. Read it back.
 
-Note the time. The `budget` counts all sessions: what is left is the budget minus the time already spent.
+Note the time. The `Budget` counts all sessions: what is left is the budget minus the time already spent.
 
 ## Work
 
 - Tests first where there is behaviour (a commit of tests, then a commit of code); then the acceptance, check by check.
 - A result worth recording is a **Progress** comment: tests written, the check green, the pull request opened, a change outside the scope and why. Two to five comments for the whole ticket, not one per command.
 - Run the repository's check, the one its `AGENTS.md` names, locally before each push.
-- Stay within the `scope`. If the ticket needs more, do it, say why in a **Progress**, and name it in the **Done** comment.
+- Stay within the `Scope`. If the ticket needs more, do it, say why in a **Progress**, and name it in the **Done** comment.
 - Write only your own records: the ticket, its documents and comments, the tickets you create. Never a project, an initiative, a pitch, `Product` or `Architecture`: if one is false, say so in the **Done** comment.
 - Never edit the ticket's description: if its acceptance is wrong, that is a **Blocked**.
 - Stop and ask only on the cases of `METHOD.md` section 6: a `Question` ticket that *blocks* this one if the question outlives the session, the comment **Blocked**, status `Human`. In `hitl` mode, do what does not depend on the named decision first, then stop the same way. For the rest, decide and note it in a **Progress**.
@@ -53,7 +53,7 @@ Open the pull request, comment **Progress** saying the review is asked, set `In 
 
 1. A ticket of Linear records only has no pull request: skip steps 1 to 3, and write `Pull request: none, Linear only` in **Done**. Otherwise push, and open the pull request (if not open yet): its title names the ticket (`FOR-12: ...`); its body says what was verified and what was not, and links the ticket.
 2. Wait for CI when you can; read its state with `gh api` on the head commit.
-3. List the files the pull request changes that are outside the `areas` (`gh api repos/{owner}/{repo}/pulls/{n}/files`); each goes in the **Done** comment with why.
+3. List the files the pull request changes that are outside the `Areas` (`gh api repos/{owner}/{repo}/pulls/{n}/files`); each goes in the **Done** comment with why.
 4. Go through checklist B line by line.
 5. On the ticket: the link to the pull request, the comment **Done** with every acceptance check and its telemetry, status `Done`. Read it back.
 6. Run `nf-audit` on this ticket. Fix what it reports before you hand back.

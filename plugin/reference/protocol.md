@@ -110,18 +110,18 @@ Until the agent has a Linear user of its own, its writes carry the owner's name:
 
 ## 7. What `nf-audit` checks
 
-Each rule has an identifier, used in the **Audit fix** comment and in the audit's output. **Fix** means the audit may fix it alone; otherwise it reports it. "Worked" means the ticket has a **Started** comment. A mission of Nanofactory 0.4 (label `Mission`, archived) that is `Done` or `Canceled` is history: no rule applies to it.
+Each rule has an identifier, used in the **Audit fix** comment and in the audit's output. **Fix** means the audit may fix it alone; otherwise it reports it. "Worked" means the ticket has a **Started** comment.
 
 | Rule | Drift | Fix |
 | --- | --- | --- |
 | A1 | The team lacks a status, a label or the documents `Product` and `Architecture` that the method needs | report (`nf-setup`) |
-| A2 | The repository's `AGENTS.md` has no Nanofactory section naming the workspace and the team, or a copy of the method is left (`.nanofactory/`, `.claude/skills/nf-*`, `nanofactory.toml`) | report (`nf-setup`) |
+| A2 | The repository's `AGENTS.md` has no Nanofactory section naming the workspace and the team, or the repository holds a part of the method besides that section | report (`nf-setup`) |
 | P1 | No project, or more than one, is `In Progress` in the team | report |
 | P2 | The active project has no update for a week while tickets of it closed | report |
 | P3 | A project or an initiative changed status (started, completed, canceled, paused) without an update after the change; or a project is `Completed` or `Canceled` while its initiative has no update since | report |
 | P4 | A status no longer says the truth: a project `In Progress` whose tickets are all closed and whose exit criteria are all checked, a project `Completed` with tickets not closed, an initiative `Active` with no project open, or `Completed` with a project open | report |
 | P5 | A project of the team or its initiative has no summary or an empty description | report |
-| K1 | An issue has no `Kind` label, or two; or an issue not closed carries the label `Mission` | report |
+| K1 | An issue has no `Kind` label, or two | report |
 | T1 | A ticket is `Todo` or later without a project, without the `Budget` and `Scope` of its details, or without an acceptance | report |
 | T2 | A ticket's branch exists on `origin` and the ticket is `Backlog` or `Todo` | report (a claim not recorded) |
 | T3 | A ticket is `In Progress`, `In Review`, `Human` or `Problem` without **Started**, or without its branch on `origin` while its **Started** does not say `Branch: none, Linear only`; or it is `In Progress` and its last agent comment is **Handed over** without **Resumed** after it | report |
@@ -131,7 +131,7 @@ Each rule has an identifier, used in the **Audit fix** comment and in the audit'
 | T7 | A ticket's pull request is merged and the ticket has no **Merged** comment | **fix**: write **Merged**, by the owner, with the merge commit |
 | T8 | A ticket's pull request is closed without merge and the ticket is `Done` | **fix**: **Handed over** with the reason, status `Problem` |
 | T9 | A ticket is `In Progress` while a ticket it is *blocked by* is not `Done` | report |
-| T10 | A ticket's `decided` names an issue that is not a `Done` decision | report |
+| T10 | A ticket's `Decisions` names an issue that is not a `Done` decision | report |
 | T11 | A ticket's **Done** says CI `pending` or `red` and CI is now known | **fix**: **Progress** saying the CI result; if red, status `Problem` |
 | T12 | A deliverable cited in a **Done** is not found in the drive named; or a ticket's work edited a project or team document it did not create | report |
 | T13 | A ticket with sub-issues was worked itself, or is `Done` while one of its sub-issues is not | report |

@@ -11,6 +11,14 @@ Dailies live in a system project, each as a Markdown document that links its pag
 - **`nf-daily`** creates the project and the index when missing, then writes the page, the document and the row; **`nf-setup`** creates the label `system` and the project, and the document template `Daily`.
 - **Audit**: P9 (a system project without its label, or with a date, a `Delivery` label or an issue), H2 (a `Dailies` document at the team's root), H3 (a daily made without its Markdown document); P1 to P8 concern deliveries and initiatives only.
 
+Each agent session ends with a measured report: a **Session** comment on the ticket and a row in the day's `Sessions` document (Nanofactory NF-70). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).
+
+- **New skill `nf-session`**: runs `session-facts` (comment and row, same fingerprint), adds the agent's only text, the Brief line, posts the **Session** comment unchanged on the ticket and appends the row to `Sessions · YYYY-MM-DD` in the team's `Sessions` system project, creating the project and the document when missing. The row is appended, never by rewriting the table, because agents run in parallel. A main session that cannot find its transcript passes `--transcript`, or posts with the values `unknown` and no row.
+- **`nf-run`, `nf-review` and `nf-plan`** end with `nf-session` as their last step.
+- **Method** (METHOD section 8, The session report; protocol section 3, The session report): who writes what, and why no figure comes from the agent; the **Session** comment kind, the Sessions document and its table (`templates/sessions.md`, and the comment shape in `templates/comments.md`).
+- **Setup and audit**: `nf-setup` creates the `Sessions` project and the template `Sessions`; `nf-audit` has R1 (a work ticket closed since the project exists without a **Session** comment) and R2 (a **Session** comment without its row), and P9 covers `Sessions`.
+- The method section of `AGENTS.md` that `forgeronsh/template` copies does not change.
+
 A script measures an agent session from its transcript and GitHub, so that no figure of a session report comes from the agent (Nanofactory NF-68). Nothing to migrate: no skill or method text uses it yet.
 
 - **`plugin/scripts/session-facts`** (Python 3, standard library, `gh api`): finds the session's transcript (`--transcript`, or the one under `~/.claude/projects`, subagents included, whose first user message names `--ticket`; none or several: exit 2) and reads served and requested model, start, end, model calls (one per request id), tokens, tool calls by tool, tool errors, identical retries, permission refusals and compactions. A signal the transcript holds no marker for prints `unknown`.

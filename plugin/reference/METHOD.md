@@ -62,10 +62,10 @@ The documents attached to a level are that level's **drive**: where its delivera
 | **Team**: the repository as a whole | `Product`, `Architecture`, the `Research` index, the `Deliveries` index, lasting guides, and research born outside any delivery | planning; a ticket only through the delta of its own work or of an accepted decision (section 3, The delta) |
 | **Initiative** | pitches, studies, measures, and the `Initiative summary` written when it is completed | planning |
 | **Project**: the delivery | the delivery's deliverables (specs, release notes, guides), the `Research: ...` documents of its spikes and benches, and the `Delivery summary` written when it ends | planning; a ticket may **add** a deliverable, never edit a document it did not create |
-| **System project** (section 3, System projects) | the factory's own records of that project: for `Dailies`, its index and one document per daily | the skill that makes them (`nf-daily` for `Dailies`) |
+| **System project** (section 3, System projects) | the factory's own records of that project: for `Dailies`, its index and one document per daily; for `Sessions`, one document per day | the skill that makes them (`nf-daily` for `Dailies`, `nf-session` for `Sessions`) |
 | **Ticket** | `Review`, a deliverable proper to that ticket (an analysis, a diagnosis, a comparison), working notes | the agent that works the ticket; the reviewer for `Review` |
 
-A document's title starts with what it is: `Deliverable: ...`, `Spec: ...`, `Note: ...`, `Research: ...`, `Pitch: ...`; `Product`, `Architecture`, `Research` (the team's index of research), `Deliveries` (the team's index of what was delivered), `Dailies` (the index of the `Dailies` system project), `Review`, `Frame`, `Rounds`, `Delivery summary` and `Initiative summary` are fixed titles; a daily's document is titled `Daily · scope · YYYY-MM-DD`. A deliverable is cited in the **Done** comment of the ticket that produced it. When a delivery ends, planning moves the deliverables of its tickets that outlive the delivery to the project's or the team's drive; working notes stay with their ticket. Linear cannot move a document from one drive to another: to move one, copy it into the new drive, point every link to the copy, then archive the original.
+A document's title starts with what it is: `Deliverable: ...`, `Spec: ...`, `Note: ...`, `Research: ...`, `Pitch: ...`; `Product`, `Architecture`, `Research` (the team's index of research), `Deliveries` (the team's index of what was delivered), `Dailies` (the index of the `Dailies` system project), `Review`, `Frame`, `Rounds`, `Delivery summary` and `Initiative summary` are fixed titles; a daily's document is titled `Daily · scope · YYYY-MM-DD`; a day's sessions document `Sessions · YYYY-MM-DD`. A deliverable is cited in the **Done** comment of the ticket that produced it. When a delivery ends, planning moves the deliverables of its tickets that outlive the delivery to the project's or the team's drive; working notes stay with their ticket. Linear cannot move a document from one drive to another: to move one, copy it into the new drive, point every link to the copy, then archive the original.
 
 The templates of `templates/` are the bodies to write in those descriptions, documents and comments; the HTML comment that opens each one is guidance, not to be copied. `nf-setup` prepares a team; `nf-audit` checks it.
 
@@ -134,7 +134,7 @@ Every delivery has a type, its `Delivery` project label:
 - `Feature`: changes the product. The default.
 - `Study`: its output is knowledge, not product code: `Research` documents, proposed decisions, pitches. Its exit criteria are its questions, answered. Its issues are spikes, benches, questions and the decisions they lead to (section 5).
 
-**System projects.** The factory's own records never go at a team's root: they go in a **system project**, one set per team, created by `nf-setup` or by the skill that first needs it. A system project is a project of the team labelled `system`, with no target date and no issues; it is not a delivery, so it has no `Delivery` label, no exit criteria, no updates and no status to move, and it is never the active delivery. Its documents are its drive (section 2). The first is `Dailies`, below (section 4, The daily); others are added the same way.
+**System projects.** The factory's own records never go at a team's root: they go in a **system project**, one set per team, created by `nf-setup` or by the skill that first needs it. A system project is a project of the team labelled `system`, with no target date and no issues; it is not a delivery, so it has no `Delivery` label, no exit criteria, no updates and no status to move, and it is never the active delivery. Its documents are its drive (section 2). The first is `Dailies`, below (section 4, The daily); the second is `Sessions` (section 8, The session report); others are added the same way.
 
 Exactly one `Foundation` or `Feature` project per team is `In Progress`: the active delivery. At most one `Study` may be `In Progress` beside it, because a study changes no product code and does not compete with the active delivery for the code.
 
@@ -405,6 +405,16 @@ The last line is always there; the others only when they have something to say (
 - `Cause`: what cost time: `contract`, `infra`, `scope`, `review-loop` (a second round of review counts in `Time` and has this cause), `none`.
 
 With a review, the comment also names the verdict (`Review: valid (fs)`). When a delivery ends, `nf-plan` reads these lines for every ticket of the delivery. If a cause repeats, it proposes a decision to change the method.
+
+### The session report
+
+Every agent session ends with a report, made by `nf-session` as the last step of `nf-run`, `nf-review` and `nf-plan`: a **Session** comment on the ticket and one row in the day's document `Sessions · YYYY-MM-DD`, in the drive of the team's **`Sessions`** system project (name `Sessions`, label `system`, no date, no issue; section 3, System projects). The comment is the full report of one session; the row is the same session in the table that a daily reads to show the state of the factory.
+
+**Who writes what.** The figures (model served and requested, start, end, model calls, tokens, tool calls, errors, retries, refusals, compactions, and from GitHub the pull request's outcome, commits with a failed CI, tests before code, files outside the areas, template headings) are measured by the script `scripts/session-facts` from the session's transcript and from GitHub. The agent writes only the **Brief** line, two or three lines of plain text, and a signal the script cannot establish stays `unknown`. The agent is the one party that cannot be trusted to measure itself: a figure from the agent would be an opinion about its own work that no one can check, and it would turn the report into a thing to optimise. So the agent runs the script, copies its output, and says what it did in words; it never states a time, a count, a cost or a quality. A **Fingerprint** (12 hex digits of the SHA-256 of the report's lines) is in the comment and in the row, so that one can be found from the other and a report altered after the fact is seen.
+
+**One row, appended.** The row is appended to the day's document and never written by rewriting the table: sessions run in parallel, and a rewrite would lose the row of another. The document is created by the first session of the day, from `templates/sessions.md`, and so is the `Sessions` project, if missing. The formats are in `protocol.md` section 3, The session report.
+
+A report is never an evaluation of the agent or of the ticket: it moves no status, and no gate reads it. It is read by people and by the daily.
 
 ## 9. The checks
 

@@ -70,4 +70,4 @@ A `Question` is answered where it binds future work: a decision, the `Product` o
 
 ## Output
 
-Tell the owner what is active, what waits on them, and which tickets should come next.
+Last step of every planning session that wrote to Linear: run `nf-session` (role `planner`, no pull request). A planning session has no ticket of its own: `nf-session` takes the ticket it worked on, if one, and otherwise writes the row alone, with the transcript passed by `--transcript`. Then tell the owner what is active, what waits on them, and which tickets should come next.

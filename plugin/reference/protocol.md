@@ -39,6 +39,7 @@ An agent's comment follows one of the shapes of `templates/comments.md`. Its fir
 | **Amended** | on an accepted decision that a later one amends | the later decision, in the sentence |
 | **Delta applied** | planning applied an accepted decision's delta, or a ticket applied the delta of its own work at close | the documents and what changed in them, in the sentence |
 | **Audit fix** | `nf-audit` fixed a drift alone | what was found and what was fixed, in the sentence; the rule (section 7) |
+| **Session** | the last step of a session of `nf-run`, `nf-review` or `nf-plan` | the measured lines of `session-facts`, unchanged, and the agent's Brief (section 3, The session report) |
 
 Example:
 
@@ -68,6 +69,7 @@ The service stores comments with Markdown escaped (rule 9). Write the plain form
 | Session ends, ticket not closed | push what is committed; comment **Handed over**; status `Problem` |
 | Review asked | pull request out of draft, its body rewritten; comment **Progress** saying the review is asked; status `In Review` |
 | Review written (`nf-review`) | `Review` document of the ticket; nothing else |
+| End of a session (`nf-session`, last step of `nf-run`, `nf-review`, `nf-plan`) | on the ticket, the comment **Session**; then, in the drive of the `Sessions` system project (created when missing: name `Sessions`, label `system`, no date, no issue), the document `Sessions · YYYY-MM-DD` (created from `templates/sessions.md` when missing) with the session's row appended; each read back |
 | Close | pull request out of draft if it still is, its body rewritten; comment **Done**; status `Done` |
 | Merge | comment **Merged** |
 | Pull request closed without merge | comment **Handed over** with the reason; status `Problem` |
@@ -116,6 +118,12 @@ An agent never:
 - merges a pull request the merge rule leaves to the owner (METHOD section 10);
 - deletes an issue, a document, a comment, a label or a template.
 
+### The session report
+
+The **Session** comment is made by `scripts/session-facts --format comment`. Its first line is the kind, `**Session**`, alone in bold, written by the agent; the lines under it are the script's, unchanged, in this order: `Session:` (role, ticket, round), `Model:`, `Time:`, `Activity:`, `Tokens:`, `Friction:`, `Outcome:`, `CI:`, `Checks:`, `Fingerprint:` (12 hex digits), and `Brief:`. The agent writes only the text after `Brief:`, two or three lines. A figure that the script could not establish reads `unknown`; the agent never replaces it. A session whose transcript cannot be found posts the same shape with `unknown` on every measured line and `Fingerprint: unknown`. At most one **Session** comment per ticket, role and round.
+
+The **Sessions document** is titled `Sessions · YYYY-MM-DD` (the day of the session's start, UTC) and lives in the drive of the team's `Sessions` system project. It has the single table of `templates/sessions.md`, columns `Start`, `Role`, `Ticket`, `Model`, `Duration`, `Calls`, `Generated`, `Cache`, `Errors`, `Refusals`, `Compactions`, `Red CI`, `Unknown`, `Fingerprint`, one row per session, as `session-facts --format row` prints it. Rows are only ever appended: a `save_document` with `patch` that adds the line after the last row (or the separator), never a rewrite of the table, and read back after. The row's `Fingerprint` is the comment's. A session with `Fingerprint: unknown` has no row.
+
 Until the agent has a Linear user of its own, its writes carry the owner's name: only these rules and the comment kinds tell its actions apart.
 
 ## 7. What `nf-audit` checks
@@ -134,7 +142,7 @@ Rules P1 to P8 concern deliveries and initiatives: a system project (label `syst
 | P4 | A status no longer says the truth: a project `In Progress` whose tickets are all closed and whose exit criteria are all checked, a project `Completed` with tickets not closed, an initiative `Active` with no project open, or `Completed` with a project open | report |
 | P5 | A project of the team or its initiative has no summary or an empty description | report |
 | P6 | A delivery (a project of the team that is not a system project) has no `Delivery` label, or more than one; or the team has more than one `Foundation` | report |
-| P9 | A project named `Dailies` has no `system` label; or a `system` project has a `Delivery` label, a start or target date, or an issue | report |
+| P9 | A project named `Dailies` or `Sessions` has no `system` label; or a `system` project has a `Delivery` label, a start or target date, or an issue | report |
 | P7 | A project `In Progress` without a start date and a target date, or `Planned` without a target date; or an initiative `Planned` or `Active` without a target date; or a target date passed while the project or initiative is open and has no update since | report |
 | P8 | A delivery is `Completed` with an **Updates** line in its description and an item of it not applied: a feature row not updated, a proof page missing or `owed`, a term or a section of `Architecture` not changed; or its `Delivery summary` has no `Updates` section. A delivery with no **Updates** line (completed before 0.16.0) is exempt | report |
 | K1 | An issue has no `Kind` label, or two | report |
@@ -165,6 +173,8 @@ Rules P1 to P8 concern deliveries and initiatives: a system project (label `syst
 | F2 | A feature's proof is older than the last merge that changed the feature: a ticket merged after the commit named in the `Proof` cell whose **Done** `Updates` line names that feature | report |
 | H1 | The `Dailies` index in the `Dailies` system project has a table that is not the one of `templates/dailies.md`: a column missing or out of order, a row with an empty cell or a `Page` that is not a link, or rows not newest first. No document at all is not a drift: the first daily creates it | report |
 | H2 | A document titled `Dailies` or `Daily · ...` is in the team's own drive (at the team's root): it belongs in the `Dailies` system project (`migrations.md`, From 0.17.0 to 0.18.0) | report |
+| R1 | A worked ticket (not a spike) is `Done`, completed after the `Sessions` project was created, and has no **Session** comment | report |
+| R2 | A **Session** comment with a `Fingerprint` other than `unknown` whose fingerprint is in no row of the document `Sessions · day` of its start day in the `Sessions` project (document missing, or row missing) | report |
 | H3 | A row of the `Dailies` index, dated after the creation of the `Dailies` project, whose `Page` has no document `Daily · ...` in the `Dailies` project whose first line links the same page | report |
 
 The audit prints one line per drift: `RULE identifier: what is wrong → what to do`, and nothing when Linear is true.

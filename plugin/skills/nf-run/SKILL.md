@@ -61,5 +61,6 @@ Take the pull request out of draft and rewrite its body in the repository's temp
 6. On the ticket: the link to the pull request, the comment **Done** with every acceptance check and its telemetry (the `Updates` line names the entries applied, and `Proof owed: <feature>`), status `Done`. Read it back.
 7. Run `nf-audit` on this ticket. Fix what it reports before you hand back.
 8. Merge only under the rule of `METHOD.md` section 10, and then comment **Merged**.
+9. **Last step: the session report.** Run `nf-session` for this session (role `coder`, the ticket, its pull request, `Areas`, `Budget`, round 1). It is also the last step of a session that ends with **Handed over** or **Blocked**, after the status is set, and of a session that stops without closing. A ticket of Linear records only has no pull request: `nf-session` runs without `--pr`.
 
 Tell the owner, or the orchestrator, in a few lines: done or not, the ticket and its pull request, what was checked, what remains.

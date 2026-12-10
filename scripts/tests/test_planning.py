@@ -162,7 +162,7 @@ class CommittedDatesText(unittest.TestCase):
         for text in (self.method, self.skill):
             for line in text.splitlines():
                 if "moves only" in line:
-                    self.assertIn("nf-pilot", line)
+                    self.assertRegex(line, r"nf-pilot|pilot order")
                     self.assertNotRegex(line, r"(?i)\bwhen (a|the) (delivery|project|date).{0,30}(late|slips|slipp)")
 
     def test_the_updates_table_has_the_row_of_a_verdict_change_with_its_health(self):

@@ -40,7 +40,7 @@ The documents of this drive and where the others went.
 
 ## What it cost
 
-Agent time against the budgets of its tickets (from the Time line of their Done comments), the causes that repeated, the reviews and their verdicts.
+Agent time against the budgets of its tickets (from the Time line of their Done comments), its planned and measured points beside its planned and actual dates (from `velocity`; their ratio is the estimation bias of the delivery), the causes that repeated, the reviews and their verdicts.
 
 ## Left for later
 
@@ -52,5 +52,6 @@ Tickets moved to the backlog, risks still open, the next delivery proposed. For 
 - Target: planned YYYY-MM-DD, done YYYY-MM-DD
 - Tickets: FOR-7, FOR-8 (closed Done)
 - Time: 0 of 0 min (agent time against budgets, summed)
+- Points: planned 0, measured 0 (scripts/velocity, tickets Done of this delivery; the figure that is not estimable is said so)
 - Updates: Product (2 features, 2 proofs), Architecture (1 section), or none
 - Commit: abc1234, the commit of the default branch the proofs were rerun at

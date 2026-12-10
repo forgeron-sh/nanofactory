@@ -547,8 +547,11 @@ def health_section(as_of, zone, tickets, projects, figures, sessions, calibratio
     pace = None
     if vitals["productivity"]["value"] is not None and planning["value"]:
         pace = min(1.0, vitals["productivity"]["value"] / planning["value"])
-    closed_count = len(work_done)
-    debt = 1.0 if open_now + closed_count == 0 else 1 - open_now / (open_now + closed_count)
+    debt_kinds = [t for t in tickets.values() if t["kind"] in DEBT_KINDS]
+    created = sum(t["created_at"] is not None and first <= t["created_at"] < last for t in debt_kinds)
+    closed_debt = sum(t["status"] in CLOSED_TICKET and t["completed_at"] is not None
+                      and first <= t["completed_at"] < last for t in debt_kinds)
+    debt = None if not created and not closed_debt else 1.0 if not created else min(1.0, closed_debt / created)
     parts = {"objectives_held": held["value"], "pace": pace, "debt": debt, "ci_success": ci["value"]}
     present = [v for v in parts.values() if v is not None]
     gauges = {
@@ -559,7 +562,8 @@ def health_section(as_of, zone, tickets, projects, figures, sessions, calibratio
         "pace": {"value": pace,
                  "formula": "the window's productivity over the planning productivity, at most 1"},
         "debt": {"value": debt,
-                 "formula": "1 minus the open Debt and Defect over those plus the work tickets done in the window"},
+                 "formula": "the Defect and Debt tickets closed in the window over those created in it, at most 1; "
+                            "1 when none was created and some closed"},
         "health": {"value": sum(present) / len(present) if present else None,
                    "formula": "mean of objectives_held, pace, debt and the CI success rate on main; "
                               "a part with no value is left out and named in missing",

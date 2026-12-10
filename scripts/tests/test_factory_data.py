@@ -643,6 +643,28 @@ class Health(Base):
         self.assertAlmostEqual(days["2026-12-09"], 2 / 3)
         self.assertIsNone(days["2026-12-08"])
 
+    def test_the_debt_gauge_is_capped_at_1_and_reads_1_with_something_closed_and_nothing_created(self):
+        snap = base()
+        for ident in ("AAA-91", "AAA-92"):
+            next(t for t in snap["tickets"] if t["identifier"] == ident).update(
+                status="Done", completed_at="2026-12-06T10:00:00Z")
+        self.assertEqual(self.health(self.build(snap))["gauges"]["debt"]["value"], 1.0)
+        for t in snap["tickets"]:
+            if t["identifier"] == "AAA-93":
+                t["created_at"] = "2026-11-01T09:00:00Z"
+            if t["identifier"] == "AAA-92":
+                t["created_at"] = "2026-11-01T09:00:00Z"
+        self.assertEqual(self.health(self.build(snap))["gauges"]["debt"]["value"], 1.0)
+
+    def test_the_debt_gauge_is_missing_when_nothing_was_created_or_closed(self):
+        snap = base()
+        for t in snap["tickets"]:
+            if t["kind"] in ("Debt", "Defect"):
+                t["kind"] = "Task"
+        gauges = self.health(self.build(snap))["gauges"]
+        self.assertIsNone(gauges["debt"]["value"])
+        self.assertIn("debt", gauges["health"]["missing"])
+
     def test_open_debt_and_defect_are_counted_each_day(self):
         debt = self.vital("open_debt_defect")
         self.assertEqual(debt["value"], 2)
@@ -701,7 +723,8 @@ class Health(Base):
             self.assertTrue(0 <= gauge["value"] <= 1, name)
         self.assertAlmostEqual(gauges["objectives_held"]["value"], 0.5)
         self.assertAlmostEqual(gauges["pace"]["value"], (12 / 6.5) / 2.0)
-        self.assertAlmostEqual(gauges["debt"]["value"], 1 - 2 / (2 + 5))
+        # Defect and Debt closed in the window (AAA-93) over those created in it (AAA-92, AAA-93), as METHOD says.
+        self.assertAlmostEqual(gauges["debt"]["value"], 1 / 2)
 
     def test_health_is_the_mean_of_the_other_gauges_and_of_the_ci_success_rate(self):
         gauges = self.health()["gauges"]

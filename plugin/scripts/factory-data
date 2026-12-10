@@ -1,0 +1,808 @@
+#!/usr/bin/env python3
+"""Build the versioned data of the factory's reports from a planning snapshot and from GitHub.
+
+Reads the planning snapshot (protocol.md, The planning snapshot), reuses the readers and the figures of the
+sibling scripts `velocity` and `schedule`, adds from GitHub the pull requests merged and the workflow runs
+on main per day (`gh api`, as `session-facts` does), and prints one JSON document (NF-100, which amends
+NF-92): the productivity per working day and the planning productivity, the milestones of each delivery
+with their outcome, done criterion, target date, points and what each waits for, the projects with the
+agent hours per working day they need, the health of the last 15 days, the positions of `schedule`, and the
+source and date of every section. The version holds the time of the build and a fingerprint: the first 12
+hex digits of the SHA-256 of the document without its `version`, serialised with sorted keys, so the same
+inputs give the same fingerprint at any time. Nothing here writes to Linear or to GitHub, and no figure of
+a report is computed anywhere else. With `--no-github` the GitHub part is a gap, marked as such. Standard
+library plus `gh api`.
+Exit codes: 0 written, 1 the snapshot cannot be read or GitHub cannot be reached, 2 the snapshot or the
+arguments are invalid.
+"""
+
+import argparse
+import datetime
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import collections
+import math
+import os
+import re
+import statistics
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+
+
+def load(name):
+    loader = importlib.machinery.SourceFileLoader(f"{name}_script", os.path.join(HERE, name))
+    spec = importlib.util.spec_from_loader(f"{name}_script", loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+SCHEDULE = load("schedule")
+VELOCITY = SCHEDULE.VELOCITY
+Invalid = VELOCITY.Invalid
+
+FORMAT = 1
+FINGERPRINT_DIGITS = 12
+DEFAULT_WINDOW_DAYS = 30
+PAGE_SIZE = 100
+HEALTH_DAYS = 15
+PLANNING_DAYS = 15
+PLANNING_MIN_DAYS = 3
+DAILY_LISTED_DAYS = 45
+MILESTONE_CAP = 20
+HOUR = 3600.0
+DONE = VELOCITY.DONE
+CLOSED_TICKET = (DONE, "Canceled")
+CLOSED_PROJECT = ("Completed", "Canceled")
+DEBT_KINDS = ("Debt", "Defect")
+TOKEN_KINDS = ("input", "output", "cache_read", "cache_creation")
+NOT_MEASURED = "not measured"
+# The sections of the document that hold figures: each carries its source and date in `sources`.
+SECTIONS = ("productivity", "milestones", "projects", "health", "positions", "calibration", "github")
+META = {"format", "version", "as_of", "time_zone", "sources"}
+SNAPSHOT_SOURCE = "planning snapshot (protocol.md, The planning snapshot)"
+
+# The fields this script reads beyond those of `velocity` and `schedule`, by object. protocol.md, The
+# planning snapshot, lists each of them: a test compares the two. A read of anything else goes through
+# `get` and fails.
+READS = {
+    "snapshot": ("sessions", "calibration"),
+    "tickets": ("blocked_by", "created_at", "review_rounds"),
+    "projects": ("depends_on", "milestones"),
+    "projects.milestones": ("name", "order", "tickets", "description", "target_date"),
+    "sessions": ("start", "model", "active_seconds", "tokens"),
+    "sessions.tokens": TOKEN_KINDS,
+    "calibration": ("version", "currency", "prices"),
+    "calibration.prices": ("model",) + TOKEN_KINDS,
+}
+ACCESSED = set()
+
+
+def READS_FLAT():
+    own = [f"{kind}.{name}" for kind, names in READS.items() for name in names]
+    return list(dict.fromkeys(SCHEDULE.READS_FLAT() + own))
+
+
+class GitHubUnavailable(Exception):
+    pass
+
+
+def get(obj, kind, name):
+    if name not in READS[kind]:
+        raise AssertionError(f"factory-data reads {kind}.{name}, which READS does not list")
+    ACCESSED.add(f"{kind}.{name}")
+    return obj.get(name)
+
+
+# Reading the snapshot ----------------------------------------------------------------------
+
+def read_list(obj, kind, name, where):
+    value = get(obj, kind, name)
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise Invalid(f"{where}.{name}: expected a list")
+    return value
+
+
+def read_objects(obj, kind, name, where):
+    items = read_list(obj, kind, name, where)
+    for position, item in enumerate(items):
+        if not isinstance(item, dict):
+            raise Invalid(f"{where}.{name}[{position}]: expected an object")
+    return items
+
+
+def read_text(obj, kind, name, where, required=True):
+    value = get(obj, kind, name)
+    if value is None and not required:
+        return None
+    if not isinstance(value, str) or not value:
+        raise Invalid(f"{where}.{name}: expected a string")
+    return value
+
+
+def read_number(obj, kind, name, where, required=False, minimum=0.0):
+    value = get(obj, kind, name)
+    if value is None and not required:
+        return None
+    return VELOCITY.as_number(value, f"{where}.{name}", minimum)
+
+
+def read_moment(obj, kind, name, where, required=False):
+    value = get(obj, kind, name)
+    if value is None and not required:
+        return None
+    return VELOCITY.as_timestamp(value, f"{where}.{name}")
+
+
+def read_date(obj, kind, name, where):
+    value = get(obj, kind, name)
+    return None if value is None else VELOCITY.as_date(value, f"{where}.{name}")
+
+
+OUTCOME = re.compile(r"^\s*[-*]\s*Outcome:[ \t]*(.*?)[ \t]*$", re.M)
+DONE_WHEN = re.compile(r"^\s*[-*]\s*Done when:[ \t]*(.*?)[ \t]*$", re.M)
+
+
+def described(description, pattern):
+    """The text of the first `- Outcome:` or `- Done when:` line of a milestone's description."""
+    found = pattern.search(description or "")
+    return found.group(1) or None if found else None
+
+
+def read_ticket_ids(obj, kind, name, where, known):
+    ids = []
+    for position, ident in enumerate(read_list(obj, kind, name, where)):
+        if not isinstance(ident, str) or not ident:
+            raise Invalid(f"{where}.{name}[{position}]: expected a ticket identifier")
+        if known is not None and ident not in known:
+            raise Invalid(f"{where}.{name}[{position}]: {ident} is not a ticket of the snapshot")
+        ids.append(ident)
+    return ids
+
+
+def read_tickets(snapshot):
+    """The tickets of `velocity`, by identifier, with their relations, creation time and review rounds."""
+    tickets = VELOCITY.read_tickets(snapshot)
+    for position, (ticket, item) in enumerate(zip(tickets, snapshot["tickets"])):
+        where = f"tickets[{position}]"
+        ticket["blocked_by"] = read_ticket_ids(item, "tickets", "blocked_by", where, None)
+        ticket["created_at"] = read_moment(item, "tickets", "created_at", where)
+        ticket["review_rounds"] = read_number(item, "tickets", "review_rounds", where, minimum=1.0)
+    return {t["identifier"]: t for t in tickets}
+
+
+def read_calibration(snapshot):
+    raw = get(snapshot, "snapshot", "calibration")
+    if raw is None:
+        return {"version": None, "currency": None, "prices": {}}
+    if not isinstance(raw, dict):
+        raise Invalid("calibration: expected an object")
+    version = get(raw, "calibration", "version")
+    if version is not None and (isinstance(version, bool) or not isinstance(version, int) or version < 1):
+        raise Invalid("calibration.version: expected a whole number from 1, or null")
+    currency = get(raw, "calibration", "currency")
+    if currency is not None and not isinstance(currency, str):
+        raise Invalid("calibration.currency: expected a string or null")
+    prices = {}
+    for position, item in enumerate(read_objects(raw, "calibration", "prices", "calibration")):
+        where = f"calibration.prices[{position}]"
+        model = read_text(item, "calibration.prices", "model", where)
+        prices[model] = {k: read_number(item, "calibration.prices", k, where) for k in TOKEN_KINDS}
+    return {"version": version, "currency": currency, "prices": prices}
+
+
+def read_projects(snapshot, tickets):
+    projects = SCHEDULE.read_projects(snapshot)
+    for position, (project, item) in enumerate(zip(projects, snapshot["projects"])):
+        where = f"projects[{position}]"
+        depends = read_list(item, "projects", "depends_on", where)
+        if any(not isinstance(d, str) or not d for d in depends):
+            raise Invalid(f"{where}.depends_on: expected project identifiers")
+        project["depends_on"] = sorted(depends)
+        milestones = []
+        for index, raw in enumerate(read_objects(item, "projects", "milestones", where)):
+            at = f"{where}.milestones[{index}]"
+            milestones.append({
+                "name": read_text(raw, "projects.milestones", "name", at),
+                "order": read_number(raw, "projects.milestones", "order", at, required=True),
+                "tickets": read_ticket_ids(raw, "projects.milestones", "tickets", at, tickets),
+                "description": read_text(raw, "projects.milestones", "description", at, required=False),
+                "target_date": read_date(raw, "projects.milestones", "target_date", at),
+            })
+            milestones[-1]["outcome"] = described(milestones[-1]["description"], OUTCOME)
+            milestones[-1]["done_criterion"] = described(milestones[-1]["description"], DONE_WHEN)
+        project["milestones"] = sorted(milestones, key=lambda m: (m["order"], m["name"]))
+    return projects
+
+
+def read_sessions(snapshot):
+    sessions = []
+    for position, item in enumerate(read_objects(snapshot, "snapshot", "sessions", "snapshot")):
+        where = f"sessions[{position}]"
+        raw_tokens = get(item, "sessions", "tokens")
+        tokens = None
+        if raw_tokens is not None:
+            if not isinstance(raw_tokens, dict):
+                raise Invalid(f"{where}.tokens: expected an object or null")
+            tokens = {k: read_number(raw_tokens, "sessions.tokens", k, f"{where}.tokens") or 0.0
+                      for k in TOKEN_KINDS}
+        sessions.append({
+            "start": read_moment(item, "sessions", "start", where, required=True),
+            "model": read_text(item, "sessions", "model", where, required=False),
+            "active_seconds": read_number(item, "sessions", "active_seconds", where),
+            "tokens": tokens,
+        })
+    return sorted(sessions, key=lambda s: (s["start"], s["model"] or "", s["active_seconds"] or 0.0))
+
+
+# Helpers -------------------------------------------------------------------------------------
+
+def zulu(moment):
+    return moment.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def ratio(top, bottom):
+    return None if not bottom else top / bottom
+
+
+def is_work(ticket):
+    return ticket["kind"] in VELOCITY.WORK_KINDS
+
+
+def daily_figures(tickets, sessions, zone, calendar, as_of):
+    """Per working day up to `as_of`, the planned points of the work tickets closed Done that day and the
+    agent hours of the sessions that started that day; a day not worked is left out, as `velocity` does."""
+    points, hours = collections.defaultdict(list), collections.defaultdict(list)
+    for ticket in tickets.values():
+        if (is_work(ticket) and ticket["status"] == DONE and ticket["planned_points"] is not None
+                and ticket["completed_at"]):
+            points[ticket["completed_at"].astimezone(zone).date()].append(ticket["planned_points"])
+    for session in sessions:
+        if session["active_seconds"] is not None:
+            hours[session["start"].astimezone(zone).date()].append(session["active_seconds"] / HOUR)
+    days = sorted(d for d in set(points) | set(hours) if d <= as_of and VELOCITY.worked(d, calendar))
+    return {d: (math.fsum(points[d]), math.fsum(hours[d])) for d in days}
+
+
+def day_bounds(day, zone):
+    first = datetime.datetime.combine(day, datetime.time(), zone)
+    return first, datetime.datetime.combine(day + datetime.timedelta(days=1), datetime.time(), zone)
+
+
+def trend(series):
+    """`up`, `down` or `flat` from the least-squares slope over the days that have a value; none under 3."""
+    points = [(i, p["value"]) for i, p in enumerate(series) if p["value"] is not None]
+    if len(points) < 3:
+        return None
+    xs, ys = [x for x, _ in points], [y for _, y in points]
+    mean_x, mean_y = statistics.fmean(xs), statistics.fmean(ys)
+    slope = math.fsum((x - mean_x) * (y - mean_y) for x, y in points) / math.fsum((x - mean_x) ** 2 for x in xs)
+    return "flat" if abs(slope) < 1e-9 else "up" if slope > 0 else "down"
+
+
+# Productivity ----------------------------------------------------------------------------------
+
+def productivity_section(figures, as_of):
+    first = as_of - datetime.timedelta(days=DAILY_LISTED_DAYS - 1)
+    daily = [{"day": d.isoformat(), "points": p, "agent_hours": h, "productivity": ratio(p, h)}
+             for d, (p, h) in figures.items() if d >= first]
+    counted = [(d, p / h) for d, (p, h) in figures.items() if p > 0 and h > 0][-PLANNING_DAYS:]
+    values = [v for _, v in counted]
+    planning = {"window_days": PLANNING_DAYS, "days": len(counted), "provisional": len(counted) < PLANNING_MIN_DAYS,
+                "value": None, "q1": None, "q3": None, "label": "not estimable",
+                "first_day": counted[0][0].isoformat() if counted else None}
+    if counted:
+        planning.update(value=statistics.median(values), q1=VELOCITY.percentile(values, 0.25),
+                        q3=VELOCITY.percentile(values, 0.75),
+                        label="provisional" if planning["provisional"] else "measured")
+    return {"daily": daily, "planning": planning}
+
+
+# Milestones --------------------------------------------------------------------------------------
+
+def completion(rows):
+    """When the last of the tickets was completed, once all are Done; none for a milestone without tickets."""
+    if not rows or any(t["status"] != DONE or t["completed_at"] is None for t in rows):
+        return None
+    return max(t["completed_at"] for t in rows)
+
+
+def milestones_section(projects, tickets, planning, as_of, calendar):
+    owner = {}
+    for project in projects:
+        for milestone in project["milestones"]:
+            for ident in milestone["tickets"]:
+                owner[ident] = (project["identifier"], milestone["name"])
+    status = {p["identifier"]: p["status"] for p in projects}
+    done = {}
+    for project in projects:
+        for milestone in project["milestones"]:
+            ids = milestone["tickets"]
+            done[(project["identifier"], milestone["name"])] = bool(ids) and all(
+                tickets[i]["status"] == DONE for i in ids)
+
+    deliveries = []
+    for project in sorted(projects, key=lambda p: p["identifier"]):
+        if project["status"] in CLOSED_PROJECT or not project["milestones"]:
+            continue
+        pid = project["identifier"]
+        related = {}
+        for milestone in project["milestones"]:
+            key = (pid, milestone["name"])
+            related[key] = sorted({owner[b] for i in milestone["tickets"] for b in tickets[i]["blocked_by"]
+                                   if b in owner and owner[b] != key})
+        # With relations drawn between its milestones, they alone say the order; without, the order does.
+        drawn = any(k[0] == pid for waits in related.values() for k in waits)
+        entries, previous = [], None
+        for milestone in project["milestones"]:
+            key = (pid, milestone["name"])
+            waits = [{"kind": "milestone", "project": p, "milestone": m, "reason": "relation", "met": done[(p, m)]}
+                     for p, m in related[key]]
+            if not drawn and previous is not None:
+                waits.append({"kind": "milestone", "project": pid, "milestone": previous, "reason": "order",
+                              "met": done[(pid, previous)]})
+            waits += [{"kind": "project", "project": dep, "milestone": None, "reason": "dependency",
+                       "met": status.get(dep) == "Completed"} for dep in project["depends_on"]]
+            rows = [tickets[i] for i in milestone["tickets"]]
+            points = math.fsum(t["planned_points"] or 0 for t in rows)
+            left = [t for t in rows if t["status"] not in CLOSED_TICKET]
+            remaining = math.fsum(t["planned_points"] or 0 for t in left)
+            target = milestone["target_date"]
+            days = SCHEDULE.count_worked(as_of, target, calendar) if target and not done[key] else None
+            needed = remaining / planning["value"] if planning["value"] else None
+            completed = completion(rows)
+            entries.append({
+                "project": pid, "name": milestone["name"], "order": milestone["order"],
+                "outcome": milestone["outcome"], "done_criterion": milestone["done_criterion"],
+                "target_date": target.isoformat() if target else None, "points": points,
+                "tickets": [{"identifier": t["identifier"], "planned_points": t["planned_points"],
+                             "status": t["status"]} for t in rows],
+                "to_estimate": any(t["planned_points"] is None for t in rows),
+                "over_cap": points > MILESTONE_CAP, "done": done[key],
+                "completed_at": zulu(completed) if completed else None, "waits_for": waits,
+                "available": not done[key] and all(w["met"] for w in waits),
+                "remaining_points": remaining, "working_days": days, "hours_needed": needed,
+                "hours_per_working_day": needed / days if needed is not None and days else None,
+                "overdue": bool(target) and target < as_of and not done[key],
+            })
+            previous = milestone["name"]
+        deliveries.append({"project": pid, "milestones": entries})
+    return {"cap": MILESTONE_CAP, "deliveries": deliveries}
+
+
+# Projects ----------------------------------------------------------------------------------------
+
+def projects_section(projects, tickets, planning, as_of, calendar):
+    productivity = planning["value"]
+    rows = []
+    for project in sorted(projects, key=lambda p: p["identifier"]):
+        if project["status"] in CLOSED_PROJECT:
+            continue
+        left = [t for t in tickets.values() if t["project"] == project["identifier"] and is_work(t)
+                and t["status"] not in CLOSED_TICKET]
+        remaining = math.fsum(t["planned_points"] for t in left if t["planned_points"] is not None)
+        target = project["target_date"]
+        days = SCHEDULE.count_worked(as_of, target, calendar) if target else None
+        needed = remaining / productivity if productivity else None
+        rows.append({
+            "identifier": project["identifier"], "team": project["team"], "status": project["status"],
+            "depends_on": project["depends_on"],
+            "start_date": project["start_date"].isoformat() if project["start_date"] else None,
+            "target_date": target.isoformat() if target else None,
+            "remaining_points": remaining,
+            "unestimated_tickets": sum(t["planned_points"] is None for t in left),
+            "working_days": days, "hours_needed": needed,
+            "hours_per_working_day": needed / days if needed is not None and days else None,
+            "productivity_used": productivity,
+        })
+    return rows
+
+
+# Health --------------------------------------------------------------------------------------------
+
+def cost_of(tokens, price):
+    return math.fsum(tokens[k] * price[k] for k in TOKEN_KINDS) / 1e6
+
+
+def priced(model, prices):
+    price = prices.get(model or "unknown")
+    return price if price and all(v is not None for v in price.values()) else None
+
+
+def bill_section(window_sessions, calibration):
+    totals, without = {}, 0
+    for session in window_sessions:
+        if session["tokens"] is None:
+            without += 1
+            continue
+        entry = totals.setdefault(session["model"] or "unknown", {k: [] for k in TOKEN_KINDS})
+        for k in TOKEN_KINDS:
+            entry[k].append(session["tokens"][k])
+    models = []
+    for model in sorted(totals):
+        tokens = {k: math.fsum(v) for k, v in totals[model].items()}
+        price = priced(model, calibration["prices"])
+        models.append({"model": model, "tokens": tokens, "cost": cost_of(tokens, price) if price else None,
+                       "status": "priced" if price else NOT_MEASURED})
+    known = [m for m in models if m["status"] == "priced"]
+    status = "priced" if models and len(known) == len(models) else "partly measured" if known else NOT_MEASURED
+    return {"status": status, "currency": calibration["currency"], "models": models,
+            "total": math.fsum(m["cost"] for m in models) if status == "priced" else None,
+            "sessions_without_tokens": without}
+
+
+def health_section(as_of, zone, tickets, projects, figures, sessions, calibration, github, planning):
+    days = [as_of - datetime.timedelta(days=HEALTH_DAYS - 1 - i) for i in range(HEALTH_DAYS)]
+    first, last = day_bounds(days[0], zone)[0], day_bounds(days[-1], zone)[1]
+    by_day = {d: day_bounds(d, zone) for d in days}
+
+    def in_day(moment, day):
+        return moment is not None and by_day[day][0] <= moment < by_day[day][1]
+
+    work_done = [t for t in tickets.values() if is_work(t) and t["status"] == DONE and t["completed_at"]
+                 and first <= t["completed_at"] < last]
+    window_sessions = [s for s in sessions if first <= s["start"] < last]
+
+    def points_on(day):
+        return figures.get(day, (0.0, 0.0))[0]
+
+    def hours_on(day):
+        return figures.get(day, (0.0, 0.0))[1]
+
+    def series(values):
+        return [{"day": d.isoformat(), "value": values(d)} for d in days]
+
+    total_points = math.fsum(points_on(d) for d in days)
+    total_hours = math.fsum(hours_on(d) for d in days)
+    productivity = series(lambda d: ratio(points_on(d), hours_on(d)))
+
+    facts = [{"completed_at": completion([tickets[i] for i in m["tickets"]]), "target": m["target_date"]}
+             for p in projects if p["status"] != "Canceled" for m in p["milestones"]]
+
+    def objectives_on(day):
+        """Milestones completed in the 15 days ending on `day`, and those whose target date fell in them and
+        are not completed; held are the ones completed on or before their target date."""
+        low = day - datetime.timedelta(days=HEALTH_DAYS - 1)
+        counts = {"on_time": 0, "completed": 0, "open_past_target": 0, "without_target_date": 0}
+        for fact in facts:
+            when = fact["completed_at"].astimezone(zone).date() if fact["completed_at"] else None
+            if when is not None and when <= day:
+                if when >= low:
+                    counts["completed"] += 1
+                    if fact["target"] is None:
+                        counts["without_target_date"] += 1
+                    elif when <= fact["target"]:
+                        counts["on_time"] += 1
+            elif fact["target"] is not None and low <= fact["target"] <= day:
+                counts["open_past_target"] += 1
+        total = counts["completed"] + counts["open_past_target"]
+        return {**counts, "milestones": total, "value": ratio(counts["on_time"], total)}
+
+    held = {**objectives_on(days[-1]), "unit": "share", "series": series(lambda d: objectives_on(d)["value"])}
+
+    if github["status"] == "read":
+        rows = {r["day"]: r for r in github["ci_runs_on_main_per_day"]}
+        ci_value = lambda d: ratio(rows[d.isoformat()]["success"], rows[d.isoformat()]["success"]
+                                   + rows[d.isoformat()]["failure"]) if d.isoformat() in rows else None
+        wins = math.fsum(rows[d.isoformat()]["success"] for d in days if d.isoformat() in rows)
+        fails = math.fsum(rows[d.isoformat()]["failure"] for d in days if d.isoformat() in rows)
+        ci = {"value": ratio(wins, wins + fails), "unit": "share", "status": "read", "runs": wins + fails,
+              "series": series(ci_value)}
+    else:
+        ci = {"value": None, "unit": "share", "status": "gap", "runs": None, "series": series(lambda d: None)}
+
+    def open_on(day):
+        end = by_day[day][1]
+        count = 0
+        for t in tickets.values():
+            if t["kind"] not in DEBT_KINDS or (t["created_at"] and t["created_at"] >= end):
+                continue
+            if t["status"] in CLOSED_TICKET:
+                count += t["completed_at"] is not None and t["completed_at"] >= end
+            else:
+                count += 1
+        return count
+
+    debt_series = series(open_on)
+    open_now = debt_series[-1]["value"]
+
+    reviewed = [t for t in work_done if t["review_rounds"] is not None]
+    reviews = {"value": ratio(sum(t["review_rounds"] == 1 for t in reviewed), len(reviewed)), "unit": "share",
+               "tickets": len(reviewed),
+               "series": series(lambda d: ratio(
+                   sum(t["review_rounds"] == 1 for t in reviewed if in_day(t["completed_at"], d)),
+                   sum(in_day(t["completed_at"], d) for t in reviewed)))}
+
+    bill = bill_section(window_sessions, calibration)
+
+    def cost_on(day):
+        rows = [s for s in window_sessions if s["tokens"] is not None and in_day(s["start"], day)]
+        prices = [priced(s["model"], calibration["prices"]) for s in rows]
+        if not rows or any(p is None for p in prices):
+            return None
+        return ratio(math.fsum(cost_of(s["tokens"], p) for s, p in zip(rows, prices)), points_on(day))
+
+    cost = {"value": ratio(bill["total"], total_points) if bill["total"] is not None else None,
+            "unit": f"{calibration['currency'] or 'price unit'} per point", "currency": calibration["currency"],
+            "status": "priced" if bill["status"] == "priced" else bill["status"], "series": series(cost_on)}
+
+    vitals = {
+        "productivity": {"value": ratio(total_points, total_hours), "unit": "points per agent hour",
+                         "points": total_points, "agent_hours": total_hours, "series": productivity},
+        "objectives_held": held,
+        "ci_success": ci,
+        "open_debt_defect": {"value": open_now, "unit": "tickets", "series": debt_series},
+        "reviews_round1": reviews,
+        "cost_per_point": cost,
+    }
+    for vital in vitals.values():
+        vital["trend"] = trend(vital["series"])
+
+    pace = None
+    if vitals["productivity"]["value"] is not None and planning["value"]:
+        pace = min(1.0, vitals["productivity"]["value"] / planning["value"])
+    debt_kinds = [t for t in tickets.values() if t["kind"] in DEBT_KINDS]
+    created = sum(t["created_at"] is not None and first <= t["created_at"] < last for t in debt_kinds)
+    closed_debt = sum(t["status"] in CLOSED_TICKET and t["completed_at"] is not None
+                      and first <= t["completed_at"] < last for t in debt_kinds)
+    debt = None if not created and not closed_debt else 1.0 if not created else min(1.0, closed_debt / created)
+    parts = {"objectives_held": held["value"], "pace": pace, "debt": debt, "ci_success": ci["value"]}
+    present = [v for v in parts.values() if v is not None]
+    gauges = {
+        "objectives_held": {"value": held["value"],
+                            "formula": "milestones completed in the window on or before their target date, over "
+                                       "those completed in it and those whose target date fell in it without "
+                                       "being completed"},
+        "pace": {"value": pace,
+                 "formula": "the window's productivity over the planning productivity, at most 1"},
+        "debt": {"value": debt,
+                 "formula": "the Defect and Debt tickets closed in the window over those created in it, at most 1; "
+                            "1 when none was created and some closed"},
+        "health": {"value": sum(present) / len(present) if present else None,
+                   "formula": "mean of objectives_held, pace, debt and the CI success rate on main; "
+                              "a part with no value is left out and named in missing",
+                   "missing": sorted(k for k, v in parts.items() if v is None)},
+    }
+    return {"window": {"from": days[0].isoformat(), "to": days[-1].isoformat(), "days": HEALTH_DAYS,
+                       "time_zone": zone.key if hasattr(zone, "key") else str(zone)},
+            "vitals": vitals, "gauges": gauges, "bill": bill}
+
+
+# GitHub ----------------------------------------------------------------------------------------
+
+def gh(path):
+    command = os.environ.get("FACTORY_DATA_GH", "gh")
+    try:
+        proc = subprocess.run([command, "api", path], capture_output=True, text=True, check=False)
+    except OSError:
+        raise GitHubUnavailable(f"gh api {path.split('?')[0]} failed: gh cannot be run") from None
+    if proc.returncode != 0:
+        raise GitHubUnavailable(f"gh api {path.split('?')[0]} failed")
+    try:
+        return json.loads(proc.stdout)
+    except ValueError:
+        raise GitHubUnavailable(f"gh api {path.split('?')[0]} returned no JSON") from None
+
+
+def read_time(text, path):
+    try:
+        return datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except (AttributeError, ValueError):
+        raise GitHubUnavailable(f"gh api {path} returned a time that is not a time") from None
+
+
+def paged(path_of, items_of, time_of, oldest):
+    """The items of a listing sorted newest first, page by page, until a page is short or older than `oldest`."""
+    found, page = [], 1
+    while True:
+        chunk = items_of(gh(path_of(page)))
+        found += chunk
+        stamps = [time_of(i) for i in chunk if isinstance(i, dict) and time_of(i)]
+        if len(chunk) < PAGE_SIZE or (stamps and min(stamps) < oldest):
+            return found
+        page += 1
+
+
+def window_days(as_of, days):
+    first = as_of - datetime.timedelta(days=days - 1)
+    return first, [first + datetime.timedelta(days=i) for i in range(days)]
+
+
+def merged_per_day(repo, as_of, zone, days):
+    """Pull requests merged on each day of the window ending on `as_of`, counted in the calendar's time zone."""
+    first, listed = window_days(as_of, days)
+    counts = {d: 0 for d in listed}
+    oldest = datetime.datetime.combine(first - datetime.timedelta(days=1), datetime.time(), datetime.timezone.utc)
+
+    def items_of(chunk):
+        if not isinstance(chunk, list):
+            raise GitHubUnavailable(f"gh api repos/{repo}/pulls returned no list")
+        return chunk
+
+    updated = lambda item: read_time(item["updated_at"], f"repos/{repo}/pulls") if item.get("updated_at") else None
+    pulls = paged(lambda n: f"repos/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page={PAGE_SIZE}"
+                            f"&page={n}", items_of, updated, oldest)
+    for item in pulls:
+        if isinstance(item, dict) and item.get("merged_at"):
+            day = read_time(item["merged_at"], f"repos/{repo}/pulls").astimezone(zone).date()
+            if day in counts:
+                counts[day] += 1
+    return first, [{"day": d.isoformat(), "merged": counts[d]} for d in listed]
+
+
+def runs_per_day(repo, as_of, zone, days):
+    """Completed workflow runs on main per day: a success, or a failure (failed or timed out); others are left out."""
+    first, listed = window_days(as_of, days)
+    counts = {d: {"success": 0, "failure": 0} for d in listed}
+    oldest = datetime.datetime.combine(first - datetime.timedelta(days=1), datetime.time(), datetime.timezone.utc)
+
+    def items_of(chunk):
+        runs = chunk.get("workflow_runs") if isinstance(chunk, dict) else None
+        if not isinstance(runs, list):
+            raise GitHubUnavailable(f"gh api repos/{repo}/actions/runs returned no list of runs")
+        return runs
+
+    created = lambda item: read_time(item["created_at"], f"repos/{repo}/actions/runs") if item.get("created_at") else None
+    runs = paged(lambda n: f"repos/{repo}/actions/runs?branch=main&status=completed&per_page={PAGE_SIZE}&page={n}",
+                 items_of, created, oldest)
+    for item in runs:
+        kind = {"success": "success", "failure": "failure", "timed_out": "failure"}.get(
+            item.get("conclusion") if isinstance(item, dict) else None)
+        if kind and item.get("created_at"):
+            day = created(item).astimezone(zone).date()
+            if day in counts:
+                counts[day][kind] += 1
+    return [{"day": d.isoformat(), **counts[d]} for d in listed]
+
+
+def github_section(repo, as_of, zone, zone_name, days, enabled):
+    if not enabled:
+        return {"status": "gap", "repo": repo, "reason": "not read: --no-github", "window": None,
+                "merged_pull_requests_per_day": None, "merged_total": None, "ci_runs_on_main_per_day": None}
+    first, rows = merged_per_day(repo, as_of, zone, days)
+    runs = runs_per_day(repo, as_of, zone, max(days, HEALTH_DAYS))
+    return {"status": "read", "repo": repo, "reason": None,
+            "window": {"from": first.isoformat(), "to": as_of.isoformat(), "days": days, "time_zone": zone_name},
+            "merged_pull_requests_per_day": rows, "merged_total": sum(r["merged"] for r in rows),
+            "ci_runs_on_main_per_day": runs}
+
+
+# The document ----------------------------------------------------------------------------------
+
+def sources(as_of, repo, days, github):
+    snap = lambda scope: {"source": SNAPSHOT_SOURCE, "date": as_of, "scope": scope}
+    computed = lambda scripts, scope: {"source": f"plugin/scripts/{scripts} on the planning snapshot",
+                                       "date": as_of, "scope": scope}
+    gap = "; not read, a gap" if github["status"] == "gap" else ""
+    return {
+        "productivity": snap("per working day, the planned points of the work tickets closed Done and the active "
+                             "time of the sessions that started that day; the planning productivity is the median "
+                             "of the last 15 working days with a closed ticket"),
+        "milestones": snap("project milestones with their description, target date, tickets, planned points, "
+                           "relations (blocked by) and project dependencies"),
+        "projects": snap("open projects with their dependencies and target dates; hours per working day at the "
+                         "planning productivity and the working calendar"),
+        "health": {"source": f"{SNAPSHOT_SOURCE} and gh api repos/{repo}/actions/runs (main)" if repo
+                   else f"{SNAPSHOT_SOURCE}; gh api not read",
+                   "date": as_of,
+                   "scope": f"the {HEALTH_DAYS} days ending on {as_of}: vital signs, gauges, and the bill priced "
+                            "with the Calibration price table" + gap},
+        "positions": computed("schedule", "each project In Progress and each initiative with one"),
+        "calibration": snap("version, currency and price per model of the Calibration in force"),
+        "github": {"source": f"gh api repos/{repo}/pulls (closed, merged) and actions/runs (main)" if repo
+                   else "gh api (not read)",
+                   "date": as_of,
+                   "scope": f"pull requests merged and workflow runs on main per day over the {days} days "
+                            f"ending on {as_of}, in the calendar's time zone" + gap},
+    }
+
+
+def check_sources(document):
+    """No section of figures without its source and date; no section outside the list."""
+    figures = set(document) - META
+    if figures != set(SECTIONS):
+        raise Invalid("sections: the document holds " + ", ".join(sorted(figures ^ set(SECTIONS))) +
+                      " beside the listed ones")
+    listed = document.get("sources")
+    if not isinstance(listed, dict):
+        raise Invalid("sources: missing")
+    for section in sorted(figures):
+        entry = listed.get(section)
+        for field in ("source", "date"):
+            if not isinstance(entry, dict) or not isinstance(entry.get(field), str) or not entry[field]:
+                raise Invalid(f"sources.{section}.{field}: every section carries its source and its date")
+    if set(listed) - figures:
+        raise Invalid("sources: a source without its section")
+
+
+def fingerprint(content):
+    text = json.dumps(content, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:FINGERPRINT_DIGITS]
+
+
+def build(snapshot, repo, days, use_github, built):
+    positions = SCHEDULE.compute(snapshot)
+    as_of = datetime.date.fromisoformat(positions["as_of"])
+    calendar = VELOCITY.read_calendar(snapshot)
+    zone = calendar["zone"]
+    tickets = read_tickets(snapshot)
+    projects = read_projects(snapshot, tickets)
+    sessions = read_sessions(snapshot)
+    calibration = read_calibration(snapshot)
+
+    github = github_section(repo, as_of, zone, positions["time_zone"], days, use_github)
+    figures = daily_figures(tickets, sessions, zone, calendar, as_of)
+    productivity = productivity_section(figures, as_of)
+    planning = productivity["planning"]
+    content = {
+        "format": FORMAT,
+        "as_of": positions["as_of"],
+        "time_zone": positions["time_zone"],
+        "productivity": productivity,
+        "milestones": milestones_section(projects, tickets, planning, as_of, calendar),
+        "projects": projects_section(projects, tickets, planning, as_of, calendar),
+        "health": health_section(as_of, zone, tickets, projects, figures, sessions, calibration, github, planning),
+        "positions": positions["positions"],
+        "calibration": {"version": calibration["version"], "currency": calibration["currency"],
+                        "prices": [{"model": m, **calibration["prices"][m]} for m in sorted(calibration["prices"])]},
+        "github": github,
+        "sources": sources(positions["as_of"], repo, days, github),
+    }
+    content = VELOCITY.rounded(content)
+    check_sources(content)
+    return {**content, "version": {"built": built, "fingerprint": fingerprint(content)}}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--snapshot", required=True, help="the planning snapshot, a JSON file")
+    parser.add_argument("--repo", help="the team's repository, OWNER/NAME (needed unless --no-github)")
+    parser.add_argument("--no-github", action="store_true", help="do not call GitHub: its part is marked as a gap")
+    parser.add_argument("--days", type=int, default=DEFAULT_WINDOW_DAYS,
+                        help=f"days of merged pull requests, ending on as_of (default {DEFAULT_WINDOW_DAYS})")
+    parser.add_argument("--output", help="write the JSON to this file instead of the standard output")
+    args = parser.parse_args(argv)
+    if args.days < 1:
+        parser.error("--days must be at least 1")
+    if not args.no_github and not (args.repo and args.repo.count("/") == 1):
+        parser.error("--repo OWNER/NAME is required unless --no-github is given")
+    try:
+        with open(args.snapshot, encoding="utf-8") as handle:
+            snapshot = json.load(handle)
+    except OSError as error:
+        print(f"factory-data: cannot read the snapshot: {error.strerror}", file=sys.stderr)
+        return 1
+    except ValueError as error:
+        print(f"factory-data: the snapshot is not JSON: {error}", file=sys.stderr)
+        return 2
+    built = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        document = build(snapshot, args.repo, args.days, not args.no_github, built)
+    except Invalid as error:
+        print(f"factory-data: invalid snapshot, {error}", file=sys.stderr)
+        return 2
+    except GitHubUnavailable as error:
+        print(f"factory-data: {error} (--no-github builds the data without it)", file=sys.stderr)
+        return 1
+    text = json.dumps(document, indent=2, sort_keys=True, ensure_ascii=False)
+    if args.output:
+        try:
+            os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+            with open(args.output, "w", encoding="utf-8") as handle:
+                handle.write(text + "\n")
+        except OSError as error:
+            print(f"factory-data: cannot write the output: {error.strerror}", file=sys.stderr)
+            return 1
+    else:
+        print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

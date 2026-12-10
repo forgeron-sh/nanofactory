@@ -1,8 +1,9 @@
 <!-- Template of the Calibration document: one document, fixed title `Calibration`, in the drive of the team NF's
      `Planning` system project (METHOD section 3, System projects, and Planned points). It serves every team of the
      workspace, and it is the only record of the formula of points (decision NF-75 point 7).
-     Written by planning (`nf-plan`, `nf-pilot`), never by the agent that codes a ticket. Read by `nf-session`
-     (the formula of the Points comment) and by `nf-daily` (the formula version and the bias).
+     Written by planning (`nf-plan`), never by the agent that codes a ticket. Read by `nf-session`
+     (the formula of the Points comment), by `nf-wrapup` (the formula version and the bias) and by `nf-health`
+     (the price per model of the bill).
      Versions, newest first. One section per version, titled `Version vN`, with its date, the data it was set on, why
      it changed, and its coefficients as a fenced JSON block. `plugin/scripts/ticket-points --calibration FILE`
      reads the first fenced JSON block of the file, so pass it the block of the version wanted, copied into a file,
@@ -14,7 +15,11 @@
      Anchors: one or two tickets per value of the scale 1, 2, 3, 5, 8, 13, 21, with their planned and measured points.
      A ticket is named as an anchor in the `Points` line of the details of the tickets it serves.
      Estimation quality: from 10 tickets with prospective planned points (never those marked `Planned afterwards`),
-     from `scripts/velocity`; before that, the words `not enough data`. -->
+     from `scripts/velocity`; before that, the words `not enough data`.
+     Price per model (NF-92 point 9): one row per model served, filled by the owner and never by an agent: the
+     price of a million tokens of each kind, in the currency named, and the date the price was read. `nf-health`
+     multiplies the tokens of the transcripts by it; a model with no row, or an empty cell, has its tokens shown and
+     its cost said not measured. A price is never taken from memory. -->
 ## Calibration
 
 ## Version v1
@@ -51,3 +56,10 @@ Not enough data: it is shown from 10 tickets with prospective planned points.
 | Date | Tickets | Bias (median of log planned over measured) | Exact | Within one step |
 | --- | --- | --- | --- | --- |
 | YYYY-MM-DD | 12 | 0.0 | 40 % | 80 % |
+
+## Price per model
+
+Empty until the owner fills it: the bill says `not measured` for every model without a row.
+
+| Model | Input per million tokens | Output per million tokens | Cache read per million tokens | Cache write per million tokens | Currency | Read on |
+| --- | --- | --- | --- | --- | --- | --- |

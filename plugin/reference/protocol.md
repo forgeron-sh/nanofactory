@@ -84,7 +84,10 @@ The service stores comments with Markdown escaped (rule 9). Write the plain form
 | A ticket's work changes what `Product` or `Architecture` says (`nf-run`, Close; METHOD section 3, The delta) | before **Done**: the entries applied with `patch` and read back, comment **Delta applied** on the ticket; the **Done** has its `Updates` line, and `Proof owed: <feature>` when a feature was finished or changed (its `Proof` cell is set to `owed`) |
 | A feature proof is made (`nf-plan`, after the merge) | the page from `templates/feature-proof.html` on the default branch at a named commit, published where `Configuration` says; its link, commit and date in the `Proof` cell of the feature's row |
 | Delivery or initiative event (`nf-plan`): planned, started, progress, health changed, paused, completed, canceled | the update of the project and, where METHOD section 4 says, of its initiative, from `templates/updates.md`, with its health; the statuses of the same row set in the same step; at the end of a delivery, the proofs rerun on the default branch at a named commit, the proof page published where `Configuration` says, the `Delivery summary` whose first line links it, its line in the team's `Deliveries` index, then, if the delivery produced research, its line in the team's `Research` index; at the end of an initiative, its proof page, the `Initiative summary` whose first line links it, and its line in the `Deliveries` index (METHOD section 4, The proof). Before the summary of a delivery, every item of its **Updates** line applied, the owed feature proofs made; the summary's `Updates` section keeps the result |
-| A daily on request (`nf-daily`) | the page published where `Configuration` says; the `Dailies` system project when missing (name `Dailies`, label `system`, no date, no issues); in its drive, the daily's Markdown document from `templates/daily-document.md` whose first line links the page, then one row at the top of the table of its `Dailies` index (created from `templates/dailies.md` when missing), each read back; nothing else is written in Linear |
+| A kick-off (`nf-kickoff`) | after the checks of section 9, one document `Cycle N · YYYY-MM-DD` in the `Cycles` system project (created when missing: name `Cycles`, label `system`, no date, no issue), from `templates/cycle-document.md`, holding the kick-off order in a fenced `yaml` block, read back; the end of the cycle set as due date on every ticket of the chosen milestones, each read back, with a **Progress** comment on a ticket whose due date moved (old date, new date, the cycle); nothing else is written in Linear |
+| A pulse on request (`nf-pulse`) | the page published where `Configuration` says; nothing is written in Linear |
+| A wrap-up (`nf-wrapup`) | the page published where `Configuration` says; in the cycle's document, below the kick-off order, the wrap-up section from `templates/cycle-document.md` whose first line links the page, appended and read back; nothing else is written in Linear |
+| A health report on request (`nf-health`) | the page published where `Configuration` says; nothing is written in Linear |
 
 A ticket is worked by one session at a time: a session resumes it only when the ticket's last agent comment is **Handed over**, or **Blocked** and the owner has answered.
 
@@ -147,7 +150,7 @@ Rules P1 to P8 concern deliveries and initiatives: a system project (label `syst
 | P4 | A status no longer says the truth: a project `In Progress` whose tickets are all closed and whose exit criteria are all checked, a project `Completed` with tickets not closed, an initiative `Active` with no project open, or `Completed` with a project open | report |
 | P5 | A project of the team or its initiative has no summary or an empty description | report |
 | P6 | A delivery (a project of the team that is not a system project) has no `Delivery` label, or more than one; or the team has more than one `Foundation` | report |
-| P9 | A project named `Dailies`, `Sessions` or `Planning` has no `system` label; or a `system` project has a `Delivery` label, a start or target date, or an issue | report |
+| P9 | A project named `Cycles`, `Dailies`, `Sessions` or `Planning` has no `system` label; or a `system` project has a `Delivery` label, a start or target date, or an issue | report |
 | P7 | A project `In Progress` without a start date and a target date, or `Planned` without a target date; or an initiative `Planned` or `Active` without a target date; or a target date passed while the project or initiative is open and has no update since | report |
 | P8 | A delivery is `Completed` with an **Updates** line in its description and an item of it not applied: a feature row not updated, a proof page missing or `owed`, a term or a section of `Architecture` not changed; or its `Delivery summary` has no `Updates` section. A delivery with no **Updates** line (completed before 0.16.0) is exempt | report |
 | K1 | An issue has no `Kind` label, or two | report |
@@ -177,11 +180,14 @@ Rules P1 to P8 concern deliveries and initiatives: a system project (label `syst
 | D3 | A decision is `Done` and has no **Delta applied** comment while its delta is not empty | report |
 | F1 | A feature of `Product` is `finished` and its `Proof` cell is empty, or is `owed` while the ticket that set it is merged and its delivery is `Completed` | report |
 | F2 | A feature's proof is older than the last merge that changed the feature: a ticket merged after the commit named in the `Proof` cell whose **Done** `Updates` line names that feature | report |
-| H1 | The `Dailies` index in the `Dailies` system project has a table that is not the one of `templates/dailies.md`: a column missing or out of order, a row with an empty cell or a `Page` that is not a link, or rows not newest first. No document at all is not a drift: the first daily creates it | report |
+| H1 | The `Dailies` index in the `Dailies` system project has a table that is not the one of `templates/dailies.md`: a column missing or out of order, a row with an empty cell or a `Page` that is not a link, or rows not newest first. No document at all is not a drift: dailies are retired and the index is no longer written | report |
 | H2 | A document titled `Dailies` or `Daily · ...` is in the team's own drive (at the team's root): it belongs in the `Dailies` system project (`migrations.md`, From 0.17.0 to 0.18.0) | report |
 | R1 | A worked ticket (not a spike) is `Done`, completed after the `Sessions` project was created, and has no **Session** comment | report |
 | R2 | A **Session** comment with a `Fingerprint` other than `unknown` whose fingerprint is in no row of the document `Sessions · day` of its start day in the `Sessions` project (document missing, or row missing) | report |
-| C1 | The `Planning` system project lacks its document `Calibration` or `Allocation`; or `Calibration` has no section with a fenced JSON block that `scripts/ticket-points --calibration` accepts; or `Allocation` lacks its `Calendar`, `Shares` or `Applied orders` section | report |
+| C1 | The `Planning` system project lacks its document `Calibration` or `Allocation`; or `Calibration` has no section with a fenced JSON block that `scripts/ticket-points --calibration` accepts; or `Allocation` lacks its `Calendar` section; a `Shares` or `Applied orders` section left from before 0.19.0 is not a drift | report |
+| Y1 | A document of the `Cycles` project has no kick-off order in a fenced `yaml` block that passes the format of section 9 (known `format`, every field, totals that add up); or its `team`, `cycle` or its title disagree; or two cycles of the team overlap, or the numbers are not 1, 2, 3 without gap | report |
+| Y2 | A ticket of a milestone of a recorded kick-off order has no due date, or a due date other than the end of its cycle, while the cycle is not over and the ticket is not `Done` | report |
+| Y3 | A cycle that ended more than a day ago has no wrap-up section in its document | report |
 | H3 | A row of the `Dailies` index, dated after the creation of the `Dailies` project, whose `Page` has no document `Daily · ...` in the `Dailies` project whose first line links the same page | report |
 
 The audit prints one line per drift: `RULE identifier: what is wrong → what to do`, and nothing when Linear is true.
@@ -191,6 +197,8 @@ The audit prints one line per drift: `RULE identifier: what is wrong → what to
 The scripts of `scripts/` that compute the figures of points, velocity, allocation and schedule (NF-75 point 16) read one JSON file, the planning snapshot. An agent writes it from what it read in Linear; no script reads Linear. The format is defined here, once, for every script. `scripts/velocity` and `scripts/schedule` read the fields marked `reads` in their column (`schedule` reuses the reader of `velocity`, so it reads every field `velocity` reads); a test of the repository fails when a script reads a field this section does not list or marks. A field a script does not read may be present: it is ignored.
 
 Dates are `YYYY-MM-DD`; a time is a UTC timestamp such as `2026-12-10T09:30:00Z`. A value that Linear does not hold is `null`, never invented. Points are on the scale 1, 2, 3, 5, 8, 13, 21.
+
+Since 0.19.0 (NF-92) the allocation of shares per project and the pilot order are retired: no skill writes `allocation` any more, and a snapshot written without it holds an empty `weeks` and `days`, which every script reads as the total 1 and no share. The fields stay in this section until the scripts that read them are changed, so that no script reads a field the section does not list; the working calendar stays and is the only part of the `Allocation` document still written.
 
 ### The snapshot
 
@@ -311,3 +319,109 @@ All working days below are those of the calendar (a working weekday, neither a d
 - **Needed allocation**: the required rate over Vmax (or the provisional value), compared with the share.
 - **Verdict**: `behind` when the delay exceeds half a working day, or the needed allocation is above the share (and then it names the allocation needed); `ahead` when the advance exceeds half a working day and the needed allocation is below the share (it names the share it could free); `on track` otherwise; `not estimable` when there is no throughput figure to compare with. Exactly half a day, or a needed allocation equal to the share, is not a threshold crossed. When the needed allocation is above 1, the points to cut are the remaining points minus what full allocation delivers by the target.
 - **`--date-undated`**: for each open project (not `Completed` or `Canceled`) and each initiative without a target date, a first start and target date. Per team, in the priority order (Linear's 1 urgent to 4 low, then 0, then the identifier), the start is the first working day after the target of the project before it (today or the next working day for the first, and its own `start_date` when it has one), and the target is the start plus the remaining points over the team's expected throughput, rounded up to whole working days. The team's throughput is the sum of the shares of its active projects times Vmax (or the provisional value); a team with no active project has an equal part of the total. An initiative gets the earliest start and the latest target of its projects. With no throughput figure, no date is given and the line says why.
+
+## 9. Cycles: the kick-off order and the cycle records
+
+Decision NF-92 (METHOD section 4, Cycles). This section defines what a script and `nf-kickoff` read and write, once.
+
+### The kick-off order
+
+A kick-off order is one block of YAML, in a fenced block tagged `yaml`, in the document of its cycle in the `Cycles` system project. The format is a strict subset of YAML so that a script can parse it without a library: two spaces of indentation and no tab; `key: value` lines; a nested mapping is a key with nothing after its colon, its keys indented below; a list is `- ` items, each a mapping whose first key follows the dash and whose other keys are aligned with it; scalars only (whole numbers, decimals with a dot, `true`, `false`, dates `YYYY-MM-DD`, UTC timestamps `2026-12-11T09:00:00Z`, and text); text that holds `:`, `#` or `·`, or starts with a digit, is in double quotes (so are `length` and `fingerprint`, always); no flow style (`[ ]`, `{ }`), no anchor, no multi-line scalar, no comment. A key not listed below is an error, and so is a missing one.
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `format` | whole number | the version of this format, `1` |
+| `team` | text | the team's key |
+| `cycle` | whole number | the cycle's number in the team, 1 for the first, one more than the last recorded |
+| `start` | timestamp | when the cycle starts |
+| `length` | text | the length the owner chose: a whole number and `h`, `d` or `w` (`4h`, `1d`, `3d`, `1w`) |
+| `end` | timestamp | when the cycle ends, as the page computed it from `start`, `length` and the working calendar; after `start` |
+| `budget_hours` | decimal | the budget, agent hours, above 0 |
+| `productivity` | mapping | the productivity used to plan, below |
+| `base` | mapping | the data the page was built from, below |
+| `milestones` | list | the milestones taken, in the order of work; at least one |
+| `total_points` | whole number | the sum of the `points` of the milestones |
+
+`productivity`:
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `points_per_hour` | decimal | the median productivity of the last cycles (METHOD section 4, Cycles) |
+| `provisional` | `true` or `false` | `true` when fewer than three cycles with a closed ticket stand behind it |
+
+`base`:
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `fingerprint` | text | the first 12 hexadecimal digits of the SHA-256 of the page's data without its version, as for the data of `scripts/cockpit-data` |
+| `at` | timestamp | when the data was built |
+
+An item of `milestones`:
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `project` | text | the project's identifier, `P-NF-22` |
+| `milestone` | text | the milestone's name in Linear, exactly |
+| `tickets` | list | the milestone's tickets as the base had them: items with `id` (text) and `points` (whole number, on the scale) |
+| `points` | whole number | the sum of the points of its tickets, at most 20 |
+
+Example, complete and as `nf-kickoff` records it:
+
+```yaml
+format: 1
+team: NF
+cycle: 9
+start: 2026-12-11T09:00:00Z
+length: "4h"
+end: 2026-12-11T13:00:00Z
+budget_hours: 4
+productivity:
+  points_per_hour: 6.2
+  provisional: false
+base:
+  fingerprint: "3f9a1c0d7b2e"
+  at: 2026-12-11T08:41:00Z
+milestones:
+  - project: P-NF-22
+    milestone: "1 · Method and cycle data"
+    tickets:
+      - id: NF-93
+        points: 5
+      - id: NF-94
+        points: 3
+    points: 8
+  - project: P-CB-3
+    milestone: "1 · Install a pinned tool"
+    tickets:
+      - id: CB-31
+        points: 5
+      - id: CB-32
+        points: 3
+    points: 8
+total_points: 16
+```
+
+### The checks of `nf-kickoff`
+
+Before recording an order, `nf-kickoff` rebuilds the data from the current state of Linear and refuses the order, saying which check failed and why, in one line each, when any of these fails. Nothing is written when it refuses.
+
+1. The block parses as above, `format` is known, every key is present, `total_points` is the sum of the milestones' points and each milestone's `points` the sum of its tickets'.
+2. The team exists, `cycle` is one more than the last cycle recorded for it (1 when none), and `start` is not before the `end` of the previous cycle: no overlap.
+3. Every milestone exists in its project under that name, is not `Done` and not canceled, and its tickets in Linear are exactly those of the order, with the same planned points: a milestone changed since the base (a ticket added, removed, re-estimated or already closed) is refused. No ticket is without an estimate, and no milestone holds more than 20 points.
+4. Every dependency is met: for each milestone, every milestone it waits for (a ticket of it *blocked by* a ticket of another milestone, METHOD section 4, Cycles) is `Done` or comes earlier in the order, and every project that the milestone's project depends on, in Linear's project dependencies, is `Completed` or has its milestones taken earlier in the order or `Done`. A milestone taken twice, or a ticket in two milestones, is refused.
+5. `productivity` is the value the script computes from the cycles recorded at the time of the check, within one tenth of a point per hour, and `provisional` agrees; `budget_hours` is above 0 and `end` is after `start`.
+6. The base is not stale in what matters: the check above is the test, never the fingerprint alone. A fingerprint that differs from the one rebuilt is not a reason to refuse when checks 3 to 5 pass; the record keeps the order's own.
+
+An order whose milestones exceed the capacity (`budget_hours` times `points_per_hour` below `total_points`) is not refused: the owner chose the budget, and `nf-kickoff` records in the document, after the order, the shortfall in hours, from the same figures.
+
+### The cycle's document and its tickets
+
+The document is titled `Cycle N · YYYY-MM-DD` (N the cycle's number, the date its start in the team's time zone) and built from `templates/cycle-document.md`: the order first, then, appended by `nf-wrapup` and never before the end, the wrap-up. A document is never rewritten after the wrap-up is appended; a mistake in an order is corrected by saying so in the wrap-up.
+
+The **due date** of a ticket of a chosen milestone is the end of the cycle (`end`, as a date in the team's time zone). It replaces the default of METHOD section 3, Dates, for these tickets, and a ticket that already had a later or earlier date has it moved with a **Progress** comment (old date, new date, the cycle). A ticket not taken has no due date from the cycle; a ticket carried over to the next cycle gets the next order's date.
+
+### What is retired
+
+- **The pilot order** (NF-78 points 5 and 6) and `nf-pilot`: no order other than the kick-off order changes the plan, and nothing applies an order to priorities, scope or target dates. A target date moves only in writing at the owner's request (METHOD section 3, Dates).
+- **The allocation shares** (NF-78 point 1): no share is written in the `Allocation` document; its `Shares` and `Applied orders` sections are not written any more, and a team's budget per cycle replaces them. The snapshot's `allocation` fields stay readable (section 8).
+- **The cockpit simulator** (NF-78 point 3) and the daily ritual of the end of a working day (NF-78 point 7): the kick-off page is the only simulator, and the wrap-up decides nothing.

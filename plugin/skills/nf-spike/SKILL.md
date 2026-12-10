@@ -24,7 +24,7 @@ A spike that chooses between options is a bench (`nf-bench`). A question answere
 
 ## 3. Close
 
-1. Write the `Research: ...` document of the team, from `${CLAUDE_PLUGIN_ROOT}/reference/templates/research.md`, of kind `spike` (or `concept` for a prototype, mock-up or screens): the verdict first, then what was verified criterion by criterion, the measures with their environment, the findings, what the numbers do not show, and the sources (the branch and commit).
+1. Write the `Research: ...` document of the team, never a report file in the repository (METHOD principle 10): the branch keeps only the harness, the data and the raw outputs, from `${CLAUDE_PLUGIN_ROOT}/reference/templates/research.md`, of kind `spike` (or `concept` for a prototype, mock-up or screens): the verdict first, then what was verified criterion by criterion, the measures with their environment, the findings, what the numbers do not show, and the sources (the branch and commit).
 2. Set its `Verdict` label: `confirmed`, `conditional`, `refuted` or `inconclusive`. For `conditional`, create one ticket in `Triage` or one proposed decision (`nf-decide`) per condition, *related to* the spike. For `inconclusive`, say in the document what would settle it.
 3. Comment **Done** (`${CLAUDE_PLUGIN_ROOT}/reference/templates/comments.md`, the spike's shape): the verdict in the sentence, the criteria as ✓ and ✗ lines, then `Branch`, `Verdict`, `Research` and `Time`. Status `Done`. The branch is never merged.
 4. `nf-audit` on the spike prints nothing.

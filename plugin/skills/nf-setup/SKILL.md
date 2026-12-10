@@ -44,7 +44,7 @@ The service may refuse a text the Markdown is fine with (for instance bold text 
 
 ## 2. The repository
 
-Write the section of METHOD section 2 at the end of `AGENTS.md`, with the workspace and the team, and the line that names the check if `AGENTS.md` has none. If the branch patterns do not fit, write the team document `Configuration` in plain text (one fact per line, written for a person). Read both back.
+If the repository holds records of the work (a `docs/` of studies or architecture, reports, decisions, plans), propose to move them to the team's drives as `reference/migrations.md` (From 0.9.0 to 0.10.0) says, before the first ticket. Write the section of METHOD section 2 at the end of `AGENTS.md`, with the workspace and the team, and the line that names the check if `AGENTS.md` has none. If the branch patterns do not fit, write the team document `Configuration` in plain text (one fact per line, written for a person). Read both back.
 
 A repository or a team set up by a Nanofactory older than 0.6.0 (a `.nanofactory/` or `work/` folder, copied `nf-*` skills, `nanofactory.toml`, issues labelled `Mission`) is not migrated by this version: tell the owner to migrate it first with the plugin at tag `v0.6.0` (`claude plugin marketplace add forgeronsh/nanofactory#v0.6.0`), whose `nf-setup` and `reference/migrations.md` cover it, and stop.
 

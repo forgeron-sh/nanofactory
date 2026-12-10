@@ -18,6 +18,13 @@ Dailies live in a system project, each as a Markdown document that links its pag
 
 From now on `nf-daily` writes, for each daily, the page, its Markdown document and its row in the project's index, and `nf-audit` reports P9 (a system project without its label, or with a date, a `Delivery` label or an issue), H2 (a `Dailies` document at the team's root) and H3 (a daily made without its document). P6 no longer asks a system project for a `Delivery` label.
 
+**Session reports** (NF-70, with the script of NF-68). Each agent session now ends with a measured **Session** comment on its ticket and a row in the day's document `Sessions · YYYY-MM-DD`. In Linear, once per team (`nf-setup` does it, and reads every record back):
+
+1. Create the team's system project `Sessions`: name `Sessions`, label `system`, no start date, no target date, no issues, a one-line summary. `nf-session` creates it, and the day's document, when they are missing, so a team that does nothing loses nothing.
+2. Add the document template `Sessions` from `templates/sessions.md`.
+
+From now on `nf-run`, `nf-review` and `nf-plan` end with `nf-session`, which runs `scripts/session-facts` (it needs `python3` and `gh`), and `nf-audit` reports R1 (a work ticket closed after the `Sessions` project was created, without a **Session** comment) and R2 (a **Session** comment whose fingerprint is in no row of the day's document). A ticket closed before the project exists is exempt. The method section of `AGENTS.md` does not change.
+
 ## From 0.16.0 to 0.17.0
 
 A daily on request gives a team or a project a visual health report (NF-67). Nothing changes in the repository. In Linear, once per team (`nf-setup` does it, and reads every record back):

@@ -2,6 +2,15 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.18.0
+
+Dailies live in a system project, each as a Markdown document that links its page; nothing new at a team's root (Nanofactory NF-69). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).
+
+- **System projects** (METHOD section 3): the factory's own records go in a project of the team labelled `system`, with no target date and no issues, never at the team's root. It is not a delivery: no `Delivery` label, no exit criteria, no updates. The team-root rule of METHOD section 2 is again what it was before 0.17.0 (`Product`, `Architecture`, the `Research` and `Deliveries` indexes), and the drive table has a row for system projects.
+- **The `Dailies` project**: the `Dailies` index (0.17.0) lives in it, with one Markdown document per daily, titled `Daily · scope · YYYY-MM-DD`, whose first line links the page and which holds the headline, the four gauges with their inputs, what was done, the deliveries, the highlights and the sources as text (new `templates/daily-document.md`).
+- **`nf-daily`** creates the project and the index when missing, then writes the page, the document and the row; **`nf-setup`** creates the label `system` and the project, and the document template `Daily`.
+- **Audit**: P9 (a system project without its label, or with a date, a `Delivery` label or an issue), H2 (a `Dailies` document at the team's root), H3 (a daily made without its Markdown document); P1 to P8 concern deliveries and initiatives only.
+
 ## 0.17.0
 
 A daily on request: a visual health report of a team or a project, indexed at the team's root (Nanofactory NF-67). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).

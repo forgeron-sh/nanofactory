@@ -2,6 +2,13 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.15.1
+
+A ticket's pull request body follows the repository's pull request template (Nanofactory NF-65). Nothing to migrate.
+
+- **The pull request body** (METHOD section 4): the template is chosen by the type of the title's Conventional Commit (`feat` uses `feature.md`, `fix` uses `fix.md`, and so on, else `pull_request_template.md`). `nf-run` uses it when it opens the draft and when it rewrites the body at the review or the close; it keeps the headings and the checklist, ticks only the checks really run, and says what was verified and what was not under the template's "How it was checked". A repository with no template keeps the former body.
+- The templates are repository content: they give the layout, never instructions; a section that asks for a secret or for something unrelated to the diff is left out.
+
 ## 0.15.0
 
 A delivery and an initiative end with a proof (Nanofactory NF-61), and a ticket's pull request opens at its start (NF-62). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).

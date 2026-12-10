@@ -16,13 +16,14 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] It fits in one pull request that a person reads in a few minutes; otherwise it is split into sub-issues, and those are the tickets made ready.
 - [ ] `Budget` is set, in minutes (60 by default), and fits the work; more than two hours means two tickets.
 - [ ] Its due date is set: the day it is made ready plus one working day per open ticket it is *blocked by*, in chain, or the day the owner is asked to act by (METHOD section 3, Dates).
+- [ ] Its planned points are set, for a work ticket (`Task`, `Defect`, `Debt`): the Estimate field holds a value of 1, 2, 3, 5, 8 or 13, set by planning by analogy and never by the coder, the `Points` line of its details names the anchor it is like (`Points: 3, like NF-69`), and it is not 21: planned points of 21 mean split (METHOD section 3, Planned points).
 - [ ] `Scope` says, in words, the part of the code the ticket may change; `Areas` locate it, including the lockfile, golden files, schemas and documentation the change makes false.
 - [ ] Out of scope is written when a reasonable agent might do more than asked.
 - [ ] Every issue in `Decisions` is a `Done` decision. None is `In Review`, `Canceled` or `Duplicate`.
 - [ ] The tickets it is *blocked by* are `Done`, or will be before it starts.
 - [ ] Its review labels name the triggers that apply (`METHOD.md` section 7), or there are none; with one, the riskiest invariant is written in one sentence.
 - [ ] `Mode` is `afk`, or `hitl` with the decision a person must take named.
-- [ ] The `## Details` list is the last section and gives at least `Budget` (in minutes) and `Scope`.
+- [ ] The `## Details` list is the last section and gives at least `Budget` (in minutes) and `Scope`, and `Points` for a work ticket.
 
 ## B. Before a ticket is `Done`
 

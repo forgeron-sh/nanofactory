@@ -2,6 +2,7 @@
      Found while working another ticket: status Triage, "related to" it, no project; Details may wait until it is made ready.
      Todo, ready to be worked, only when its acceptance and the Budget and Scope of Details are written and it fits one pull request.
      Native: project (the delivery), Mode label (afk | hitl), review labels (review:fs ...), "blocked by" the tickets it waits for, due date (set when it goes Todo, METHOD section 3, Dates),
+     Planned points of a work ticket (Task, Defect, Debt): the Estimate field, set by planning when it goes Todo, never by the coder, by analogy with an anchor of the `Calibration` document; the `Points` line of Details names the anchor. 21 means split (METHOD section 3, Planned points).
      "related to" the ticket or decision it comes from. A Question that stops a ticket "blocks" it.
      Nobody edits this description while the ticket is worked. How to write and size it: reference/writing.md section 2.
      The title states what will be true, in a short sentence. -->
@@ -35,4 +36,5 @@ Only in `hitl` mode: the decision a person must take, and what the agent does be
 - Scope: the configuration parser and its tests, in words.
 - Areas: crates/parser, crates/cli
 - Decisions: FOR-3
+- Points: 3, like FOR-12
 - From: FOR-9

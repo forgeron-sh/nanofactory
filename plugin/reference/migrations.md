@@ -16,6 +16,14 @@ claude plugin install nanofactory@nanofactory
 
 From now on the Session comment's `Time:` line carries the active time and its idle cap. The method section of `AGENTS.md` does not change.
 
+**Planned points** (NF-81, with NF-75 and NF-78). In Linear, once per workspace and once per team (`nf-setup` does it, and reads every record back):
+
+1. Check that estimates are enabled on every team, on the scale 1, 2, 3, 5, 8, 13, 21 with zero not allowed.
+2. In team NF only, create the system project `Planning`: name `Planning`, label `system`, no start date, no target date, no issues, a one-line summary. In its drive, create the document `Calibration` from `templates/calibration.md` (version v1, then the anchors: one or two tickets per value of the scale, from real tickets, with their planned and measured points) and the document `Allocation` from `templates/allocation.md` (the calendar asked of the owner; no share until the owner sets one). Other teams create nothing: they read the one of team NF.
+3. Add the document templates `Calibration` and `Allocation`, and update the issue template `Ticket` from `templates/ticket.md` (its `Points` line).
+
+From now on `nf-next` sets the Estimate of a work ticket and its `Points` line before `Todo`, and `nf-audit` reports T16 (a work ticket `Todo` or later without an estimate, at 21, or without its `Points` line) and C1 (`Planning` without its documents). A ticket made `Todo` before the `Planning` project exists is exempt from T16, and the tickets already done get their points afterwards, with a `Planned afterwards` comment, in the backfill. The method section of `AGENTS.md` does not change.
+
 ## From 0.17.0 to 0.18.0
 
 Dailies live in a system project, each as a Markdown document that links its page (NF-69): nothing new at a team's root. Nothing changes in the repository. In Linear, once per team (`nf-setup` does the first two steps, and reads every record back):

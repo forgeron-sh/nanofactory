@@ -30,6 +30,7 @@ Nanofactory is a work method for a repository built by an owner and agents. The 
 
 - **The method**: [`METHOD.md`](plugin/reference/METHOD.md): the entities and how they map to Linear, the cycle, research (studies, spikes and benches), when to stop, the targeted review, the telemetry, orchestration and merging.
 - **The write protocol**: [`protocol.md`](plugin/reference/protocol.md): what the agent writes to Linear at each event, the shapes of comments, the order of writes with git, the moves only the owner makes, and the rules `nf-audit` checks.
+- **Writing**: [`writing.md`](plugin/reference/writing.md): how each level of work is written and sized, the split test, the ways to split.
 - **Checklists**: [ticket lint, end of ticket, spike lint](plugin/reference/checklist.md).
 - **Targeted review**: [when and how](plugin/reference/review.md), only for risky changes.
 - **Templates**: [the bodies of Linear descriptions and documents](plugin/reference/templates/): initiative, pitch, delivery, ticket, decision, bench, spike, research, product, architecture, deliverable, delivery summary, comments and updates.

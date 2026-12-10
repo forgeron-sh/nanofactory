@@ -1,13 +1,14 @@
 <!-- Template of a decision: an issue of kind Decision, status In Review while proposed.
      Only the owner moves it: Done (accepted), Canceled (rejected), Duplicate of its successor (superseded).
-     Native: "related to" the bench, question, ticket or decision it comes from or amends. Never edited once accepted. -->
+     Native: "related to" the bench, question, ticket or decision it comes from or amends. Never edited once accepted.
+     The title says what is decided, as a sentence that stays true once accepted (reference/writing.md section 3). -->
 ## Context
 
 What made a choice necessary. If it replaces or amends a decision, name it.
 
 ## Decision
 
-What is decided, precisely enough to apply.
+What is decided, precisely enough to apply, in numbered points that the tickets applying it can name.
 
 ## Options set aside
 

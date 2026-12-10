@@ -6,12 +6,16 @@ Part of the `nanofactory` Claude Code plugin; the paths in this file are relativ
 
 Most blocked work in the repositories this method comes from was blocked by a defect of the contract, not of the code. Check each line; fix the ticket before it is worked.
 
+- [ ] Its title states what will be true, in a short sentence, with no "and" and no colon followed by a list (`writing.md` section 1).
 - [ ] It says what is wrong or wanted so that someone else could tell whether it is done, and how it serves the delivery.
+- [ ] It is one concern: no reviewer could accept one part of its pull request and refuse another (the split test, `writing.md` section 2), and it is not smaller than what a reviewer can judge alone.
+- [ ] It holds no open question: each one is a `Question` ticket that *blocks* it, or a decision.
+- [ ] It says what and why, not a step-by-step plan.
 - [ ] It is in the team's active delivery, the `Foundation` or `Feature` project `In Progress`.
-- [ ] Its acceptance is written, and every check is a command or an observation that exists today in this repository (no command to be invented, no check that only works after the merge).
+- [ ] Its acceptance has one to six checks, each passing or failing, and every check is a command or an observation that exists today in this repository (no command to be invented, no check that only works after the merge).
 - [ ] It fits in one pull request that a person reads in a few minutes; otherwise it is split into sub-issues, and those are the tickets made ready.
-- [ ] `Budget` is set, in minutes, and fits the work; more than two hours means two tickets.
-- [ ] `Scope` says, in words, the part of the code the ticket may change; `Areas` locate it.
+- [ ] `Budget` is set, in minutes (60 by default), and fits the work; more than two hours means two tickets.
+- [ ] `Scope` says, in words, the part of the code the ticket may change; `Areas` locate it, including the lockfile, golden files, schemas and documentation the change makes false.
 - [ ] Out of scope is written when a reasonable agent might do more than asked.
 - [ ] Every issue in `Decisions` is a `Done` decision. None is `In Review`, `Canceled` or `Duplicate`.
 - [ ] The tickets it is *blocked by* are `Done`, or will be before it starts.

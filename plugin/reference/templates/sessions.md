@@ -10,7 +10,7 @@
      Active: `min` and `s`, the sum of the intervals between consecutive records that are at most the idle cap (300 s by
      default, `--idle-cap`); a longer interval is a wait (CI, a person, a pause) and counts zero (NF-75 point 4). Calls: model calls. Generated: output tokens.
      Cache: share of input re-read from cache. Errors: tool errors. Refusals: permission refusals.
-     Compactions: context compactions. Red CI: commits of the pull request with a failed `ci-ok`.
+     Compactions: context compactions (`n/a` for a sub-agent session). Red CI: commits of the pull request with a failed `ci-ok`.
      Unknown: how many figures of the report are `unknown`. Fingerprint: the one of the Session comment of the same
      session, which links the row to its comment. No figure here comes from the agent. -->
 ## Sessions · YYYY-MM-DD

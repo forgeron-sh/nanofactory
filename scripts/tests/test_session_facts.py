@@ -172,6 +172,17 @@ class Facts(unittest.TestCase):
         for label in ("Outcome", "CI", "Checks"):
             self.assertIn("unknown", line(out, label))
 
+    def test_subagent_compactions_are_not_applicable_and_not_unknown(self):
+        sub = write(self.dir / "projects" / "p" / "s" / "subagents" / "agent-x.jsonl", bare_session())
+        out = run("--transcript", str(sub), "--ticket", "NF-99", "--role", "coder", "--format", "row").stdout
+        cells = [c.strip() for c in out.strip().strip("|").split("|")]
+        self.assertEqual(cells[11], "n/a")
+        self.assertIn("compactions n/a", line(run("--transcript", str(sub), "--ticket", "NF-99").stdout, "Friction"))
+        plain = write(self.dir / "plain.jsonl", bare_session())
+        row = run("--transcript", str(plain), "--ticket", "NF-99", "--role", "coder", "--format", "row").stdout
+        other = [c.strip() for c in row.strip().strip("|").split("|")]
+        self.assertEqual(int(other[13]) - int(cells[13]), 1)
+
     def test_never_prints_command_or_prompt(self):
         for path in (self.rich, self.bare):
             for fmt in ("comment", "row"):
@@ -357,6 +368,17 @@ class PullRequest(unittest.TestCase):
         self.assertNotIn("Traceback", proc.stderr)
         self.assertEqual(len(proc.stderr.strip().splitlines()), 1)
         self.assertTrue(proc.stderr.startswith("session-facts:"))
+
+    def test_method_text_only_change_has_no_tests_before_code_signal(self):
+        saved = dict(FILES)
+        try:
+            FILES.clear()
+            FILES.update({"c1": [("plugin/reference/METHOD.md", 5, 0), ("plugin/reference/templates/daily.html", 9, 1)]})
+            out = self.facts("", failed=())
+        finally:
+            FILES.clear()
+            FILES.update(saved)
+        self.assertIn("tests before code n/a", line(out, "Checks"))
 
     def test_tests_after_code(self):
         FILES_BACKUP = dict(FILES)

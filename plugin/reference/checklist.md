@@ -39,7 +39,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] The comments follow `templates/comments.md`: **Started** (and a **Resumed** per later session), the **Progress** that matter, and **Done** with its checks and its telemetry.
 - [ ] The work wrote no record of planning: no project, initiative, pitch, `Product` or `Architecture`, and edited no project or team document it did not create.
 - [ ] `nf-audit` on this ticket prints nothing.
-- [ ] The pull request names the ticket's identifier, and says what was verified and what was not.
+- [ ] The pull request's title is in Conventional Commits and ends with the ticket's identifier in parentheses (`feat: configurations can include files (FOR-12)`); its body says what was verified and what was not.
 
 ## C. Before a spike is `Todo`
 

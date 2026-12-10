@@ -51,7 +51,7 @@ Open the pull request, comment **Progress** saying the review is asked, set `In 
 
 ## Close
 
-1. A ticket of Linear records only has no pull request: skip steps 1 to 3, and write `Pull request: none, Linear only` in **Done**. Otherwise push, and open the pull request (if not open yet): its title names the ticket (`FOR-12: ...`); its body says what was verified and what was not, and links the ticket.
+1. A ticket of Linear records only has no pull request: skip steps 1 to 3, and write `Pull request: none, Linear only` in **Done**. Otherwise push, and open the pull request (if not open yet): its title is in Conventional Commits and ends with the ticket's identifier in parentheses (`feat: configurations can include files (FOR-12)`); its body says what was verified and what was not, and links the ticket.
 2. Wait for CI when you can; read its state with `gh api` on the head commit.
 3. List the files the pull request changes that are outside the `Areas` (`gh api repos/{owner}/{repo}/pulls/{n}/files`); each goes in the **Done** comment with why.
 4. Go through checklist B line by line.

@@ -5,12 +5,12 @@ description: Compare Linear with git and GitHub and list every drift of the Nano
 
 # Audit the record
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` (sections 2, 6 and 7) first if it is not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team; METHOD section 2 gives the branch pattern. The rules of protocol section 7 (A, P, K, T, S, F, Q, D): check exactly those, no more.
+Read `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` (sections 2, 6 and 7) first if it is not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team; METHOD section 2 gives the branch pattern. The rules of protocol section 7 (A, P, K, T, S, F, H, Q, D): check exactly those, no more.
 
 ## Scope
 
 - **A ticket** (`nf-audit FOR-12`): rules K1 and T1 to T15 on that issue, and Q2 on the questions that block it. **A spike**: K1, S1, S2 and the rules T as protocol section 7 applies them to spikes.
-- **The team** (default): every rule, on the active project's tickets, on the team's tickets without a project that are `Todo` or later and not closed, on the tickets of any project that are `In Progress`, `In Review`, `Human` or `Problem`, on the triage, and on the decisions changed since the last project update, and on the projects and initiatives of the team with their updates, statuses, descriptions, `Delivery` labels and dates (P3 to P8), and on the team's spikes that are not `Canceled` (S1, S2), and on the team's drive and its `Research` index (S3), and on the features of `Product` and their proofs (F1, F2: a `finished` feature with no proof, a proof older than the last merge that changed its feature), and on the completed deliveries whose **Updates** line is not applied (P8). A ticket whose **Started** says `Branch: none, Linear only` has no branch nor pull request to find.
+- **The team** (default): every rule, on the active project's tickets, on the team's tickets without a project that are `Todo` or later and not closed, on the tickets of any project that are `In Progress`, `In Review`, `Human` or `Problem`, on the triage, and on the decisions changed since the last project update, and on the projects and initiatives of the team with their updates, statuses, descriptions, `Delivery` labels and dates (P3 to P8), and on the team's spikes that are not `Canceled` (S1, S2), and on the team's drive and its `Research` index (S3), and on the features of `Product` and their proofs (F1, F2: a `finished` feature with no proof, a proof older than the last merge that changed its feature), and on the `Dailies` document (H1: a table that is not the one of its template), and on the completed deliveries whose **Updates** line is not applied (P8). A ticket whose **Started** says `Branch: none, Linear only` has no branch nor pull request to find.
 
 ## What to read
 

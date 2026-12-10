@@ -2,6 +2,16 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.17.0
+
+A daily on request: a visual health report of a team or a project, indexed at the team's root (Nanofactory NF-67). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).
+
+- **The daily** (METHOD section 4): never automatic, for one scope (the team, or a project). A page built from the new `templates/daily.html`, with the art direction of the proof: the day in one sentence, the weather and four key figures; four gauges (health, speed, quality, debt) with their trend against the previous daily and the mean of the last five; closed work per hour and by kind; what one can do now, linking feature proofs; the deliveries; highlights, tomorrow and sources. The gauges and the hour bars are drawn from two small arrays.
+- **Fixed formulas** (METHOD section 4): window, work, speed, quality, debt, health, gauge zones and trend are defined by the method and are the same at every daily; figures follow the rules of the proof (source, date, scope; a gap is said, never drawn).
+- **`Dailies`**: a document in the team's drive, one table newest row first (`templates/dailies.md`); a daily adds its row, the next reads it for the trend. METHOD section 2 allows it at the team's root, beside `Deliveries`.
+- **New skill `nf-daily`**: asks or takes the scope, reads Linear and the forge, computes, fills the template, checks the page at 1280 and 400 px, publishes it and indexes it.
+- **Setup and audit**: `nf-setup` adds the document template `Dailies index`; `nf-audit` has a new rule H1 (a malformed `Dailies` table).
+
 ## 0.16.0
 
 A finished feature has a proof page, and Product and Architecture are updated when the work changes them (Nanofactory NF-66). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).

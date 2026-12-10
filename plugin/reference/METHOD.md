@@ -59,12 +59,12 @@ The documents attached to a level are that level's **drive**: where its delivera
 
 | Drive | What goes there | Who writes |
 | --- | --- | --- |
-| **Team**: the repository as a whole | `Product`, `Architecture`, the `Research` index, the `Deliveries` index, lasting guides, and research born outside any delivery | planning; a ticket only through the delta of its own work or of an accepted decision (section 3, The delta) |
+| **Team**: the repository as a whole | `Product`, `Architecture`, the `Research` index, the `Deliveries` index, the `Dailies` index, lasting guides, and research born outside any delivery | planning, and `nf-daily` for the `Dailies` index only; a ticket only through the delta of its own work or of an accepted decision (section 3, The delta) |
 | **Initiative** | pitches, studies, measures, and the `Initiative summary` written when it is completed | planning |
 | **Project**: the delivery | the delivery's deliverables (specs, release notes, guides), the `Research: ...` documents of its spikes and benches, and the `Delivery summary` written when it ends | planning; a ticket may **add** a deliverable, never edit a document it did not create |
 | **Ticket** | `Review`, a deliverable proper to that ticket (an analysis, a diagnosis, a comparison), working notes | the agent that works the ticket; the reviewer for `Review` |
 
-A document's title starts with what it is: `Deliverable: ...`, `Spec: ...`, `Note: ...`, `Research: ...`, `Pitch: ...`; `Product`, `Architecture`, `Research` (the team's index of research), `Deliveries` (the team's index of what was delivered), `Review`, `Frame`, `Rounds`, `Delivery summary` and `Initiative summary` are fixed titles. A deliverable is cited in the **Done** comment of the ticket that produced it. When a delivery ends, planning moves the deliverables of its tickets that outlive the delivery to the project's or the team's drive; working notes stay with their ticket. Linear cannot move a document from one drive to another: to move one, copy it into the new drive, point every link to the copy, then archive the original.
+A document's title starts with what it is: `Deliverable: ...`, `Spec: ...`, `Note: ...`, `Research: ...`, `Pitch: ...`; `Product`, `Architecture`, `Research` (the team's index of research), `Deliveries` (the team's index of what was delivered), `Dailies` (the team's index of dailies), `Review`, `Frame`, `Rounds`, `Delivery summary` and `Initiative summary` are fixed titles. A deliverable is cited in the **Done** comment of the ticket that produced it. When a delivery ends, planning moves the deliverables of its tickets that outlive the delivery to the project's or the team's drive; working notes stay with their ticket. Linear cannot move a document from one drive to another: to move one, copy it into the new drive, point every link to the copy, then archive the original.
 
 The templates of `templates/` are the bodies to write in those descriptions, documents and comments; the HTML comment that opens each one is guidance, not to be copied. `nf-setup` prepares a team; `nf-audit` checks it.
 
@@ -281,6 +281,26 @@ A delivery proof shows what a delivery changed; nothing shows what a feature is 
 | optimisation | measure, terminal |
 | library or API | contract, terminal |
 | organisation or method | flow, plus an example artefact |
+
+### The daily
+
+A **daily** (NF-67) is the operational summary of one team or one project: what was done, in which order and of which kind, what a user can do now that they could not before, where the deliveries stand, and how healthy the work is, with the trend. It is **never automatic**: a person asks for one (`nf-daily`), for one scope, the team or one project. It is made to be read by someone outside the team, and it should take minutes, not an hour.
+
+It is a page built from `templates/daily.html`, with the art direction and the figure rules of the proof (every figure gives its source, its date and its scope; a gap is said, never drawn), in the language `Configuration` names (`Proof pages language`), published where it says (`Proof pages`). Its sections are fixed and in this order so that dailies compare: the day in one sentence, the weather and four key figures; the four gauges (health, speed, quality, debt); what was done, per hour and by kind; what one can do now (feature cards, each linking its feature proof when it has one); the deliveries; the highlights (went well, to watch, missing), tomorrow and the sources. The gauges, the hours and the mix are computed; the feature cards, the highlights and tomorrow are free text.
+
+**The formulas are fixed.** They belong to the method, not to the agent, and are the same at every daily; a page that redefines one is wrong.
+
+- **Scope**: the team, or one project. A team daily counts every ticket of the team; a project daily only those of the project and its own CI runs.
+- **Window**: from the end of the previous daily of the same scope (the `to` of its row in `Dailies`) to now. For the first daily of a scope, the calendar day, from midnight to now, in the team's time zone. Hours on the page are in that time zone.
+- **Work**: the tickets of kind `Task`, `Defect` or `Debt` completed (`Done`) in the window. Decisions, questions, spikes, benches, risks, requests and imported records are not work: the page says how many were left out.
+- **Speed**: work tickets per active hour, the active hour running from the first close of the window to the last (never less than one hour, so that a single close is not infinite). Needle: per-hour value over 8, capped at 1.
+- **Quality**: the share of targeted reviews that are valid in round 1 (verdict `valid`, `Round: 1`), among the `Review` documents finished in the window. No review finished: the gauge says `n/a`.
+- **Debt**: the `Defect` and `Debt` tickets closed over those created in the window. The needle is capped at 100 %: above it the debt shrinks. Nothing created and something closed reads 100 %; nothing of either reads `n/a`.
+- **Health**: the mean of speed (on its 0-to-1 scale), quality, debt (capped) and the success rate of the CI workflow on the default branch (completed runs that succeeded over completed runs, in the window), shown out of 100. A gauge that is `n/a` leaves the mean, and the page says so.
+- **Zones** of every gauge: 0 to 0.4 pale pink, 0.4 to 0.7 amber, 0.7 to 1 emerald.
+- **Trend**: each gauge shows its delta against the previous daily of the same scope and against the mean of the last five of that scope, read from the rows of `Dailies`, in the unit of the gauge (points, or tickets per hour for speed). The first daily of a scope says so and draws no trend; with fewer than five previous dailies the mean is over those there are.
+
+The team's drive keeps the **`Dailies`** index (`templates/dailies.md`): one table, newest row first, with the date, the scope, the window, the four values, the one-sentence headline and the link to the page. A daily adds its row in the same step as the page, and the trend of the next one reads it. `nf-daily` creates the document when it is missing. A daily is never a substitute for the delivery proof, and changes no ticket, project or status.
 
 ## 5. Research: studies, spikes and benches
 

@@ -2,6 +2,14 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.19.0
+
+A script computes velocity, the maximum sustainable velocity and the estimation bias from a planning snapshot (Nanofactory NF-79, after the decisions NF-75 and NF-78). Nothing to migrate: no skill or method text uses it yet.
+
+- **`plugin/scripts/velocity`** (Python 3, standard library): reads a planning snapshot with `--snapshot FILE` and prints, as text or with `--format json`, per team and for the factory, the planned and measured points done per active day; Vmax (the 75th percentile of the last 10 active days with a total allocation of at least 0.5, from 5 days) or, before, `not estimable` with the provisional value (the mean); each active project's share and expected throughput; and the estimation bias (median log of planned over measured, share exact, share within one scale step) from 10 prospectively planned tickets, `not enough data` before. Each figure names what it is over and its label. Only `Task`, `Defect` and `Debt` count; a day off, a skipped day or a weekday not worked is never an active day; a project without a share gets an equal part of what the set shares leave of the total.
+- **Protocol section 8, The planning snapshot**: the one definition of the snapshot (tickets, projects, initiatives, allocation per week and per day, working calendar) that every script of the delivery reads. `scripts/tests/test_velocity.py` fails when `velocity` reads a field the section does not list.
+- The script never reads Linear: an agent writes the snapshot. The position of a project against its date comes with the next script.
+
 ## 0.18.0
 
 Dailies live in a system project, each as a Markdown document that links its page; nothing new at a team's root (Nanofactory NF-69). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).

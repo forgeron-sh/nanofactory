@@ -63,7 +63,7 @@ The tickets of a split are linked by *blocked by* when the order matters; a tick
 
 ### Review findings
 
-A review's findings are never bundled into one "hardening" ticket. Write one ticket per finding, or one per invariant that several findings break. In minifactory, MIS-0005 took ten findings of one review in five milestones and cost about 270 minutes, seven sessions and four reviews before a person closed it (minifactory `work/flow-log.md`).
+A review's findings that become tickets (METHOD section 3, Findings) are never bundled into one "hardening" ticket. Write one ticket per finding, or one per invariant that several findings break. In minifactory, MIS-0005 took ten findings of one review in five milestones and cost about 270 minutes, seven sessions and four reviews before a person closed it (minifactory `work/flow-log.md`).
 
 ### Writing it
 

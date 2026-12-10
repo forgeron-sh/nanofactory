@@ -33,7 +33,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] Every change outside the scope is named with why in the **Done** comment.
 - [ ] Documentation that the change makes false is updated in the same pull request.
 - [ ] The pull request adds no record of the work to git: no report, study, analysis, decision, plan, product or architecture description, and no copy or index of a Linear document (METHOD principle 10).
-- [ ] Non-blocking findings are tickets in `Triage`, *related to* this one.
+- [ ] Defects in this ticket's own work are fixed in it; only findings outside it, or left non-blocking by the review, are tickets in `Triage`, *related to* this one (METHOD section 3, Findings).
 - [ ] The targeted review, if any, is `valid`, or a human accepted the remaining findings.
 - [ ] Every deliverable is a document in the drive it belongs to, with its title prefix, and is cited in the **Done** comment; a file that is not text stays on its spike or bench branch, or where it was made, and is linked by commit.
 - [ ] The comments follow `templates/comments.md`: **Started** (and a **Resumed** per later session), the **Progress** that matter, and **Done** with its checks and its telemetry.

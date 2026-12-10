@@ -1,7 +1,7 @@
-# Spelling exceptions: words that are right in this repository. Ignored: the French summary of the
-# README, and the mission identifiers (MIS-nnnn) the analysis cites.
+# Spelling exceptions: words that are right in this repository. Ignored: the mission identifiers
+# (MIS-nnnn) the analysis cites.
 [default]
-extend-ignore-re = ["(?m)^> \\*\\*En bref \\(FR\\)\\.\\*\\*.*$", "\\bMIS-[0-9]+"]
+extend-ignore-re = ["\\bMIS-[0-9]+"]
 
 [default.extend-identifiers]
 iy = "iy"

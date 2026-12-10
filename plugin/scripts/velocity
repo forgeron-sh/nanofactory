@@ -1,0 +1,505 @@
+#!/usr/bin/env python3
+"""Compute velocity, the maximum sustainable velocity and the estimation bias from a planning snapshot.
+
+The snapshot is JSON that an agent writes from what it read in Linear (protocol.md, The planning
+snapshot). Nothing here reads Linear, the network or the clock: the same snapshot gives the same
+figures. Every figure prints with what it is over (days or tickets) and a label: `measured`,
+`provisional`, `not estimable`, or `not enough data` for the bias. Standard library only.
+Exit codes: 0 figures printed, 1 the snapshot file cannot be read, 2 the snapshot or the arguments are invalid.
+"""
+
+import argparse
+import collections
+import datetime
+import json
+import math
+import sys
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+MEASURED = "measured"
+PROVISIONAL = "provisional"
+NOT_ESTIMABLE = "not estimable"
+NOT_ENOUGH_DATA = "not enough data"
+
+WORK_KINDS = ("Task", "Defect", "Debt")
+DONE = "Done"
+ACTIVE_PROJECT = "In Progress"
+SCALE = (1, 2, 3, 5, 8, 13, 21)
+
+# NF-75 point 11 and point 20, NF-78 point 1.
+VMAX_WINDOW_DAYS = 10
+VMAX_MIN_DAYS = 5
+MIN_TOTAL_ALLOCATION = 0.5
+BIAS_MIN_TICKETS = 10
+DEFAULT_TOTAL = 1.0
+SNAPSHOT_VERSION = 1
+
+# Every field this script reads, by object. protocol.md, The planning snapshot, must list each of
+# them: a test compares the two. A read of anything else goes through `get` and fails.
+READS = {
+    "snapshot": ("version", "as_of", "tickets", "projects", "allocation", "calendar"),
+    "tickets": ("identifier", "team", "kind", "project", "status", "planned_points", "planned_afterwards",
+                "measured_points", "completed_at"),
+    "projects": ("identifier", "team", "status"),
+    "allocation": ("weeks", "days"),
+    "allocation.weeks": ("week", "total", "shares"),
+    "allocation.days": ("day", "total", "shares"),
+    "allocation.shares": ("project", "share"),
+    "calendar": ("working_weekdays", "days_off", "skipped_days", "time_zone"),
+}
+ACCESSED = set()
+
+
+def READS_FLAT():
+    return [f"{kind}.{name}" for kind, names in READS.items() for name in names]
+
+
+class Invalid(Exception):
+    pass
+
+
+def get(obj, kind, name):
+    if name not in READS[kind]:
+        raise AssertionError(f"velocity reads {kind}.{name}, which READS does not list")
+    ACCESSED.add(f"{kind}.{name}")
+    return obj.get(name)
+
+
+# Reading the snapshot ----------------------------------------------------------------------
+
+def need(obj, kind, name, where, types):
+    value = get(obj, kind, name)
+    if not isinstance(value, types) or (isinstance(value, bool) and bool not in types):
+        raise Invalid(f"{where}.{name}: expected {describe(types)}")
+    return value
+
+
+def describe(types):
+    names = {str: "a string", list: "a list", dict: "an object", bool: "true or false", int: "a number",
+             float: "a number"}
+    return " or ".join(dict.fromkeys(names[t] for t in types))
+
+
+def as_date(text, where):
+    try:
+        return datetime.date.fromisoformat(text)
+    except (TypeError, ValueError):
+        raise Invalid(f"{where}: expected a date YYYY-MM-DD") from None
+
+
+def as_number(value, where, minimum=0.0):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < minimum:
+        raise Invalid(f"{where}: expected a number of at least {minimum:g}")
+    return float(value)
+
+
+def as_timestamp(text, where):
+    try:
+        moment = datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except (AttributeError, ValueError):
+        raise Invalid(f"{where}: expected a timestamp with its offset, as 2026-12-10T09:30:00Z") from None
+    if moment.tzinfo is None:
+        raise Invalid(f"{where}: the timestamp has no offset")
+    return moment
+
+
+def read_calendar(snapshot):
+    calendar = need(snapshot, "snapshot", "calendar", "snapshot", (dict,))
+    weekdays = need(calendar, "calendar", "working_weekdays", "calendar", (list,))
+    if not weekdays or any(isinstance(d, bool) or not isinstance(d, int) or not 1 <= d <= 7 for d in weekdays):
+        raise Invalid("calendar.working_weekdays: expected weekday numbers 1 (Monday) to 7 (Sunday)")
+    off = {as_date(d, "calendar.days_off") for d in need(calendar, "calendar", "days_off", "calendar", (list,))}
+    skipped = {as_date(d, "calendar.skipped_days")
+               for d in need(calendar, "calendar", "skipped_days", "calendar", (list,))}
+    name = need(calendar, "calendar", "time_zone", "calendar", (str,))
+    try:
+        zone = ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError):
+        raise Invalid(f"calendar.time_zone: unknown time zone {name!r}") from None
+    return {"weekdays": set(weekdays), "not_worked": off | skipped, "zone": zone, "name": name}
+
+
+def worked(day, calendar):
+    return day.isoweekday() in calendar["weekdays"] and day not in calendar["not_worked"]
+
+
+def read_shares(entry, where):
+    shares = {}
+    raw = get(entry, where.split("[")[0], "shares")
+    if raw is None:
+        return shares
+    if not isinstance(raw, list):
+        raise Invalid(f"{where}.shares: expected a list")
+    for position, item in enumerate(raw):
+        place = f"{where}.shares[{position}]"
+        if not isinstance(item, dict):
+            raise Invalid(f"{place}: expected an object")
+        project = get(item, "allocation.shares", "project")
+        if not isinstance(project, str) or not project:
+            raise Invalid(f"{place}.project: expected a project identifier")
+        shares[project] = as_number(get(item, "allocation.shares", "share"), f"{place}.share")
+        if shares[project] > 1:
+            raise Invalid(f"{place}.share: a share is from 0 to 1")
+    return shares
+
+
+def read_allocation(snapshot):
+    allocation = need(snapshot, "snapshot", "allocation", "snapshot", (dict,))
+    weeks, days = {}, {}
+    for key, table, kind, label in (("weeks", weeks, "allocation.weeks", "week"),
+                                    ("days", days, "allocation.days", "day")):
+        for position, entry in enumerate(need(allocation, "allocation", key, "allocation", (list,))):
+            where = f"allocation.{key}[{position}]"
+            if not isinstance(entry, dict):
+                raise Invalid(f"{where}: expected an object")
+            day = as_date(get(entry, kind, label), f"{where}.{label}")
+            if label == "week" and day.isoweekday() != 1:
+                raise Invalid(f"{where}.week: a week is named by its Monday")
+            total = get(entry, kind, "total")
+            total = DEFAULT_TOTAL if total is None else as_number(total, f"{where}.total")
+            if total > 1:
+                raise Invalid(f"{where}.total: the total allocation is at most 1")
+            shares = read_shares(entry, where)
+            if sum(shares.values()) > total + 1e-9:
+                raise Invalid(f"{where}.shares: the shares sum to more than the total {total:g}")
+            if day in table:
+                raise Invalid(f"{where}.{label}: {day} appears twice")
+            table[day] = {"total": total, "shares": shares}
+    return weeks, days
+
+
+def allocation_on(day, weeks, days):
+    """The total and the shares in force on a day: its own order, else the latest week up to it."""
+    if day in days:
+        return days[day]
+    monday = day - datetime.timedelta(days=day.isoweekday() - 1)
+    earlier = [w for w in weeks if w <= monday]
+    if earlier:
+        return weeks[max(earlier)]
+    return {"total": DEFAULT_TOTAL, "shares": {}}
+
+
+def read_tickets(snapshot):
+    tickets = []
+    for position, item in enumerate(need(snapshot, "snapshot", "tickets", "snapshot", (list,))):
+        where = f"tickets[{position}]"
+        if not isinstance(item, dict):
+            raise Invalid(f"{where}: expected an object")
+        ticket = {name: get(item, "tickets", name) for name in READS["tickets"]}
+        for name in ("identifier", "team", "kind", "status"):
+            if not isinstance(ticket[name], str) or not ticket[name]:
+                raise Invalid(f"{where}.{name}: expected a string")
+        for name in ("planned_points", "measured_points"):
+            if ticket[name] is not None:
+                ticket[name] = as_number(ticket[name], f"{where}.{name}")
+        if ticket["planned_afterwards"] is not None and not isinstance(ticket["planned_afterwards"], bool):
+            raise Invalid(f"{where}.planned_afterwards: expected true or false")
+        ticket["planned_afterwards"] = bool(ticket["planned_afterwards"])
+        if ticket["completed_at"] is not None:
+            ticket["completed_at"] = as_timestamp(ticket["completed_at"], f"{where}.completed_at")
+        tickets.append(ticket)
+    return tickets
+
+
+def read_projects(snapshot):
+    projects = []
+    for position, item in enumerate(need(snapshot, "snapshot", "projects", "snapshot", (list,))):
+        where = f"projects[{position}]"
+        if not isinstance(item, dict):
+            raise Invalid(f"{where}: expected an object")
+        project = {name: get(item, "projects", name) for name in READS["projects"]}
+        for name in READS["projects"]:
+            if not isinstance(project[name], str) or not project[name]:
+                raise Invalid(f"{where}.{name}: expected a string")
+        projects.append(project)
+    return projects
+
+
+# Figures -------------------------------------------------------------------------------------
+
+def percentile(values, fraction):
+    """Linear interpolation between the closest ranks (the usual default of spreadsheets and numpy)."""
+    ordered = sorted(values)
+    rank = (len(ordered) - 1) * fraction
+    low = math.floor(rank)
+    high = min(low + 1, len(ordered) - 1)
+    return ordered[low] + (ordered[high] - ordered[low]) * (rank - low)
+
+
+def daily_velocity(tickets, calendar, as_of):
+    """Per day, the planned and measured points of the work tickets completed that day."""
+    left_out = collections.Counter()
+    by_day = collections.defaultdict(list)
+    for ticket in tickets:
+        if ticket["kind"] not in WORK_KINDS:
+            left_out["not a work kind"] += 1
+        elif ticket["status"] != DONE or ticket["completed_at"] is None:
+            left_out["not done"] += 1
+        elif ticket["planned_points"] is None:
+            left_out["no planned points"] += 1
+        else:
+            day = ticket["completed_at"].astimezone(calendar["zone"]).date()
+            if day > as_of:
+                left_out["completed after as_of"] += 1
+            elif not worked(day, calendar):
+                left_out["completed on a day not worked"] += 1
+            else:
+                by_day[day].append(ticket)
+    days = {}
+    for day, done in by_day.items():
+        measured = [t["measured_points"] for t in done if t["measured_points"] is not None]
+        days[day] = {
+            "planned": sum(t["planned_points"] for t in done),
+            "measured": sum(measured) if measured else None,
+            "tickets": len(done),
+            "measured_tickets": len(measured),
+        }
+    return days, left_out
+
+
+def summarise(days):
+    """One scope (a team or the factory) over its active days."""
+    planned = sum(d["planned"] for d in days.values())
+    measured = [d["measured"] for d in days.values() if d["measured"] is not None]
+    count = len(days)
+    return {
+        "label": MEASURED if count else NOT_ESTIMABLE,
+        "active_days": count,
+        "tickets": sum(d["tickets"] for d in days.values()),
+        "planned_points": planned,
+        "measured_points": sum(measured) if measured else None,
+        "planned_per_active_day": planned / count if count else None,
+        "measured_per_active_day": sum(measured) / count if measured and count else None,
+        "daily": [{"day": day.isoformat(), **days[day]} for day in sorted(days)],
+    }
+
+
+def vmax(factory_days, weeks, allocations):
+    qualifying = []
+    for day in sorted(factory_days):
+        total = allocation_on(day, weeks, allocations)["total"]
+        if total >= MIN_TOTAL_ALLOCATION:
+            qualifying.append((day, factory_days[day]["planned"] / total))
+    window = [value for _, value in qualifying[-VMAX_WINDOW_DAYS:]]
+    count = len(window)
+    result = {"days": count, "window_days": VMAX_WINDOW_DAYS, "min_days": VMAX_MIN_DAYS,
+              "min_total_allocation": MIN_TOTAL_ALLOCATION,
+              "left_out_for_allocation": len(factory_days) - len(qualifying)}
+    if count >= VMAX_MIN_DAYS:
+        result["vmax"] = {"label": MEASURED, "value": percentile(window, 0.75), "days": count}
+        result["provisional"] = None
+        result["basis"] = result["vmax"]
+    else:
+        result["vmax"] = {"label": NOT_ESTIMABLE, "value": None, "days": count}
+        result["provisional"] = ({"label": PROVISIONAL, "value": sum(window) / count, "days": count}
+                                 if count else None)
+        result["basis"] = result["provisional"] or result["vmax"]
+    return result
+
+
+def project_shares(projects, total, explicit):
+    """Active projects with their share: set, else an equal part of what the set shares leave of the total."""
+    active = [p for p in projects if p["status"] == ACTIVE_PROJECT]
+    unset = [p for p in active if p["identifier"] not in explicit]
+    left = max(total - sum(explicit.get(p["identifier"], 0.0) for p in active), 0.0)
+    result = []
+    for project in active:
+        identifier = project["identifier"]
+        if identifier in explicit:
+            share, source = explicit[identifier], "set"
+        else:
+            share, source = left / len(unset), "equal part"
+        result.append({"project": identifier, "team": project["team"], "share": share, "share_source": source})
+    return result
+
+
+def throughput(share, basis):
+    value = None if basis["value"] is None else share * basis["value"]
+    return {"label": basis["label"], "value": value, "days": basis["days"]}
+
+
+def estimation_bias(tickets):
+    """Median log of planned over measured, over work tickets planned before they were worked."""
+    left_out = collections.Counter()
+    pairs = []
+    for ticket in tickets:
+        if ticket["kind"] not in WORK_KINDS or ticket["status"] != DONE:
+            continue
+        if ticket["planned_points"] is None or ticket["measured_points"] is None:
+            left_out["no planned or no measured points"] += 1
+        elif ticket["planned_afterwards"]:
+            left_out["planned afterwards"] += 1
+        elif ticket["planned_points"] not in SCALE or ticket["measured_points"] not in SCALE:
+            left_out["points not on the scale"] += 1
+        else:
+            pairs.append((int(ticket["planned_points"]), int(ticket["measured_points"])))
+    count = len(pairs)
+    result = {"label": MEASURED if count >= BIAS_MIN_TICKETS else NOT_ENOUGH_DATA, "tickets": count,
+              "min_tickets": BIAS_MIN_TICKETS, "left_out": dict(left_out)}
+    if count >= BIAS_MIN_TICKETS:
+        logs = sorted(math.log(p / m) for p, m in pairs)
+        middle = count // 2
+        median = logs[middle] if count % 2 else (logs[middle - 1] + logs[middle]) / 2
+        result.update({
+            "median_log_ratio": median,
+            "median_ratio": math.exp(median),
+            "share_exact": sum(p == m for p, m in pairs) / count,
+            "share_within_one_step": sum(abs(SCALE.index(p) - SCALE.index(m)) <= 1 for p, m in pairs) / count,
+        })
+    return result
+
+
+def compute(snapshot):
+    if not isinstance(snapshot, dict):
+        raise Invalid("the snapshot is not an object")
+    if get(snapshot, "snapshot", "version") != SNAPSHOT_VERSION:
+        raise Invalid(f"version: this script reads version {SNAPSHOT_VERSION}")
+    as_of = as_date(get(snapshot, "snapshot", "as_of"), "as_of")
+    calendar = read_calendar(snapshot)
+    weeks, allocations = read_allocation(snapshot)
+    tickets = read_tickets(snapshot)
+    projects = read_projects(snapshot)
+
+    factory_days, left_out = daily_velocity(tickets, calendar, as_of)
+    teams = {}
+    for team in sorted({t["team"] for t in tickets} | {p["team"] for p in projects}):
+        days, _ = daily_velocity([t for t in tickets if t["team"] == team], calendar, as_of)
+        teams[team] = days
+    speed = vmax(factory_days, weeks, allocations)
+    basis = speed["basis"]
+
+    in_force = allocation_on(as_of, weeks, allocations)
+    shares = project_shares(projects, in_force["total"], in_force["shares"])
+    for entry in shares:
+        entry["expected_throughput"] = throughput(entry["share"], basis)
+    by_team = collections.defaultdict(float)
+    for entry in shares:
+        by_team[entry["team"]] += entry["share"]
+
+    return {
+        "as_of": as_of.isoformat(),
+        "time_zone": calendar["name"],
+        "left_out": dict(left_out),
+        "factory": {"velocity": summarise(factory_days), **{k: v for k, v in speed.items() if k != "basis"}},
+        "teams": {
+            team: {
+                "velocity": summarise(days),
+                "allocation": by_team.get(team, 0.0),
+                "expected_throughput": throughput(by_team.get(team, 0.0), basis),
+            }
+            for team, days in teams.items()
+        },
+        "allocation": {"day": as_of.isoformat(), "total": in_force["total"],
+                       "projects": shares},
+        "estimation_bias": estimation_bias(tickets),
+    }
+
+
+# Output --------------------------------------------------------------------------------------
+
+def number(value, digits=1):
+    return "n/a" if value is None else f"{value:.{digits}f}".rstrip("0").rstrip(".") if digits else f"{value:.0f}"
+
+
+def rounded(value):
+    if isinstance(value, float):
+        return round(value, 4)
+    if isinstance(value, dict):
+        return {k: rounded(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [rounded(v) for v in value]
+    return value
+
+
+def figure(item, unit="pts/day"):
+    over = f"{item['days']} day{'s' if item['days'] != 1 else ''}"
+    return f"{number(item['value'], 2)} {unit}, {item['label']}, over {over}" if item["value"] is not None \
+        else f"{item['label']}, over {over}"
+
+
+def scope_lines(name, velocity):
+    count = velocity["active_days"]
+    head = f"{name}: "
+    if not count:
+        return [head + "no active day, not estimable"]
+    lines = [head + f"{velocity['label']}, over {count} active day{'s' if count != 1 else ''} "
+             f"({velocity['tickets']} tickets)",
+             f"  planned {number(velocity['planned_points'])} pts, "
+             f"{number(velocity['planned_per_active_day'], 2)} per active day",
+             f"  measured {number(velocity['measured_points'])} pts, "
+             f"{number(velocity['measured_per_active_day'], 2)} per active day"]
+    for day in velocity["daily"]:
+        lines.append(f"  {day['day']}: planned {number(day['planned'])}, measured {number(day['measured'])}, "
+                     f"{day['tickets']} tickets")
+    return lines
+
+
+def render(result):
+    factory = result["factory"]
+    lines = [f"Velocity as of {result['as_of']} (time zone {result['time_zone']})", ""]
+    lines += scope_lines("Factory", factory["velocity"])
+    vm = factory["vmax"]
+    lines.append(f"  Vmax: {figure(vm)} (needs {factory['min_days']} days with a total allocation of at least "
+                 f"{factory['min_total_allocation']:g}, the last {factory['window_days']} used; "
+                 f"{factory['left_out_for_allocation']} active days left out for allocation)")
+    if factory["provisional"]:
+        lines.append(f"  Provisional value: {figure(factory['provisional'])}, the mean of those days")
+    for team, entry in result["teams"].items():
+        lines += ["", *scope_lines(f"Team {team}", entry["velocity"])]
+        lines.append(f"  allocation {number(entry['allocation'], 2)}, expected throughput "
+                     f"{figure(entry['expected_throughput'])}")
+    lines += ["", f"Allocation on {result['allocation']['day']}: total {number(result['allocation']['total'], 2)}"]
+    if not result["allocation"]["projects"]:
+        lines.append("  no active project")
+    for entry in result["allocation"]["projects"]:
+        lines.append(f"  {entry['project']} ({entry['team']}): share {number(entry['share'], 2)} "
+                     f"({entry['share_source']}), expected throughput {figure(entry['expected_throughput'])}")
+    bias = result["estimation_bias"]
+    lines.append("")
+    if bias["label"] == NOT_ENOUGH_DATA:
+        lines.append(f"Estimation bias: {NOT_ENOUGH_DATA} ({bias['tickets']} of {bias['min_tickets']} tickets "
+                     "planned before they were worked)")
+    else:
+        lines.append(f"Estimation bias: {bias['label']}, over {bias['tickets']} tickets planned before they were "
+                     f"worked: median log of planned over measured {number(bias['median_log_ratio'], 3)} "
+                     f"(a ratio of {number(bias['median_ratio'], 2)}), exact {number(bias['share_exact'] * 100, 0)} %, "
+                     f"within one scale step {number(bias['share_within_one_step'] * 100, 0)} %")
+    for reason, count in bias["left_out"].items():
+        lines.append(f"  left out of the bias: {count}, {reason}")
+    if result["left_out"]:
+        lines.append("")
+        lines.append("Left out of the velocity: " + ", ".join(f"{n} ({r})" for r, n in result["left_out"].items()))
+    return "\n".join(lines)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--snapshot", help="the planning snapshot, a JSON file")
+    parser.add_argument("--format", choices=("text", "json"), default="text")
+    parser.add_argument("--fields", action="store_true", help="list the snapshot fields this script reads, and stop")
+    args = parser.parse_args(argv)
+    if args.fields:
+        print("\n".join(READS_FLAT()))
+        return 0
+    if not args.snapshot:
+        parser.error("--snapshot is required")
+    try:
+        with open(args.snapshot, encoding="utf-8") as handle:
+            snapshot = json.load(handle)
+    except OSError as error:
+        print(f"velocity: cannot read the snapshot: {error.strerror}", file=sys.stderr)
+        return 1
+    except ValueError as error:
+        print(f"velocity: the snapshot is not JSON: {error}", file=sys.stderr)
+        return 2
+    try:
+        result = compute(snapshot)
+    except Invalid as error:
+        print(f"velocity: invalid snapshot, {error}", file=sys.stderr)
+        return 2
+    print(json.dumps(rounded(result), indent=2) if args.format == "json" else render(result))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

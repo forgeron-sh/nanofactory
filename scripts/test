@@ -5,6 +5,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-# plugin/scripts/session-facts and ticket-points, on synthetic transcripts, rows and a stub gh: no network, no real data.
+# plugin/scripts/session-facts, on synthetic transcripts and a stub gh: no network, no real transcript;
+# plugin/scripts/ticket-points, on synthetic Sessions rows;
+# plugin/scripts/velocity, on synthetic planning snapshots.
 python3 -m unittest discover -s scripts/tests -p "test_*.py"
 echo "test: ok"

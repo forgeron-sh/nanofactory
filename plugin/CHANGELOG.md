@@ -26,6 +26,11 @@ A script measures an agent session from its transcript and GitHub, so that no fi
 - **Two outputs**: `--format comment` (the fixed Session block, with an empty Brief line) and `--format row` (one row for the Sessions document), both carrying the same fingerprint (12 hex digits of the SHA-256 of the facts lines). It never prints a command, a prompt or a file's contents.
 - The test (`scripts/tests/test_session_facts.py`, run by `scripts/test`) uses a synthetic transcript and a stub `gh`.
 
+The daily shows the state of the factory from the Sessions documents (Nanofactory NF-71). Nothing to migrate.
+
+- **New section "State of the factory"** in the daily page and its Markdown document, after the deliveries: sessions by role, served models, median duration by role, tool errors per 100 model calls, tokens generated, share re-read from cache, CI red before green, and the count of `unknown`, all computed from the columns of the `Sessions · YYYY-MM-DD` documents of the window. **No gauge and no threshold**: friction thresholds have no source yet and will be set later from measured history; the section says so.
+- **Fixed formulas** in METHOD section 4 (The daily, The state of the factory), each saying what it is over; a day with no Sessions document is a gap, never a zero. `nf-daily` reads the documents and fills the section.
+
 ## 0.17.0
 
 A daily on request: a visual health report of a team or a project, indexed at the team's root (Nanofactory NF-67). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).

@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -286,7 +287,7 @@ def stub_gh(directory: Path, merged=False, body=None, failed=("c3",)) -> Path:
     (directory / "gh.json").write_text(json.dumps(data))
     stub = directory / "gh"
     stub.write_text(f"""#!{sys.executable}
-import json, sys, base64
+import json, os, sys, base64
 d = json.load(open({str(directory / 'gh.json')!r}))
 path = [a for a in sys.argv[1:] if a.startswith("repos/")][0].split("?")[0]
 if path.endswith("/pulls/29"): out = d["pull"]
@@ -296,7 +297,10 @@ elif "/check-runs" in path: out = {{"check_runs": d["checks"][path.split("/commi
 elif "/contents/" in path: out = {{"content": base64.b64encode(d["template"].encode()).decode(), "encoding": "base64"}}
 elif "/commits/" in path: out = {{"files": d["commit_files"][path.rsplit("/", 1)[1]]}}
 else: sys.exit("unexpected " + path)
-print(json.dumps(out))
+text = json.dumps(out)
+if os.environ.get("NO_PLAIN_JSON"): text = "not json"
+elif os.environ.get("CLICOLOR_FORCE") and not os.environ.get("NO_COLOR"): text = "\\x1b[1;38m" + text + "\\x1b[m"
+print(text)
 """)
     stub.chmod(stub.stat().st_mode | stat.S_IEXEC)
     return stub
@@ -329,6 +333,20 @@ class PullRequest(unittest.TestCase):
         self.assertIn("files outside areas 1 (README.md)", checks)
         self.assertIn("test lines removed 7", checks)
         self.assertIn("template headings 3 of 4", checks)
+
+    def test_forced_colours_do_not_break_the_report(self):
+        plain = self.facts("")
+        with mock.patch.dict(os.environ, {"CLICOLOR_FORCE": "1", "FORCE_COLOR": "1"}):
+            self.assertEqual(self.facts(""), plain)
+
+    def test_gh_output_that_is_not_json_is_one_line_not_a_traceback(self):
+        stub_gh(self.dir)
+        proc = run("--transcript", str(self.rich), "--ticket", "NF-99", "--pr", "29", "--repo", "o/r",
+                   env={"SESSION_FACTS_GH": str(self.dir / "gh"), "NO_PLAIN_JSON": "1"})
+        self.assertEqual(proc.returncode, 1)
+        self.assertNotIn("Traceback", proc.stderr)
+        self.assertEqual(len(proc.stderr.strip().splitlines()), 1)
+        self.assertTrue(proc.stderr.startswith("session-facts:"))
 
     def test_tests_after_code(self):
         FILES_BACKUP = dict(FILES)

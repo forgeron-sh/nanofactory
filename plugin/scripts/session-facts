@@ -174,10 +174,16 @@ def measure(path, idle_cap=IDLE_CAP_SECONDS):
 
 def gh(path):
     command = os.environ.get("SESSION_FACTS_GH", "gh")
-    proc = subprocess.run([command, "api", path], capture_output=True, text=True)
+    # Forced colours (CLICOLOR_FORCE, FORCE_COLOR) make gh colour its JSON: drop them for this call.
+    env = {k: v for k, v in os.environ.items() if k not in ("CLICOLOR_FORCE", "FORCE_COLOR")}
+    env["NO_COLOR"] = "1"
+    proc = subprocess.run([command, "api", path], capture_output=True, text=True, env=env)
     if proc.returncode != 0:
         fail(f"gh api {path.split('?')[0]} failed")
-    return json.loads(proc.stdout)
+    try:
+        return json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        fail(f"gh api {path.split('?')[0]} did not return JSON")
 
 
 def gh_pages(path):

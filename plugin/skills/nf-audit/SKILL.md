@@ -5,16 +5,16 @@ description: Compare Linear with git and GitHub and list every drift of the Nano
 
 # Audit the record
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` (sections 2, 6 and 7) first if it is not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team; METHOD section 2 gives the branch pattern. The rules A1 to D3 are those of protocol section 7: check exactly those, no more.
+Read `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` (sections 2, 6 and 7) first if it is not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team; METHOD section 2 gives the branch pattern. The rules of protocol section 7 (A, P, K, T, S, Q, D): check exactly those, no more.
 
 ## Scope
 
-- **A ticket** (`nf-audit FOR-12`): rules K1 and T1 to T13 on that issue, and Q2 on the questions that block it.
-- **The team** (default): every rule, on the active project's tickets, on the tickets of any project that are `In Progress`, `In Review`, `Human` or `Problem`, on the triage, and on the decisions changed since the last project update, and on the projects and initiatives of the team with their updates, statuses and descriptions (P3 to P5). A ticket whose **Started** says `Branch: none, Linear only` has no branch nor pull request to find.
+- **A ticket** (`nf-audit FOR-12`): rules K1 and T1 to T13 on that issue, and Q2 on the questions that block it. **A spike**: K1, S1, S2 and the rules T as protocol section 7 applies them to spikes.
+- **The team** (default): every rule, on the active project's tickets, on the tickets of any project that are `In Progress`, `In Review`, `Human` or `Problem`, on the triage, and on the decisions changed since the last project update, and on the projects and initiatives of the team with their updates, statuses, descriptions and `Delivery` labels (P3 to P6), and on the team's spikes that are not `Canceled` (S1, S2). A ticket whose **Started** says `Branch: none, Linear only` has no branch nor pull request to find.
 
 ## What to read
 
-- Linear: `list_issues` (team, project, state, label), `get_issue` (with the fields `documents`, `relations`, `links`, `stateHistory`), `list_comments`, `get_document`, `get_project` (with `includeResources`, for the project's drive), `list_documents` (team, project, initiative), `list_projects`, `get_status_updates`, `list_issue_statuses`, `list_issue_labels`.
+- Linear: `list_issues` (team, project, state, label), `get_issue` (with the fields `documents`, `relations`, `links`, `stateHistory`), `list_comments`, `get_document`, `get_project` (with `includeResources`, for the project's drive), `list_documents` (team, project, initiative), `list_projects`, `get_status_updates`, `list_issue_statuses`, `list_issue_labels`, `list_project_labels`.
 - Git and GitHub: `git ls-remote --heads origin` for the branches; `gh api repos/{owner}/{repo}/pulls?state=all&head={owner}:{branch}` for each ticket's pull request; `gh api repos/{owner}/{repo}/commits/{sha}/check-runs` for CI.
 - The repository: its `AGENTS.md` has one Nanofactory section that names the workspace and the team, and nothing else of the method (rule A2).
 

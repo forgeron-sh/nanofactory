@@ -70,6 +70,22 @@ Time: 42 of 60 min. Cause: none.
      New tickets and Deliverables only when they have something to say. Write "2 sessions" after the minutes
      when there was more than one: "Time: 80 of 90 min, 2 sessions. Cause: infra." The sentence says CI green, red or pending. -->
 
+A spike's **Done** has no pull request. It gives the verdict in the sentence, the criteria as ✓ and ✗ lines, then:
+
+```text
+**Done**
+
+Signed verdicts let CI skip proved tasks, under two conditions: the trust policy is read from the base branch, and the lock is pruned per project.
+
+✓ Key computed without tools, under 500 ms (221 to 315 ms on 36 keys)
+✗ No defence catches every incomplete key (5 of 5 adversarial cases reproduce)
+
+Branch: spike/FOR-14-signed-verdicts, at 9e1f0a2
+Verdict: conditional. Conditions: FOR-31, FOR-32.
+Research: Research: signed verdicts let CI skip proved tasks
+Time: 85 of 90 min. Cause: none.
+```
+
 ## Merged
 
 **Merged**

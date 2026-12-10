@@ -28,12 +28,12 @@ Nanofactory is a work method for a repository built by an owner and agents. The 
 
 ## What it is
 
-- **The method**: [`METHOD.md`](plugin/reference/METHOD.md): the entities and how they map to Linear, the cycle, the bench, when to stop, the targeted review, the telemetry, orchestration and merging.
+- **The method**: [`METHOD.md`](plugin/reference/METHOD.md): the entities and how they map to Linear, the cycle, research (studies, spikes and benches), when to stop, the targeted review, the telemetry, orchestration and merging.
 - **The write protocol**: [`protocol.md`](plugin/reference/protocol.md): what the agent writes to Linear at each event, the shapes of comments, the order of writes with git, the moves only the owner makes, and the rules `nf-audit` checks.
-- **Checklists**: [ticket lint and end of ticket](plugin/reference/checklist.md).
+- **Checklists**: [ticket lint, end of ticket, spike lint](plugin/reference/checklist.md).
 - **Targeted review**: [when and how](plugin/reference/review.md), only for risky changes.
-- **Templates**: [the bodies of Linear descriptions and documents](plugin/reference/templates/): initiative, pitch, delivery, ticket, decision, bench, research, product, architecture, deliverable, delivery summary, comments and updates.
-- **Skills**: `nf-setup`, `nf-plan`, `nf-next`, `nf-run`, `nf-review`, `nf-decide`, `nf-bench`, `nf-orchestrate`, `nf-audit`, in [`plugin/skills/`](plugin/skills/).
+- **Templates**: [the bodies of Linear descriptions and documents](plugin/reference/templates/): initiative, pitch, delivery, ticket, decision, bench, spike, research, product, architecture, deliverable, delivery summary, comments and updates.
+- **Skills**: `nf-setup`, `nf-plan`, `nf-next`, `nf-run`, `nf-review`, `nf-decide`, `nf-bench`, `nf-spike`, `nf-orchestrate`, `nf-audit`, in [`plugin/skills/`](plugin/skills/).
 - **The plugin**: [`plugin/`](plugin/), a Claude Code plugin that holds all of the above; this repository is its marketplace. [Changelog](plugin/CHANGELOG.md), [migrations](plugin/reference/migrations.md).
 
 Why it looks like this: [`docs/analysis.md`](docs/analysis.md), a study of how Codebase, Minifactory and Stackforge were actually built.
@@ -47,7 +47,7 @@ claude plugin marketplace add forgeronsh/nanofactory
 claude plugin install nanofactory@nanofactory
 ```
 
-Then ask an agent "help me set up Nanofactory" (the skill `/nanofactory:nf-setup`): it looks at the repository and the workspace, asks only what it cannot find, shows its plan, and once you agree creates in Linear what is missing (the team, its statuses, the labels, eight views, the templates, the documents `Product` and `Architecture`) and writes the Nanofactory section of `AGENTS.md`. Nothing else of the method goes into the repository. A repository set up by a version older than 0.6.0 migrates first with the plugin at tag `v0.6.0` ([`plugin/reference/migrations.md`](plugin/reference/migrations.md)).
+Then ask an agent "help me set up Nanofactory" (the skill `/nanofactory:nf-setup`): it looks at the repository and the workspace, asks only what it cannot find, shows its plan, and once you agree creates in Linear what is missing (the team, its statuses, the labels, nine views, the templates, the documents `Product` and `Architecture`) and writes the Nanofactory section of `AGENTS.md`. Nothing else of the method goes into the repository. A repository set up by a version older than 0.6.0 migrates first with the plugin at tag `v0.6.0` ([`plugin/reference/migrations.md`](plugin/reference/migrations.md)).
 
 ## Work on this repository
 

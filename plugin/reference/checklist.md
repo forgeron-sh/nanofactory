@@ -7,7 +7,7 @@ Part of the `nanofactory` Claude Code plugin; the paths in this file are relativ
 Most blocked work in the repositories this method comes from was blocked by a defect of the contract, not of the code. Check each line; fix the ticket before it is worked.
 
 - [ ] It says what is wrong or wanted so that someone else could tell whether it is done, and how it serves the delivery.
-- [ ] It is in the project `In Progress` of the team.
+- [ ] It is in the team's active delivery, the `Foundation` or `Feature` project `In Progress`.
 - [ ] Its acceptance is written, and every check is a command or an observation that exists today in this repository (no command to be invented, no check that only works after the merge).
 - [ ] It fits in one pull request that a person reads in a few minutes; otherwise it is split into sub-issues, and those are the tickets made ready.
 - [ ] `Budget` is set, in minutes, and fits the work; more than two hours means two tickets.
@@ -34,3 +34,14 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] The work wrote no record of planning: no project, initiative, pitch, `Product` or `Architecture`, and edited no project or team document it did not create.
 - [ ] `nf-audit` on this ticket prints nothing.
 - [ ] The pull request names the ticket's identifier, and says what was verified and what was not.
+
+## C. Before a spike is `Todo`
+
+- [ ] It asks one question, in one sentence, and says the hypothesis it tests.
+- [ ] Its baseline is named: the status quo or an alternative, so that "change nothing" can be the answer.
+- [ ] Every criterion is a gate that passes or fails, or a measure with a metric and a threshold, and says how it is measured.
+- [ ] The protocol says what is built, on which data, how many runs, on which machine.
+- [ ] `Type` is `feasibility`, `measure` or `concept`, and `Budget` is set in minutes.
+- [ ] It belongs to a delivery of the team, usually a `Study`, and is *related to* what it feeds.
+- [ ] In `hitl` mode, the owner approved the criteria in a comment.
+- [ ] No other spike, bench or `Research:` document already answers the question.

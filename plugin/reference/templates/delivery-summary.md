@@ -3,6 +3,10 @@
 
 Each exit criterion, met or not, with its evidence.
 
+## Questions answered
+
+Only for a study: each question, its spike or bench, its verdict, its `Research` document, and the decisions or pitches it feeds.
+
 ## Deliverables
 
 The documents of this drive and where the others went.
@@ -13,7 +17,7 @@ Agent time against the budgets of its tickets (from the Time line of their Done 
 
 ## Left for later
 
-Tickets moved to the backlog, risks still open, the next delivery proposed.
+Tickets moved to the backlog, risks still open, the next delivery proposed. For a study: the `Feature` deliveries it proposes.
 
 ## Details
 

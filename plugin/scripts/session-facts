@@ -67,11 +67,20 @@ def names_ticket(text, ticket):
     return re.search(rf"(?<![A-Za-z0-9]){re.escape(ticket)}(?![0-9])", text) is not None
 
 
+def first_named(text, ticket):
+    """True when ticket is the first identifier the text names: a dependency is named after the ticket itself."""
+    match = re.search(r"(?<![A-Za-z0-9])[A-Z][A-Z0-9]*-[0-9]+(?![0-9])", text)
+    return match is not None and match.group(0) == ticket
+
+
 def find_transcript(ticket):
     root = Path(os.environ.get("SESSION_FACTS_PROJECTS") or Path.home() / ".claude" / "projects")
     paths = list(root.glob("*/*.jsonl")) + list(root.glob("*/*/subagents/*.jsonl"))
-    found = sorted((p for p in paths if names_ticket(first_user_text(p), ticket)),
-                   key=lambda p: p.stat().st_mtime, reverse=True)
+    firsts = {p: first_user_text(p) for p in paths}
+    found = [p for p in paths if names_ticket(firsts[p], ticket)]
+    # Transcripts that only name the ticket as a dependency are set aside when others open with it.
+    found = [p for p in found if first_named(firsts[p], ticket)] or found
+    found.sort(key=lambda p: p.stat().st_mtime, reverse=True)
     if not found:
         fail(f"no transcript under {root} has a first user message naming {ticket}; pass --transcript", 2)
     if len(found) > 1:

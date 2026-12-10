@@ -18,7 +18,7 @@ Run `./scripts/check` before every commit: the CI runs the same script, and the 
 ## Where things are
 
 - `plugin/` the plugin: `skills/`, `reference/`, `.claude-plugin/plugin.json`, `CHANGELOG.md`; `.claude-plugin/marketplace.json` makes this repository its marketplace.
-- `docs/` the architecture, and `analysis.md`, the study the method was designed from.
+- No `docs/`: the architecture, the study the method was designed from and every other record of the work are Linear documents of team `NF` (principle 10 of the method).
 - `.prototools` the pinned versions of the tools (proto); `scripts/setup` installs them and the git hooks.
 - `scripts/lint`, `scripts/test`, `scripts/build` the steps of the CI; `scripts/check` runs them all; `scripts/banner.py` redraws `assets/banner.svg` and `assets/banner.png`.
 - `.copier-answers.yml` the answers this repository was made from (`forgeronsh/template`, Copier). `copier update` brings the template's later versions; never edit the file by hand (skill `template`).
@@ -28,4 +28,5 @@ Run `./scripts/check` before every commit: the CI runs the same script, and the 
 The work of this repository lives in Linear with the Nanofactory method, from the Claude Code plugin `nanofactory@nanofactory` (`forgeronsh/nanofactory`).
 
 - Linear: workspace `forgeronsh`, team `NF`.
+- Git holds only code: every record of the work (research, reports, decisions, plans, product, architecture) is a Linear document or issue of the team, never a file in this repository.
 - Use the plugin's skills: `nf-run` to work a ticket, `nf-next`, `nf-plan`, `nf-decide`, `nf-bench`, `nf-review`, `nf-orchestrate`, `nf-audit`, `nf-setup`. Without the plugin, read `plugin/reference/METHOD.md` of `forgeronsh/nanofactory` before any work.

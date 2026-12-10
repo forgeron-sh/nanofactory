@@ -8,6 +8,7 @@ Git holds only code (Nanofactory NF-45). Every repository acts once: migration i
 
 - **Principle 10**: git holds code and the files that build, run or operate it; every record of the work (research, reports, decisions, plans, product and architecture) is a Linear document or issue, never a file in git, and no copy or index of one stays in the repository.
 - The `AGENTS.md` section says it; checklist B refuses a record of the work in a pull request; `nf-run`, `nf-spike` and `nf-bench` write their reports in Linear only, and files that are not text stay on the spike or bench branch, never on the default branch; `nf-setup` proposes moving existing records.
+- `writing.md` cites the study the method was designed from as a Linear document; this repository's `docs/` moved to Linear.
 
 ## 0.9.0
 

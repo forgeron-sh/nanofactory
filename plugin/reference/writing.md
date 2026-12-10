@@ -76,7 +76,7 @@ The sections are those of `templates/ticket.md`. What each must hold:
 - **Out of scope**: what a reasonable agent might do here and must not.
 - **Details**: `Budget`, `Scope` in words, `Areas`, `Decisions`, `From`.
 
-The defects that blocked work most often in the owner's repositories were defects of the contract, not of the code (nanofactory `docs/analysis.md`, codebase `work/archive/flow-log.md`). Check that the ticket has none of them:
+The defects that blocked work most often in the owner's repositories were defects of the contract, not of the code (the Nanofactory team's document "Research: How Codebase, Minifactory and Stackforge were built", codebase `work/archive/flow-log.md`). Check that the ticket has none of them:
 
 - a check that names a command, an option or a file that does not exist;
 - a check that can only pass after the merge (a release, a tag, a deploy);
@@ -124,7 +124,7 @@ A spike answers one question (METHOD section 5). Its title is that question, end
 
 Read on 2026-12-10.
 
-- The owner's repositories: nanofactory `docs/analysis.md`; codebase `work/archive/flow-log.md`, `work/archive/prompts/contract.md` and `work/decisions/DEC-0053`; minifactory `work/flow-log.md` and `work/missions/MIS-0005-store-hardening/mission.md`; stackforge `docs/reframing.md` section 5.2.
+- The owner's repositories: the Nanofactory team's document "Research: How Codebase, Minifactory and Stackforge were built"; codebase `work/archive/flow-log.md`, `work/archive/prompts/contract.md` and `work/decisions/DEC-0053`; minifactory `work/flow-log.md` and `work/missions/MIS-0005-store-hardening/mission.md`; stackforge `docs/reframing.md` section 5.2.
 - Linear Method, write issues not user stories and scope projects: <https://linear.app/method/write-issues-not-user-stories>, <https://linear.app/method/scope-projects>.
 - Shape Up, Ryan Singer: <https://basecamp.com/shapeup>, chapters 3, 6, 8, 12 and 14.
 - INVEST in good stories and SMART tasks, Bill Wake (2003): <https://xp123.com/invest-in-good-stories-and-smart-tasks/>.

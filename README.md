@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>A work method for agents, as a Claude Code plugin.</strong><br />
-  <sub>The work lives in Linear, the code in git.</sub>
+  <sub>The work lives in Linear; git holds only the code.</sub>
 </p>
 
 <p align="center">
@@ -15,9 +15,6 @@
 </p>
 
 <p align="center">
-  <a href="docs/analysis.md">Analysis</a> ·
-  <a href="docs/README.md">Docs</a> ·
-  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="SECURITY.md">Security</a>
 </p>
@@ -37,7 +34,7 @@ Nanofactory is a work method for a repository built by an owner and agents. The 
 - **Skills**: `nf-setup`, `nf-plan`, `nf-next`, `nf-run`, `nf-review`, `nf-decide`, `nf-bench`, `nf-spike`, `nf-orchestrate`, `nf-audit`, in [`plugin/skills/`](plugin/skills/).
 - **The plugin**: [`plugin/`](plugin/), a Claude Code plugin that holds all of the above; this repository is its marketplace. [Changelog](plugin/CHANGELOG.md), [migrations](plugin/reference/migrations.md).
 
-Why it looks like this: [`docs/analysis.md`](docs/analysis.md), a study of how Codebase, Minifactory and Stackforge were actually built.
+Why it looks like this: the Linear document "Research: How Codebase, Minifactory and Stackforge were built" of team `NF`, a study of how those repositories were actually built. This repository holds no documents of the work: product, architecture, research, decisions and plans are in Linear (principle 10 of the method).
 
 ## Install in a repository
 

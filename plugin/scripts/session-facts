@@ -19,9 +19,11 @@ import sys
 from pathlib import Path
 
 UNKNOWN = "unknown"
+# A signal that does not apply to this session (not one that could not be read): never counted as unknown.
+NOT_APPLICABLE = "n/a"
 # A longer interval between two records is a wait (CI, a person, a pause), not work (NF-75 point 4).
 IDLE_CAP_SECONDS = 300
-DOC_SUFFIXES = (".md", ".txt", ".json", ".yml", ".yaml", ".toml")
+DOC_SUFFIXES = (".md", ".txt", ".json", ".yml", ".yaml", ".toml", ".html")
 TEMPLATE_BY_TYPE = {"feat": "feature.md", "fix": "fix.md", "docs": "docs.md", "chore": "chore.md",
                     "refactor": "refactor.md"}
 
@@ -175,7 +177,8 @@ def measure(path, idle_cap=IDLE_CAP_SECONDS):
         "errors": len(errors),
         "retries": retries,
         "refusals": refusals if saw_decision else None,
-        "compactions": compactions if saw_system or compactions else None,
+        "compactions": compactions if saw_system or compactions else (
+            NOT_APPLICABLE if "subagents" in Path(path).parts else None),
     }
 
 
@@ -255,7 +258,7 @@ def pull_facts(repo, number, areas):
             first_code = index
     ci_line = f"{len(commits)} commits, {failed if seen_ci else UNKNOWN} with a failed ci-ok"
     if first_code is None and first_test is None:
-        order = UNKNOWN
+        order = NOT_APPLICABLE
     elif first_code is None:
         order = "yes"
     else:

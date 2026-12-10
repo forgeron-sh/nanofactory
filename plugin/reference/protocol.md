@@ -130,7 +130,7 @@ Each rule has an identifier, used in the **Audit fix** comment and in the audit'
 | P6 | A project of the team has no `Delivery` label, or more than one; or the team has more than one `Foundation` | report |
 | P7 | A project `In Progress` without a start date and a target date, or `Planned` without a target date; or an initiative `Planned` or `Active` without a target date; or a target date passed while the project or initiative is open and has no update since | report |
 | K1 | An issue has no `Kind` label, or two | report |
-| T1 | A ticket is `Todo` or later without a project, without the `Budget` and `Scope` of its details, or without an acceptance | report |
+| T1 | A ticket is `Todo` or later without a project while it is not a one-shot fix (kind `Defect` or `Debt`, `Budget` of 30 minutes or less, no review label: METHOD section 3), without the `Budget` and `Scope` of its details, or without an acceptance | report |
 | T2 | A ticket's branch exists on `origin` and the ticket is `Backlog` or `Todo` | report (a claim not recorded) |
 | T3 | A ticket is `In Progress`, `In Review`, `Human` or `Problem` without **Started**, or without its branch on `origin` while its **Started** does not say `Branch: none, Linear only`; or it is `In Progress` and its last agent comment is **Handed over** without **Resumed** after it | report |
 | T4 | A ticket is `Human` and its last agent comment is not **Blocked**, or `Problem` and it is not **Handed over** | report |

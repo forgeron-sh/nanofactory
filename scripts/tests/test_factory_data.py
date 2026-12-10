@@ -316,7 +316,7 @@ class Productivity(Base):
         snap = base()
         snap["calendar"]["time_zone"] = "Pacific/Auckland"  # 2026-11-02T12:00Z is already the 3rd there
         days = self.daily(self.build(snap))
-        self.assertEqual(days["2026-11-03"]["points"], 4 + 6)
+        self.assertEqual((days["2026-11-03"]["points"], days["2026-11-02"]["points"]), (4, 0))
 
     def test_a_day_not_worked_is_left_out(self):
         snap = base()
@@ -757,7 +757,7 @@ class Inputs(Base):
     def test_a_snapshot_without_sessions_or_milestones_still_builds(self):
         snap = tv.snapshot([tk("AAA-1", "Done", 3, "2026-12-08T10:00:00Z")], projects=[ts.dated(P1)])
         data = self.build(snap, "--no-github", repo=None)
-        self.assertEqual(data["productivity"]["daily"], [])
+        self.assertEqual([d["productivity"] for d in data["productivity"]["daily"]], [None])  # points, no agent time
         self.assertIsNone(data["productivity"]["planning"]["value"])
         self.assertEqual(data["milestones"]["deliveries"], [])
 

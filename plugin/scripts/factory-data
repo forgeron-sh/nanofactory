@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Build the versioned data of the cycle reports from a planning snapshot and from GitHub.
+"""Build the versioned data of the factory's reports from a planning snapshot and from GitHub.
 
 Reads the planning snapshot (protocol.md, The planning snapshot), reuses the readers and the figures of the
 sibling scripts `velocity` and `schedule`, adds from GitHub the pull requests merged and the workflow runs
-on main per day (`gh api`, as `session-facts` does), and prints one JSON document (NF-92 points 2, 4, 5, 7
-and 9): the cycles with their productivity and the planning productivity, the milestones of each delivery
-with their points and what each waits for, the projects with the agent hours per working day they need,
-the cycle in progress against its kick-off order, the health of the factory over 15 days, the positions of
-`schedule`, and the source and date of every section. The version holds the time of the build and a
-fingerprint: the first 12 hex digits of the SHA-256 of the document without its `version`, serialised with
-sorted keys, so the same inputs give the same fingerprint at any time. Nothing here writes to Linear or to
-GitHub, and no figure of a report is computed anywhere else. With `--no-github` the GitHub part is a gap,
-marked as such. Standard library plus `gh api`.
+on main per day (`gh api`, as `session-facts` does), and prints one JSON document (NF-100, which amends
+NF-92): the productivity per working day and the planning productivity, the milestones of each delivery
+with their outcome, done criterion, target date, points and what each waits for, the projects with the
+agent hours per working day they need, the health of the last 15 days, the positions of `schedule`, and the
+source and date of every section. The version holds the time of the build and a fingerprint: the first 12
+hex digits of the SHA-256 of the document without its `version`, serialised with sorted keys, so the same
+inputs give the same fingerprint at any time. Nothing here writes to Linear or to GitHub, and no figure of
+a report is computed anywhere else. With `--no-github` the GitHub part is a gap, marked as such. Standard
+library plus `gh api`.
 Exit codes: 0 written, 1 the snapshot cannot be read or GitHub cannot be reached, 2 the snapshot or the
 arguments are invalid.
 """
@@ -22,8 +22,10 @@ import hashlib
 import importlib.machinery
 import importlib.util
 import json
+import collections
 import math
 import os
+import re
 import statistics
 import subprocess
 import sys
@@ -48,8 +50,9 @@ FINGERPRINT_DIGITS = 12
 DEFAULT_WINDOW_DAYS = 30
 PAGE_SIZE = 100
 HEALTH_DAYS = 15
-PLANNING_CYCLES = 15
-PLANNING_MIN_CYCLES = 3
+PLANNING_DAYS = 15
+PLANNING_MIN_DAYS = 3
+DAILY_LISTED_DAYS = 45
 MILESTONE_CAP = 20
 HOUR = 3600.0
 DONE = VELOCITY.DONE
@@ -59,8 +62,7 @@ DEBT_KINDS = ("Debt", "Defect")
 TOKEN_KINDS = ("input", "output", "cache_read", "cache_creation")
 NOT_MEASURED = "not measured"
 # The sections of the document that hold figures: each carries its source and date in `sources`.
-SECTIONS = ("cycles", "milestones", "projects", "current", "health", "positions", "calibration", "github")
-OPTIONAL_SECTIONS = ("current",)
+SECTIONS = ("productivity", "milestones", "projects", "health", "positions", "calibration", "github")
 META = {"format", "version", "as_of", "time_zone", "sources"}
 SNAPSHOT_SOURCE = "planning snapshot (protocol.md, The planning snapshot)"
 
@@ -68,13 +70,11 @@ SNAPSHOT_SOURCE = "planning snapshot (protocol.md, The planning snapshot)"
 # planning snapshot, lists each of them: a test compares the two. A read of anything else goes through
 # `get` and fails.
 READS = {
-    "snapshot": ("at", "cycles", "sessions", "calibration"),
+    "snapshot": ("sessions", "calibration"),
     "tickets": ("blocked_by", "created_at", "review_rounds"),
     "projects": ("depends_on", "milestones"),
-    "projects.milestones": ("name", "order", "tickets"),
-    "cycles": ("number", "team", "start", "length_hours", "budget_hours", "closed_at", "milestones"),
-    "cycles.milestones": ("project", "name", "tickets"),
-    "sessions": ("start", "team", "ticket", "model", "active_seconds", "tokens"),
+    "projects.milestones": ("name", "order", "tickets", "description", "target_date"),
+    "sessions": ("start", "model", "active_seconds", "tokens"),
     "sessions.tokens": TOKEN_KINDS,
     "calibration": ("version", "currency", "prices"),
     "calibration.prices": ("model",) + TOKEN_KINDS,
@@ -93,7 +93,7 @@ class GitHubUnavailable(Exception):
 
 def get(obj, kind, name):
     if name not in READS[kind]:
-        raise AssertionError(f"cycle-data reads {kind}.{name}, which READS does not list")
+        raise AssertionError(f"factory-data reads {kind}.{name}, which READS does not list")
     ACCESSED.add(f"{kind}.{name}")
     return obj.get(name)
 
@@ -138,6 +138,21 @@ def read_moment(obj, kind, name, where, required=False):
     if value is None and not required:
         return None
     return VELOCITY.as_timestamp(value, f"{where}.{name}")
+
+
+def read_date(obj, kind, name, where):
+    value = get(obj, kind, name)
+    return None if value is None else VELOCITY.as_date(value, f"{where}.{name}")
+
+
+OUTCOME = re.compile(r"^\s*[-*]\s*Outcome:[ \t]*(.*?)[ \t]*$", re.M)
+DONE_WHEN = re.compile(r"^\s*[-*]\s*Done when:[ \t]*(.*?)[ \t]*$", re.M)
+
+
+def described(description, pattern):
+    """The text of the first `- Outcome:` or `- Done when:` line of a milestone's description."""
+    found = pattern.search(description or "")
+    return found.group(1) or None if found else None
 
 
 def read_ticket_ids(obj, kind, name, where, known):
@@ -197,44 +212,13 @@ def read_projects(snapshot, tickets):
                 "name": read_text(raw, "projects.milestones", "name", at),
                 "order": read_number(raw, "projects.milestones", "order", at, required=True),
                 "tickets": read_ticket_ids(raw, "projects.milestones", "tickets", at, tickets),
+                "description": read_text(raw, "projects.milestones", "description", at, required=False),
+                "target_date": read_date(raw, "projects.milestones", "target_date", at),
             })
+            milestones[-1]["outcome"] = described(milestones[-1]["description"], OUTCOME)
+            milestones[-1]["done_criterion"] = described(milestones[-1]["description"], DONE_WHEN)
         project["milestones"] = sorted(milestones, key=lambda m: (m["order"], m["name"]))
     return projects
-
-
-def read_cycles(snapshot, tickets):
-    cycles = []
-    for position, item in enumerate(read_objects(snapshot, "snapshot", "cycles", "snapshot")):
-        where = f"cycles[{position}]"
-        number = get(item, "cycles", "number")
-        if isinstance(number, bool) or not isinstance(number, int) or number < 1:
-            raise Invalid(f"{where}.number: expected a whole number from 1")
-        cycle = {
-            "number": number,
-            "team": read_text(item, "cycles", "team", where),
-            "start": read_moment(item, "cycles", "start", where, required=True),
-            "length_hours": read_number(item, "cycles", "length_hours", where, required=True, minimum=0.0),
-            "budget_hours": read_number(item, "cycles", "budget_hours", where, required=True),
-            "closed_at": read_moment(item, "cycles", "closed_at", where),
-            "milestones": [],
-        }
-        if cycle["length_hours"] <= 0:
-            raise Invalid(f"{where}.length_hours: expected a number above 0")
-        if cycle["closed_at"] is not None and cycle["closed_at"] < cycle["start"]:
-            raise Invalid(f"{where}.closed_at: before the start")
-        for index, raw in enumerate(read_objects(item, "cycles", "milestones", where)):
-            at = f"{where}.milestones[{index}]"
-            cycle["milestones"].append({
-                "project": read_text(raw, "cycles.milestones", "project", at),
-                "name": read_text(raw, "cycles.milestones", "name", at),
-                "tickets": read_ticket_ids(raw, "cycles.milestones", "tickets", at, tickets),
-            })
-        cycles.append(cycle)
-    open_teams = [c["team"] for c in cycles if c["closed_at"] is None]
-    for team in sorted(set(open_teams)):
-        if open_teams.count(team) > 1:
-            raise Invalid(f"cycles: two cycles of team {team} are open, cycles of a team overlap")
-    return sorted(cycles, key=lambda c: (c["start"], c["number"]))
 
 
 def read_sessions(snapshot):
@@ -250,8 +234,6 @@ def read_sessions(snapshot):
                       for k in TOKEN_KINDS}
         sessions.append({
             "start": read_moment(item, "sessions", "start", where, required=True),
-            "team": read_text(item, "sessions", "team", where, required=False),
-            "ticket": read_text(item, "sessions", "ticket", where, required=False),
             "model": read_text(item, "sessions", "model", where, required=False),
             "active_seconds": read_number(item, "sessions", "active_seconds", where),
             "tokens": tokens,
@@ -269,38 +251,23 @@ def ratio(top, bottom):
     return None if not bottom else top / bottom
 
 
-def hours_between(start, end):
-    return (end - start).total_seconds() / HOUR
-
-
 def is_work(ticket):
     return ticket["kind"] in VELOCITY.WORK_KINDS
 
 
-def closed_points(tickets, start, end, team=None, inclusive_end=False):
-    """The planned points of the work tickets Done with a completion in [start, end)."""
-    found = []
+def daily_figures(tickets, sessions, zone, calendar, as_of):
+    """Per working day up to `as_of`, the planned points of the work tickets closed Done that day and the
+    agent hours of the sessions that started that day; a day not worked is left out, as `velocity` does."""
+    points, hours = collections.defaultdict(list), collections.defaultdict(list)
     for ticket in tickets.values():
-        moment = ticket["completed_at"]
-        if not (is_work(ticket) and ticket["status"] == DONE and ticket["planned_points"] is not None and moment):
-            continue
-        if team is not None and ticket["team"] != team:
-            continue
-        if start <= moment and (moment <= end if inclusive_end else moment < end):
-            found.append(ticket["planned_points"])
-    return math.fsum(found)
-
-
-def session_hours(sessions, start, end, team=None, inclusive_end=False):
-    found = []
+        if (is_work(ticket) and ticket["status"] == DONE and ticket["planned_points"] is not None
+                and ticket["completed_at"]):
+            points[ticket["completed_at"].astimezone(zone).date()].append(ticket["planned_points"])
     for session in sessions:
-        if session["active_seconds"] is None:
-            continue
-        if team is not None and session["team"] not in (None, team):
-            continue
-        if start <= session["start"] and (session["start"] <= end if inclusive_end else session["start"] < end):
-            found.append(session["active_seconds"] / HOUR)
-    return math.fsum(found)
+        if session["active_seconds"] is not None:
+            hours[session["start"].astimezone(zone).date()].append(session["active_seconds"] / HOUR)
+    days = sorted(d for d in set(points) | set(hours) if d <= as_of and VELOCITY.worked(d, calendar))
+    return {d: (math.fsum(points[d]), math.fsum(hours[d])) for d in days}
 
 
 def day_bounds(day, zone):
@@ -319,42 +286,34 @@ def trend(series):
     return "flat" if abs(slope) < 1e-9 else "up" if slope > 0 else "down"
 
 
-# Cycles ----------------------------------------------------------------------------------------
+# Productivity ----------------------------------------------------------------------------------
 
-def delivered(cycle, tickets):
-    """True when every ticket of the order's milestones was Done by the close; none without milestones."""
-    ids = [i for m in cycle["milestones"] for i in m["tickets"]]
-    if not ids or cycle["closed_at"] is None:
-        return None
-    return all(tickets[i]["status"] == DONE and tickets[i]["completed_at"] is not None
-               and tickets[i]["completed_at"] <= cycle["closed_at"] for i in ids)
-
-
-def cycles_section(cycles, tickets, sessions):
-    past = []
-    for cycle in cycles:
-        if cycle["closed_at"] is None:
-            continue
-        points = closed_points(tickets, cycle["start"], cycle["closed_at"], cycle["team"])
-        hours = session_hours(sessions, cycle["start"], cycle["closed_at"], cycle["team"])
-        past.append({"number": cycle["number"], "team": cycle["team"], "start": zulu(cycle["start"]),
-                     "end": zulu(cycle["closed_at"]), "length_hours": cycle["length_hours"],
-                     "budget_hours": cycle["budget_hours"], "points": points, "agent_hours": hours,
-                     "productivity": ratio(points, hours), "delivered": delivered(cycle, tickets)})
-    counted = [c["productivity"] for c in past if c["points"] > 0 and c["agent_hours"] > 0][-PLANNING_CYCLES:]
-    planning = {"window_cycles": PLANNING_CYCLES, "cycles": len(counted),
-                "provisional": len(counted) < PLANNING_MIN_CYCLES,
-                "value": None, "q1": None, "q3": None, "label": "not estimable"}
+def productivity_section(figures, as_of):
+    first = as_of - datetime.timedelta(days=DAILY_LISTED_DAYS - 1)
+    daily = [{"day": d.isoformat(), "points": p, "agent_hours": h, "productivity": ratio(p, h)}
+             for d, (p, h) in figures.items() if d >= first]
+    counted = [(d, p / h) for d, (p, h) in figures.items() if p > 0 and h > 0][-PLANNING_DAYS:]
+    values = [v for _, v in counted]
+    planning = {"window_days": PLANNING_DAYS, "days": len(counted), "provisional": len(counted) < PLANNING_MIN_DAYS,
+                "value": None, "q1": None, "q3": None, "label": "not estimable",
+                "first_day": counted[0][0].isoformat() if counted else None}
     if counted:
-        planning.update(value=statistics.median(counted), q1=VELOCITY.percentile(counted, 0.25),
-                        q3=VELOCITY.percentile(counted, 0.75),
+        planning.update(value=statistics.median(values), q1=VELOCITY.percentile(values, 0.25),
+                        q3=VELOCITY.percentile(values, 0.75),
                         label="provisional" if planning["provisional"] else "measured")
-    return {"past": past, "planning": planning}
+    return {"daily": daily, "planning": planning}
 
 
 # Milestones --------------------------------------------------------------------------------------
 
-def milestones_section(projects, tickets):
+def completion(rows):
+    """When the last of the tickets was completed, once all are Done; none for a milestone without tickets."""
+    if not rows or any(t["status"] != DONE or t["completed_at"] is None for t in rows):
+        return None
+    return max(t["completed_at"] for t in rows)
+
+
+def milestones_section(projects, tickets, planning, as_of, calendar):
     owner = {}
     for project in projects:
         for milestone in project["milestones"]:
@@ -392,15 +351,25 @@ def milestones_section(projects, tickets):
                        "met": status.get(dep) == "Completed"} for dep in project["depends_on"]]
             rows = [tickets[i] for i in milestone["tickets"]]
             points = math.fsum(t["planned_points"] or 0 for t in rows)
-            to_estimate = any(t["planned_points"] is None for t in rows)
-            over_cap = points > MILESTONE_CAP
-            available = not done[key] and all(w["met"] for w in waits)
+            left = [t for t in rows if t["status"] not in CLOSED_TICKET]
+            remaining = math.fsum(t["planned_points"] or 0 for t in left)
+            target = milestone["target_date"]
+            days = SCHEDULE.count_worked(as_of, target, calendar) if target and not done[key] else None
+            needed = remaining / planning["value"] if planning["value"] else None
+            completed = completion(rows)
             entries.append({
-                "project": pid, "name": milestone["name"], "order": milestone["order"], "points": points,
+                "project": pid, "name": milestone["name"], "order": milestone["order"],
+                "outcome": milestone["outcome"], "done_criterion": milestone["done_criterion"],
+                "target_date": target.isoformat() if target else None, "points": points,
                 "tickets": [{"identifier": t["identifier"], "planned_points": t["planned_points"],
                              "status": t["status"]} for t in rows],
-                "to_estimate": to_estimate, "over_cap": over_cap, "done": done[key], "waits_for": waits,
-                "available": available, "takeable": available and bool(rows) and not to_estimate and not over_cap,
+                "to_estimate": any(t["planned_points"] is None for t in rows),
+                "over_cap": points > MILESTONE_CAP, "done": done[key],
+                "completed_at": zulu(completed) if completed else None, "waits_for": waits,
+                "available": not done[key] and all(w["met"] for w in waits),
+                "remaining_points": remaining, "working_days": days, "hours_needed": needed,
+                "hours_per_working_day": needed / days if needed is not None and days else None,
+                "overdue": bool(target) and target < as_of and not done[key],
             })
             previous = milestone["name"]
         deliveries.append({"project": pid, "milestones": entries})
@@ -433,47 +402,6 @@ def projects_section(projects, tickets, planning, as_of, calendar):
             "productivity_used": productivity,
         })
     return rows
-
-
-# The cycle in progress -----------------------------------------------------------------------------
-
-def current_section(cycles, tickets, sessions, now):
-    open_cycles = [c for c in cycles if c["closed_at"] is None]
-    if not open_cycles:
-        return None
-    cycle = open_cycles[-1]
-    length = cycle["length_hours"]
-    end = cycle["start"] + datetime.timedelta(hours=length)
-    elapsed = min(max(hours_between(cycle["start"], now), 0.0), length)
-    share = elapsed / length
-    used = session_hours(sessions, cycle["start"], now, cycle["team"], inclusive_end=True)
-    milestones, running, aimed, done_points = [], 0.0, 0.0, 0.0
-    for raw in cycle["milestones"]:
-        rows = [tickets[i] for i in raw["tickets"]]
-        points = math.fsum(t["planned_points"] or 0 for t in rows)
-        got = math.fsum(t["planned_points"] or 0 for t in rows if t["status"] == DONE
-                        and (t["completed_at"] is None or t["completed_at"] >= cycle["start"]))
-        aimed, done_points, running = aimed + points, done_points + got, running + points
-        milestones.append({"project": raw["project"], "name": raw["name"], "points": points,
-                           "points_done": got, "done": bool(rows) and all(t["status"] == DONE for t in rows),
-                           "cumulative_points": running})
-    projection = done_points / share if share > 0 else None
-    for m in milestones:
-        m["at_risk"] = None if projection is None else (not m["done"] and m["cumulative_points"] > projection)
-    remaining_hours = length - elapsed
-    return {
-        "number": cycle["number"], "team": cycle["team"], "start": zulu(cycle["start"]), "end": zulu(end),
-        "as_of_time": zulu(now), "length_hours": length, "budget_hours": cycle["budget_hours"],
-        "elapsed_hours": elapsed, "elapsed_share": share, "agent_hours_used": used,
-        "budget_used": ratio(used, cycle["budget_hours"]),
-        "points_aimed": aimed, "points_done": done_points,
-        "productivity_so_far": ratio(closed_points(tickets, cycle["start"], now, cycle["team"], True), used),
-        "projection_points": projection,
-        "pace_now": ratio(done_points, elapsed),
-        "pace_needed": max(aimed - done_points, 0.0) / remaining_hours if remaining_hours > 0 else None,
-        "milestones": milestones,
-        "milestones_at_risk": [{"project": m["project"], "name": m["name"]} for m in milestones if m["at_risk"]],
-    }
 
 
 # Health --------------------------------------------------------------------------------------------
@@ -509,7 +437,7 @@ def bill_section(window_sessions, calibration):
             "sessions_without_tokens": without}
 
 
-def health_section(as_of, zone, tickets, cycles, sessions, calibration, github, planning):
+def health_section(as_of, zone, tickets, projects, figures, sessions, calibration, github, planning):
     days = [as_of - datetime.timedelta(days=HEALTH_DAYS - 1 - i) for i in range(HEALTH_DAYS)]
     first, last = day_bounds(days[0], zone)[0], day_bounds(days[-1], zone)[1]
     by_day = {d: day_bounds(d, zone) for d in days}
@@ -522,12 +450,10 @@ def health_section(as_of, zone, tickets, cycles, sessions, calibration, github, 
     window_sessions = [s for s in sessions if first <= s["start"] < last]
 
     def points_on(day):
-        return math.fsum(t["planned_points"] for t in work_done if t["planned_points"] is not None
-                         and in_day(t["completed_at"], day))
+        return figures.get(day, (0.0, 0.0))[0]
 
     def hours_on(day):
-        return math.fsum(s["active_seconds"] / HOUR for s in window_sessions
-                         if s["active_seconds"] is not None and in_day(s["start"], day))
+        return figures.get(day, (0.0, 0.0))[1]
 
     def series(values):
         return [{"day": d.isoformat(), "value": values(d)} for d in days]
@@ -536,17 +462,29 @@ def health_section(as_of, zone, tickets, cycles, sessions, calibration, github, 
     total_hours = math.fsum(hours_on(d) for d in days)
     productivity = series(lambda d: ratio(points_on(d), hours_on(d)))
 
-    closed = [c for c in cycles if c["closed_at"] is not None and delivered(c, tickets) is not None]
+    facts = [{"completed_at": completion([tickets[i] for i in m["tickets"]]), "target": m["target_date"]}
+             for p in projects if p["status"] != "Canceled" for m in p["milestones"]]
 
-    def held_on(day):
-        pool = [delivered(c, tickets) for c in closed
-                if days[0] <= c["closed_at"].astimezone(zone).date() <= day]
-        return ratio(sum(pool), len(pool))
+    def objectives_on(day):
+        """Milestones completed in the 15 days ending on `day`, and those whose target date fell in them and
+        are not completed; held are the ones completed on or before their target date."""
+        low = day - datetime.timedelta(days=HEALTH_DAYS - 1)
+        counts = {"on_time": 0, "completed": 0, "open_past_target": 0, "without_target_date": 0}
+        for fact in facts:
+            when = fact["completed_at"].astimezone(zone).date() if fact["completed_at"] else None
+            if when is not None and when <= day:
+                if when >= low:
+                    counts["completed"] += 1
+                    if fact["target"] is None:
+                        counts["without_target_date"] += 1
+                    elif when <= fact["target"]:
+                        counts["on_time"] += 1
+            elif fact["target"] is not None and low <= fact["target"] <= day:
+                counts["open_past_target"] += 1
+        total = counts["completed"] + counts["open_past_target"]
+        return {**counts, "milestones": total, "value": ratio(counts["on_time"], total)}
 
-    window_cycles = [delivered(c, tickets) for c in closed
-                     if days[0] <= c["closed_at"].astimezone(zone).date() <= days[-1]]
-    held = {"value": ratio(sum(window_cycles), len(window_cycles)), "unit": "share", "cycles": len(window_cycles),
-            "series": series(held_on)}
+    held = {**objectives_on(days[-1]), "unit": "share", "series": series(lambda d: objectives_on(d)["value"])}
 
     if github["status"] == "read":
         rows = {r["day"]: r for r in github["ci_runs_on_main_per_day"]}
@@ -615,8 +553,9 @@ def health_section(as_of, zone, tickets, cycles, sessions, calibration, github, 
     present = [v for v in parts.values() if v is not None]
     gauges = {
         "objectives_held": {"value": held["value"],
-                            "formula": "share of the cycles closed in the window whose milestones were all "
-                                       "delivered"},
+                            "formula": "milestones completed in the window on or before their target date, over "
+                                       "those completed in it and those whose target date fell in it without "
+                                       "being completed"},
         "pace": {"value": pace,
                  "formula": "the window's productivity over the planning productivity, at most 1"},
         "debt": {"value": debt,
@@ -634,7 +573,7 @@ def health_section(as_of, zone, tickets, cycles, sessions, calibration, github, 
 # GitHub ----------------------------------------------------------------------------------------
 
 def gh(path):
-    command = os.environ.get("CYCLE_DATA_GH", "gh")
+    command = os.environ.get("FACTORY_DATA_GH", "gh")
     try:
         proc = subprocess.run([command, "api", path], capture_output=True, text=True, check=False)
     except OSError:
@@ -732,16 +671,17 @@ def github_section(repo, as_of, zone, zone_name, days, enabled):
 
 # The document ----------------------------------------------------------------------------------
 
-def sources(as_of, repo, days, github, has_current):
+def sources(as_of, repo, days, github):
     snap = lambda scope: {"source": SNAPSHOT_SOURCE, "date": as_of, "scope": scope}
     computed = lambda scripts, scope: {"source": f"plugin/scripts/{scripts} on the planning snapshot",
                                        "date": as_of, "scope": scope}
     gap = "; not read, a gap" if github["status"] == "gap" else ""
-    listed = {
-        "cycles": snap("the Cycles records, the Sessions rows (active time) and the tickets closed Done in each "
-                       "cycle; the planning productivity is the median of the last 15 cycles with a closed ticket"),
-        "milestones": snap("project milestones with their tickets, planned points, relations (blocked by) and "
-                           "project dependencies"),
+    return {
+        "productivity": snap("per working day, the planned points of the work tickets closed Done and the active "
+                             "time of the sessions that started that day; the planning productivity is the median "
+                             "of the last 15 working days with a closed ticket"),
+        "milestones": snap("project milestones with their description, target date, tickets, planned points, "
+                           "relations (blocked by) and project dependencies"),
         "projects": snap("open projects with their dependencies and target dates; hours per working day at the "
                          "planning productivity and the working calendar"),
         "health": {"source": f"{SNAPSHOT_SOURCE} and gh api repos/{repo}/actions/runs (main)" if repo
@@ -757,17 +697,12 @@ def sources(as_of, repo, days, github, has_current):
                    "scope": f"pull requests merged and workflow runs on main per day over the {days} days "
                             f"ending on {as_of}, in the calendar's time zone" + gap},
     }
-    if has_current:
-        listed["current"] = snap("the cycle in progress, its kick-off order, the tickets and the Sessions rows "
-                                 "since its start")
-    return listed
 
 
 def check_sources(document):
     """No section of figures without its source and date; no section outside the list."""
     figures = set(document) - META
-    required = set(SECTIONS) - set(OPTIONAL_SECTIONS)
-    if not required <= figures or not figures <= set(SECTIONS):
+    if figures != set(SECTIONS):
         raise Invalid("sections: the document holds " + ", ".join(sorted(figures ^ set(SECTIONS))) +
                       " beside the listed ones")
     listed = document.get("sources")
@@ -794,32 +729,27 @@ def build(snapshot, repo, days, use_github, built):
     zone = calendar["zone"]
     tickets = read_tickets(snapshot)
     projects = read_projects(snapshot, tickets)
-    cycles = read_cycles(snapshot, tickets)
     sessions = read_sessions(snapshot)
     calibration = read_calibration(snapshot)
-    at = read_moment(snapshot, "snapshot", "at", "snapshot")
-    now = at or day_bounds(as_of + datetime.timedelta(days=1), zone)[0] - datetime.timedelta(seconds=1)
 
     github = github_section(repo, as_of, zone, positions["time_zone"], days, use_github)
-    cycle_data = cycles_section(cycles, tickets, sessions)
-    current = current_section(cycles, tickets, sessions, now)
+    figures = daily_figures(tickets, sessions, zone, calendar, as_of)
+    productivity = productivity_section(figures, as_of)
+    planning = productivity["planning"]
     content = {
         "format": FORMAT,
         "as_of": positions["as_of"],
         "time_zone": positions["time_zone"],
-        "cycles": cycle_data,
-        "milestones": milestones_section(projects, tickets),
-        "projects": projects_section(projects, tickets, cycle_data["planning"], as_of, calendar),
-        "health": health_section(as_of, zone, tickets, cycles, sessions, calibration, github,
-                                 cycle_data["planning"]),
+        "productivity": productivity,
+        "milestones": milestones_section(projects, tickets, planning, as_of, calendar),
+        "projects": projects_section(projects, tickets, planning, as_of, calendar),
+        "health": health_section(as_of, zone, tickets, projects, figures, sessions, calibration, github, planning),
         "positions": positions["positions"],
         "calibration": {"version": calibration["version"], "currency": calibration["currency"],
                         "prices": [{"model": m, **calibration["prices"][m]} for m in sorted(calibration["prices"])]},
         "github": github,
-        "sources": sources(positions["as_of"], repo, days, github, current is not None),
+        "sources": sources(positions["as_of"], repo, days, github),
     }
-    if current is not None:
-        content["current"] = current
     content = VELOCITY.rounded(content)
     check_sources(content)
     return {**content, "version": {"built": built, "fingerprint": fingerprint(content)}}
@@ -842,19 +772,19 @@ def main(argv=None):
         with open(args.snapshot, encoding="utf-8") as handle:
             snapshot = json.load(handle)
     except OSError as error:
-        print(f"cycle-data: cannot read the snapshot: {error.strerror}", file=sys.stderr)
+        print(f"factory-data: cannot read the snapshot: {error.strerror}", file=sys.stderr)
         return 1
     except ValueError as error:
-        print(f"cycle-data: the snapshot is not JSON: {error}", file=sys.stderr)
+        print(f"factory-data: the snapshot is not JSON: {error}", file=sys.stderr)
         return 2
     built = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     try:
         document = build(snapshot, args.repo, args.days, not args.no_github, built)
     except Invalid as error:
-        print(f"cycle-data: invalid snapshot, {error}", file=sys.stderr)
+        print(f"factory-data: invalid snapshot, {error}", file=sys.stderr)
         return 2
     except GitHubUnavailable as error:
-        print(f"cycle-data: {error} (--no-github builds the data without it)", file=sys.stderr)
+        print(f"factory-data: {error} (--no-github builds the data without it)", file=sys.stderr)
         return 1
     text = json.dumps(document, indent=2, sort_keys=True, ensure_ascii=False)
     if args.output:
@@ -863,7 +793,7 @@ def main(argv=None):
             with open(args.output, "w", encoding="utf-8") as handle:
                 handle.write(text + "\n")
         except OSError as error:
-            print(f"cycle-data: cannot write the output: {error.strerror}", file=sys.stderr)
+            print(f"factory-data: cannot write the output: {error.strerror}", file=sys.stderr)
             return 1
     else:
         print(text)

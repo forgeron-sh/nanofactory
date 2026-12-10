@@ -8,6 +8,6 @@ cd "$(dirname "$0")/.."
 # plugin/scripts/session-facts, on synthetic transcripts and a stub gh: no network, no real transcript;
 # plugin/scripts/ticket-points, on synthetic Sessions rows;
 # plugin/scripts/velocity and plugin/scripts/schedule, on synthetic planning snapshots;
-# plugin/scripts/cycle-data, on synthetic snapshots and a stub gh.
+# plugin/scripts/factory-data, on synthetic snapshots and a stub gh.
 python3 -m unittest discover -s scripts/tests -p "test_*.py"
 echo "test: ok"

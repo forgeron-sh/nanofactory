@@ -2,6 +2,14 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.9.0
+
+Every level of work is written and sized by rules (Nanofactory NF-41). No migration: nothing to create in Linear, and existing records are not rewritten.
+
+- **A writing guide**, [`reference/writing.md`](reference/writing.md), read before writing a ticket, a decision, a spike, a delivery or an initiative: altitude (each level carries only its own content), what and why rather than how, no open question in a ready unit, titles that state the outcome, fixed time and variable scope, with its sources.
+- **The ticket is one concern**, judged by the split test: if a reviewer could accept one part of the pull request and refuse another, they are two tickets. One to six pass-or-fail checks, a budget of 60 minutes by default, signals of a second concern, splitting patterns, never below a reviewable unit, review findings never bundled, and the defects of a contract to avoid. Checklist A gains the matching lines.
+- **A decision's title** says what is decided, and its points are numbered so that tickets can name them.
+
 ## 0.8.0
 
 Research has a structure (Nanofactory NF-38). Not breaking, but every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).

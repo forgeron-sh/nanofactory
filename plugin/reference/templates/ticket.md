@@ -3,7 +3,8 @@
      Todo, ready to be worked, only when its acceptance and the Budget and Scope of Details are written and it fits one pull request.
      Native: project (the delivery), Mode label (afk | hitl), review labels (review:fs ...), "blocked by" the tickets it waits for,
      "related to" the ticket or decision it comes from. A Question that stops a ticket "blocks" it.
-     Nobody edits this description while the ticket is worked. -->
+     Nobody edits this description while the ticket is worked. How to write and size it: reference/writing.md section 2.
+     The title states what will be true, in a short sentence. -->
 ## What
 
 The scenario, the evidence, the request or the question: what is wrong or wanted, and why it serves the delivery. Enough for someone else to act without asking.
@@ -14,7 +15,7 @@ Files, modules, commands, links.
 
 ## Acceptance
 
-- [ ] A check that is a command or an observation, runnable today, that says the ticket is done.
+- [ ] A check that is a command or an observation, runnable today, that passes or fails. One to six checks.
 
 ## Out of scope
 

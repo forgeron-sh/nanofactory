@@ -83,7 +83,7 @@ And one workspace **project** label group:
 
 ### Fields
 
-What Linear has a field for goes in that field: a project's goal is its summary, its appetite its target date; an initiative's outcome is its summary, its period its target date; links between issues are relations. What Linear has no field for is written for a person, as the last section of the description, `## Details`, one labelled fact per line:
+What Linear has a field for goes in that field: a project's goal is its summary, its start and its end are its start date and target date; an initiative's outcome is its summary, its end its target date; the day a ticket must be done is its due date (section 3, Dates); links between issues are relations. What Linear has no field for is written for a person, as the last section of the description, `## Details`, one labelled fact per line:
 
 ```markdown
 ## Details
@@ -118,11 +118,11 @@ Issue statuses of a team: the standard `Backlog`, `Todo`, `In Progress`, `Done`,
 
 How each level is named, written and sized is in `writing.md`; checklists D and E of `checklist.md` lint a delivery and an initiative. A delivery's name carries no version, and deliveries are ordered by their project priority, which the owner moves (NF-44).
 
-**Initiative.** An outcome over a period, with a measure: its summary says the outcome, its target date ends the period, its description says why now and what value of the measure means achieved; `Decided by` names the decision that plans it, if any. The current value of the measure is never written in the description: it is the `Current` line of its updates (section 4), whose health says whether the trend is on track.
+**Initiative.** An outcome over a period, with a measure: its summary says the outcome, its target date is that of its last planned delivery (Dates below), its description says why now and what value of the measure means achieved; `Decided by` names the decision that plans it, if any. The current value of the measure is never written in the description: it is the `Current` line of its updates (section 4), whose health says whether the trend is on track.
 
 **Pitch.** A Shape Up proposal, as a document of its initiative: problem, appetite, solution, rabbit holes, no-gos, the delta it would bring to `Product`. Its `State` (`idea`, `exploring`, `shaped`, `bet`, `dropped`) and `Appetite` are in its details. A bet creates the delivery's project, which links the pitch.
 
-**Delivery.** The milestone: a project led by the team, its goal in one sentence as the project's summary, exit criteria as checkboxes in the description, an appetite as the target date, `Decided by` in its details when a decision plans it, and its pitch linked when it comes from one. It belongs to its initiative. Its tickets are the project's issues. Its life is told by its updates (section 4), written by planning.
+**Delivery.** The milestone: a project led by the team, its goal in one sentence as the project's summary, exit criteria as checkboxes in the description, a start date and a target date (Dates below), `Decided by` in its details when a decision plans it, and its pitch linked when it comes from one. It belongs to its initiative. Its tickets are the project's issues. Its life is told by its updates (section 4), written by planning.
 
 Every delivery has a type, its `Delivery` project label:
 
@@ -152,10 +152,27 @@ A ticket may take several sessions: each one starts with **Started** or **Resume
 
 **Product and architecture.** Two documents of the team: what the product is (identity, glossary, features) and how it is built (components, conventions, pitfalls, libraries and tools). They change only through an accepted decision's delta, or a question's answer.
 
+### Dates
+
+A date says when something is due, never how long a person would take (NF-53). Work done by agents takes about its agent time in calendar time: the deliveries P-NF-6, P-NF-11 and P-NF-12 each took less than half an hour from start to completion. What takes days is waiting on the owner. Dates therefore come from two sources only: the `Budget` of tickets, and owner waits (a decision, a `hitl` choice, a review, a merge). They fall on working days of the team's time zone.
+
+| Entity | Date | Set by, when | Default |
+| --- | --- | --- | --- |
+| Ticket | due date: the day it must be `Done` | `nf-next`, when it goes `Todo` | the day it is made ready, plus one working day per ticket it is *blocked by* still open, in chain |
+| Ticket waiting on the owner (`hitl`, `Human`, a decision `In Review`, a blocking question) | due date: the day the owner is asked to act by | whoever asks the owner | the next working day |
+| Delivery | start date, then target date | `nf-plan`: the start when it goes `In Progress`, the target when its tickets are dated | the latest due date of its tickets, within its appetite |
+| Initiative | target date | `nf-plan`, when one of its deliveries is planned, moved or completed | the target date of its last planned delivery |
+
+A ticket in `Triage` or `Backlog` has no due date: it is not planned. A delivery's **appetite** is counted in working days, one by default and three at most; a plan that does not fit in three is two deliveries. An initiative spans at most four weeks; longer means two outcomes.
+
+**A date moves only in writing.** Whoever moves a due date or a target date writes the old date, the new one and why: a **Progress** comment on a ticket, an update on a delivery or an initiative. A date passed on open work puts it in the view *At risk* (section 11); it is never moved silently to leave it.
+
+**Calibration.** The `Delivery summary` and the **Completed** update give the planned target date and the actual completion date. When three deliveries in a row of a team finish more than a working day later, or earlier, than planned, `nf-plan` proposes a decision on these defaults.
+
 ## 4. The cycle
 
 1. **Plan** (`nf-plan`): keep the plan true. One `Foundation` or `Feature` project `In Progress` per team, and at most one `Study` beside it. Shape a pitch when a delivery needs one. Sort `Triage`. When a delivery ends, read the **Done** comments of its tickets.
-2. **Make the next tickets ready** (`nf-next`): in the active delivery, the tickets that come next get their acceptance, budget, scope and labels, are split if they are too large, and are linted with checklist A; then `Todo`.
+2. **Make the next tickets ready** (`nf-next`): in the active delivery, the tickets that come next get their acceptance, budget, scope, labels and due date, are split if they are too large, and are linted with checklist A; then `Todo`.
 3. **Claim** (`nf-run`): push the ticket's branch, then `In Progress`, assignee, comment **Started**. The branch is the lock (section 10). A later session resumes it with **Resumed**.
 4. **Work** (`nf-run`): tests first where there is behaviour, then the acceptance, check by check. A result worth recording is a **Progress** comment. Past the `Budget`, stop: **Handed over**, `Problem`.
 5. **Review, only if a trigger applies** (`nf-review`): `In Review`, one pass by a fresh session, at most one round of fixes; the reviewer also checks the diff against the scope.
@@ -174,9 +191,9 @@ A project and an initiative tell their life in Linear's updates (the activity of
 | A delivery is created or planned | **Planned** | **Planned**, naming the new delivery | project `Backlog` or `Planned` |
 | The owner starts a delivery | **Started** | **Started** if it is its first delivery, with `Current` | project `In Progress` (owner); initiative `Active` (owner) |
 | A run of tickets closed, or a week passed while tickets closed | **Progress** | none | the tickets' own |
-| The health changes (budget overrun, exit criterion in doubt, blocked on the owner) | **At risk** or **Off track** | **At risk** if the outcome is in doubt | none |
+| The health changes (budget overrun, a date passed or moved, exit criterion in doubt, blocked on the owner) | **At risk** or **Off track** | **At risk** if the outcome is in doubt | none |
 | A delivery is paused | **Paused**, with the reason | none | project `Planned` |
-| A delivery ends | **Completed**, with its outcome and the `Delivery summary` | **Delivery completed**, with `Current` if the measure moved, and what comes next | project `Completed`; its tickets all closed |
+| A delivery ends | **Completed**, with its outcome, the `Delivery summary`, and its planned against its actual date | **Delivery completed**, with `Current` if the measure moved, and what comes next | project `Completed`; its tickets all closed |
 | A delivery is abandoned | **Canceled**, with the reason | **Delivery canceled** | project `Canceled` |
 | The measure moves without a delivery ending | none | **Progress**, with `Current` | none |
 | The initiative is achieved or dropped | none | **Completed** or **Canceled**, with the last `Current` | initiative `Completed` or `Canceled`, its projects closed |

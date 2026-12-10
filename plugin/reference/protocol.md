@@ -57,7 +57,7 @@ The service stores comments with Markdown escaped (rule 9). Write the plain form
 
 | Event | Writes, in this order |
 | --- | --- |
-| Ticket made ready (`nf-next`) | description from `templates/ticket.md` with acceptance, budget and scope; project, `Mode` and review labels, *blocked by*; status `Todo` |
+| Ticket made ready (`nf-next`) | description from `templates/ticket.md` with acceptance, budget and scope; project, `Mode` and review labels, *blocked by*, due date; status `Todo` |
 | Claim, first session (`nf-run`) | push the branch; then on the ticket: status `In Progress`, assignee, link to the branch, comment **Started**. A ticket of Linear records only: no branch, and the **Started** says `Branch: none, Linear only` (METHOD section 4) |
 | Resume, later session (`nf-run`) | check out the branch; then on the ticket: status `In Progress`, comment **Resumed** |
 | A result worth recording, or a change outside the scope | comment **Progress** |
@@ -74,6 +74,7 @@ The service stores comments with Markdown escaped (rule 9). Write the plain form
 | Spike framed (`nf-spike`) | issue of kind `Spike`, description from `templates/spike.md` with question, baseline, criteria and budget; project, `Mode`; status `Todo`, or `Human` while the owner approves the criteria of a `hitl` spike |
 | Spike claimed, worked, handed over | as a ticket's claim, progress and hand-over, on the branch `spike/<ID>-slug` |
 | Spike closed (`nf-spike`) | the `Research: ...` document, in the drive of the spike's project; its `Verdict` label; for a `conditional` verdict, one ticket in `Triage` or one proposed decision per condition, *related to* the spike; comment **Done** with its `Verdict` and `Research` lines; status `Done` |
+| A date moved (any role) | the new date; on a ticket, a **Progress** comment with the old date, the new one and why; on a delivery or an initiative, an update that says the same |
 | Decision proposed (`nf-decide`) | issue of kind `Decision`, description from `templates/decision.md`, status `In Review` |
 | Decision accepted by the owner | planning applies the delta to `Product` / `Architecture`, then comments **Delta applied** on the decision |
 | Delivery or initiative event (`nf-plan`): planned, started, progress, health changed, paused, completed, canceled | the update of the project and, where METHOD section 4 says, of its initiative, from `templates/updates.md`, with its health; the statuses of the same row set in the same step; at the end of a delivery, the `Delivery summary` first, then, if the delivery produced research, its line in the team's `Research` index |
@@ -127,6 +128,7 @@ Each rule has an identifier, used in the **Audit fix** comment and in the audit'
 | P4 | A status no longer says the truth: a project `In Progress` whose tickets are all closed and whose exit criteria are all checked, a project `Completed` with tickets not closed, an initiative `Active` with no project open, or `Completed` with a project open | report |
 | P5 | A project of the team or its initiative has no summary or an empty description | report |
 | P6 | A project of the team has no `Delivery` label, or more than one; or the team has more than one `Foundation` | report |
+| P7 | A project `In Progress` without a start date and a target date, or `Planned` without a target date; or an initiative `Planned` or `Active` without a target date; or a target date passed while the project or initiative is open and has no update since | report |
 | K1 | An issue has no `Kind` label, or two | report |
 | T1 | A ticket is `Todo` or later without a project, without the `Budget` and `Scope` of its details, or without an acceptance | report |
 | T2 | A ticket's branch exists on `origin` and the ticket is `Backlog` or `Todo` | report (a claim not recorded) |
@@ -141,6 +143,7 @@ Each rule has an identifier, used in the **Audit fix** comment and in the audit'
 | T11 | A ticket's **Done** says CI `pending` or `red` and CI is now known | **fix**: **Progress** saying the CI result; if red, status `Problem` |
 | T12 | A deliverable cited in a **Done** is not found in the drive named; or a ticket's work edited a project or team document it did not create | report |
 | T13 | A ticket with sub-issues was worked itself, or is `Done` while one of its sub-issues is not | report |
+| T14 | A ticket is `Todo` or later and not closed, without a due date; or its due date is passed and it has no **Progress** comment or **Blocked** after that date | report |
 | S1 | A spike is `Todo` or later without a question, a baseline, criteria and a `Budget`; or its description was edited after it went `In Progress` | report |
 | S2 | A spike is `Done` without exactly one `Verdict` label, or without a **Done** comment whose `Research` line names a document that exists; or its verdict is `conditional` and no ticket or decision is *related to* it | report |
 | S3 | A `Research: ...` document is in the team's drive while a project produced it; or a project that produced research is `Completed` without its line in the team's `Research` index; or the team has research and no `Research` index | report |

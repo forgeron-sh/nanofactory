@@ -23,6 +23,8 @@ Target: 2026-12-18
 The owner gave the go today. The first tickets are ready: the method text, then the audit.
 
 Ready: FOR-21, FOR-22
+Start: 2026-12-14
+Target: 2026-12-16
 
 ### Progress
 
@@ -57,6 +59,7 @@ Resumes when: the codebase tag is published
 Every exit criterion is met: configurations can include other files, and the sample repository uses it. Two tickets went over budget, both on the parser.
 
 Summary: the Delivery summary document of this project
+Target: planned 2026-12-16, done 2026-12-15
 Time: 410 of 480 min
 Next: the pilot on another repository
 

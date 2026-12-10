@@ -1,6 +1,6 @@
 # Nanofactory: the method
 
-Nanofactory is a work method for a repository built by an owner and agents. The work lives in **Linear**; the code lives in git. There is no CLI and no server: the agent reads and writes Linear through its connector, and follows a written protocol so that Linear is always true.
+Nanofactory is a work method for a repository built by an owner and agents. The work lives in **Linear**; git holds only the code. There is no CLI and no server: the agent reads and writes Linear through its connector, and follows a written protocol so that Linear is always true.
 
 The method aims for short rounds with agents working in parallel: small tickets, each one branch and one pull request, closed as soon as its acceptance holds. It keeps rigour where it pays: written decisions, tickets with runnable acceptance, measured choices (the bench), an independent review of risky tickets only, and a record that is never behind the work.
 
@@ -17,10 +17,11 @@ Part of the `nanofactory` Claude Code plugin; the paths in this file are relativ
 7. **A ticket writes only its own records**: its issue, its documents, its comments, the tickets it creates, and the code. Projects, initiatives, pitches, product and architecture are written by planning. Two tickets in parallel therefore never write the same record.
 8. **Nothing accumulates unread.** Non-blocking findings become tickets in `Triage`, sorted at least when a delivery ends.
 9. **Linear's numbers only.** Every issue is named by its Linear identifier (`FOR-12`), every delivery by its project (`P-FOR-3`). No numbering of our own: no prefix, no counter.
+10. **Git holds only code** (NF-45): sources, tests, configuration, scripts and CI, and the files a tool or a forge reads (README, `AGENTS.md`, `CLAUDE.md`, LICENSE, CHANGELOG, CONTRIBUTING, SECURITY, issue and pull request templates), plus the documentation that ships with the product (a guide the program prints, a site built from the repository). Every record of the work (research, studies, analyses, spike and bench reports, decisions, plans, product and architecture descriptions, white papers, notes, telemetry) is a Linear document or issue in the drive of its level, never a file in git: no `docs/` of the work, no reports, no copy, excerpt or index of a Linear document.
 
 ## 2. Where things are
 
-A repository holds its code and, of the method, one section at the end of its `AGENTS.md`, written by `nf-setup`:
+A repository holds its code (principle 10) and, of the method, one section at the end of its `AGENTS.md`, written by `nf-setup`:
 
 ```markdown
 ## Work method: Nanofactory
@@ -28,6 +29,7 @@ A repository holds its code and, of the method, one section at the end of its `A
 The work of this repository lives in Linear with the Nanofactory method, from the Claude Code plugin `nanofactory@nanofactory` (`forgeronsh/nanofactory`).
 
 - Linear: workspace `forgeronsh`, team `FOR`.
+- Git holds only code: every record of the work (research, reports, decisions, plans, product, architecture) is a Linear document or issue of the team, never a file in this repository.
 - Use the plugin's skills: `nf-run` to work a ticket, `nf-next`, `nf-plan`, `nf-decide`, `nf-bench`, `nf-review`, `nf-orchestrate`, `nf-audit`, `nf-setup`. Without the plugin, read `plugin/reference/METHOD.md` of `forgeronsh/nanofactory` before any work.
 ```
 
@@ -51,7 +53,7 @@ Everything else is in Linear, in the repository's **team** (one team per reposit
 
 ### Drives
 
-The documents attached to a level are that level's **drive**: where its deliverables and notes live. Linear attaches a document to a team, an initiative, a project or an issue; documents are Markdown. A file that is not text (an image, an archive, a PDF) stays in git or where it was made, and the document links to it (to a commit, not to a branch).
+The documents attached to a level are that level's **drive**: where its deliverables and notes live. Linear attaches a document to a team, an initiative, a project or an issue; documents are Markdown. A file that is not text (an image, an archive, a PDF, raw outputs) stays where it was made, or on the branch `spike/` or `bench/` that produced it, never merged; the document links to it by commit, not by branch. It never goes to the default branch.
 
 | Drive | What goes there | Who writes |
 | --- | --- | --- |

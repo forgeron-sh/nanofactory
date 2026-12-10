@@ -2,6 +2,13 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.10.0
+
+Git holds only code (Nanofactory NF-45). Every repository acts once: migration in [`reference/migrations.md`](reference/migrations.md).
+
+- **Principle 10**: git holds code and the files that build, run or operate it; every record of the work (research, reports, decisions, plans, product and architecture) is a Linear document or issue, never a file in git, and no copy or index of one stays in the repository.
+- The `AGENTS.md` section says it; checklist B refuses a record of the work in a pull request; `nf-run`, `nf-spike` and `nf-bench` write their reports in Linear only, and files that are not text stay on the spike or bench branch, never on the default branch; `nf-setup` proposes moving existing records.
+
 ## 0.9.0
 
 Every level of work is written and sized by rules (Nanofactory NF-41, NF-44). No migration: nothing to create in Linear, and existing records are not rewritten.

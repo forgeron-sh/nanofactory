@@ -7,6 +7,17 @@ claude plugin marketplace add forgeronsh/nanofactory#v0.6.0
 claude plugin install nanofactory@nanofactory
 ```
 
+## From 0.9.0 to 0.10.0
+
+Git holds only code (NF-45). Once per repository:
+
+1. List the records of the work in git: studies, analyses, reports of spikes and benches, decisions, plans, white papers, architecture and product descriptions, notes (often under `docs/`, `research/`, `reports/`, `work/` or `design/`). README, `AGENTS.md`, CHANGELOG and the files a forge or a tool reads stay.
+2. Move each one to the drive of its level in Linear (METHOD section 2): `Product` and `Architecture` for the team's descriptions, a `Research: ...` document for a study or a report, a decision issue for a decision. Fold a document into the existing one rather than create a second.
+3. In one pull request, remove the files and every link to them, and write in its description the Linear document each one moved to. Raw outputs and harnesses go to the `spike/` or `bench/` branch they came from, never merged.
+4. Update the `Work method: Nanofactory` section of `AGENTS.md` with the line of METHOD section 2 that says git holds only code.
+
+Nothing changes in Linear.
+
 ## From 0.7 to 0.8.0
 
 Nothing changes in the repository. In Linear, once per workspace and team (`nf-setup` does it, and reads every record back):

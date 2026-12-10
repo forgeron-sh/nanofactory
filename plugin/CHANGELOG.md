@@ -2,6 +2,15 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.11.0
+
+A research document lives in the project that produced it, and one team document indexes it (Nanofactory NF-48). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).
+
+- **The team's drive keeps `Product`, `Architecture`, the `Research` index and lasting guides.** A `Research: ...` document lives in the drive of the study or delivery whose spike or bench produced it; research born outside any delivery stays in the team's drive.
+- **The index `Research`** has one line per project that produced research, linking its `Delivery summary`, which summarises the project's research; `nf-plan` adds the line when the delivery ends (template `research-index.md`).
+- `nf-spike`, `nf-decide` and `nf-setup` write research where it belongs; `nf-audit` checks it with rule S3.
+- Moving a document: Linear cannot move one between drives, so a copy is made, the links repointed and the original archived (METHOD section 2, `nf-plan`).
+
 ## 0.10.0
 
 Git holds only code (Nanofactory NF-45). Every repository acts once: migration in [`reference/migrations.md`](reference/migrations.md).

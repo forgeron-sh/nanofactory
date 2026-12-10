@@ -7,6 +7,17 @@ claude plugin marketplace add forgeronsh/nanofactory#v0.6.0
 claude plugin install nanofactory@nanofactory
 ```
 
+## From 0.10.0 to 0.11.0
+
+A research document lives in the project that produced it, and the team keeps one index (NF-48). Nothing changes in the repository. In Linear, once per team (`nf-setup` does it, and reads every record back):
+
+1. List the team's `Research: ...` documents. For each one that a project produced (a study, or the delivery of the spike or bench whose **Done** names it), move it to that project's drive. Linear cannot move a document from one drive to another: create a copy with the same title and content in the project, point every link to it (the **Done** comments of the spikes, benches and tickets that name it) to the copy, then archive the original.
+2. Leave in the team's drive only `Product`, `Architecture`, lasting guides and the research born outside any delivery.
+3. Create the team document `Research` from `templates/research-index.md`: one line per project that produced research, linking its `Delivery summary`, and one line per research document left in the team's drive.
+4. Add the document template `Research index` from `templates/research-index.md`, and update the template `Research`.
+
+From now on, `nf-audit` reports S3 when a research document sits in the team's drive while a project produced it, or a completed project that produced research has no line in the index.
+
 ## From 0.9.0 to 0.10.0
 
 Git holds only code (NF-45). Once per repository:

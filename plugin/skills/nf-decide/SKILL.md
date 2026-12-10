@@ -17,7 +17,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` section 3 and `${CLAUDE_PLUGIN_
 ## A research entry
 
 1. Search the team's documents for an existing entry on the same question; update it rather than write a second one.
-2. A document of the team titled `Research: ...`, from `${CLAUDE_PLUGIN_ROOT}/reference/templates/research.md`.
+2. A document titled `Research: ...`, in the drive of the project that produced it, or of the team when it was born outside any delivery (then add its line to the team's `Research` index), from `${CLAUDE_PLUGIN_ROOT}/reference/templates/research.md`.
 3. Facts with their sources and dates; never a figure without its source. Set `Kind`, `Checked` and `Feeds`. A spike's result is written by `nf-spike`, with its verdict.
 
 ## A decision

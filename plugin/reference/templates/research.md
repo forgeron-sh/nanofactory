@@ -1,4 +1,6 @@
-<!-- Template of a research entry: a document of the team, titled "Research: <what was learnt>".
+<!-- Template of a research entry: a document titled "Research: <what was learnt>", in the drive of the project that
+     produced it (the study, or the delivery of the spike or bench); in the team's drive only when born outside any delivery.
+     The team's "Research" index lists it through its project (templates/research-index.md).
      A spike's result adds the sections Verdict (first), Verified and What the numbers do not show, and its Spike and
      Verdict details. Every number carries its environment: machine, system, versions, runs. -->
 ## Question

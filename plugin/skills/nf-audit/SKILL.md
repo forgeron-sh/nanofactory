@@ -10,7 +10,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` (sections 2, 6 and 7) first i
 ## Scope
 
 - **A ticket** (`nf-audit FOR-12`): rules K1 and T1 to T13 on that issue, and Q2 on the questions that block it. **A spike**: K1, S1, S2 and the rules T as protocol section 7 applies them to spikes.
-- **The team** (default): every rule, on the active project's tickets, on the tickets of any project that are `In Progress`, `In Review`, `Human` or `Problem`, on the triage, and on the decisions changed since the last project update, and on the projects and initiatives of the team with their updates, statuses, descriptions and `Delivery` labels (P3 to P6), and on the team's spikes that are not `Canceled` (S1, S2). A ticket whose **Started** says `Branch: none, Linear only` has no branch nor pull request to find.
+- **The team** (default): every rule, on the active project's tickets, on the tickets of any project that are `In Progress`, `In Review`, `Human` or `Problem`, on the triage, and on the decisions changed since the last project update, and on the projects and initiatives of the team with their updates, statuses, descriptions and `Delivery` labels (P3 to P6), and on the team's spikes that are not `Canceled` (S1, S2), and on the team's drive and its `Research` index (S3). A ticket whose **Started** says `Branch: none, Linear only` has no branch nor pull request to find.
 
 ## What to read
 

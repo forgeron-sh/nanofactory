@@ -2,6 +2,17 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.15.0
+
+A delivery and an initiative end with a proof (Nanofactory NF-61), and a ticket's pull request opens at its start (NF-62). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).
+
+- **The proof** (METHOD section 4, NF-61): a delivery ends with its `Delivery summary`, the record for agents, whose first line links a proof page for people and management, built from the new `templates/proof.html`. The proofs are rerun on the default branch at a named commit and never edited; every figure gives its source, its date and its scope; what cannot be shown is said, never drawn; the summary keeps the same proofs as text in a new `Proofs` section.
+- **An initiative** that is completed ends the same way, with an `Initiative summary` in its drive (`templates/initiative-summary.md`) and its proof page (`nf-plan`, End an initiative).
+- **The `Deliveries` index**: a document of the team, beside `Product`, `Architecture` and `Research`, with one line per completed delivery and initiative, newest first (`templates/deliveries-index.md`). Planning adds the line in the same step as the summary.
+- **`Configuration`** names where proof pages are published and in which language (`Proof pages`, `Proof pages language`); `nf-setup` asks for them.
+- `reference/ansi2html.py` converts a terminal capture with its colours into the spans of the proof page, so that a capture is pasted as it came, never retyped.
+- **A ticket shows from its first minute** (NF-62): `nf-run` pushes an empty start commit, opens a draft pull request with the final title, links it in **Started**, commits at each step with a result, and takes the pull request out of draft at review or close (NF-63).
+
 ## 0.14.0
 
 A defect in a ticket's own work is fixed in that ticket, not filed as a new one (Nanofactory NF-59). Nothing to migrate.

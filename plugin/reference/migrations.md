@@ -7,6 +7,16 @@ claude plugin marketplace add forgeronsh/nanofactory#v0.6.0
 claude plugin install nanofactory@nanofactory
 ```
 
+## From 0.14.0 to 0.15.0
+
+A delivery and an initiative end with a proof page, listed in the team's `Deliveries` index (NF-61); a ticket's pull request opens as a draft at its start (NF-62). Nothing changes in the repository. In Linear, once per team (`nf-setup` does it, and reads every record back):
+
+1. Ask the owner where proof pages are published and in which language, and write the two lines in the team document `Configuration`, creating it if the team has none: `Proof pages: <where, and who shares them>` and `Proof pages language: <the owner's language>`.
+2. Create the team document `Deliveries` from `templates/deliveries-index.md`, with no line yet. The deliveries completed before this version keep their `Delivery summary` as it is; planning may add their line to the index, without a proof page, when the owner asks.
+3. Add the document templates `Initiative summary` and `Deliveries index`, and update the template `Delivery summary` (its first line and its `Proofs` section).
+
+From the next delivery that ends, `nf-plan` reruns its proofs on the default branch, builds and publishes its proof page, and adds its line to the index. A ticket started from this version opens its draft pull request in its first minute.
+
 ## From 0.12.0 to 0.12.1
 
 Nothing changes in the repository. In Linear, once per team: filter the roadmap on the project status types `planned`, `started` and `completed`, with the team as a condition, and give it its new description (METHOD section 11).

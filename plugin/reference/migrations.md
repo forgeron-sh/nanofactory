@@ -7,6 +7,15 @@ claude plugin marketplace add forgeronsh/nanofactory#v0.6.0
 claude plugin install nanofactory@nanofactory
 ```
 
+## From 0.16.0 to 0.17.0
+
+A daily on request gives a team or a project a visual health report (NF-67). Nothing changes in the repository. In Linear, once per team (`nf-setup` does it, and reads every record back):
+
+1. Add the document template `Dailies index` from `templates/dailies.md`. Do not create the team's `Dailies` document: `nf-daily` creates it with the first daily, from that template.
+2. Check that `Configuration` has the two lines `Proof pages` and `Proof pages language`: a daily is published where they say. A team that has none adds them (0.15.0).
+
+From now on `nf-audit` reports H1 when the `Dailies` document of the team has a table that is not the one of its template. Nothing is scheduled: a daily is made only when someone asks for one (`nf-daily`).
+
 ## From 0.15.0 to 0.16.0
 
 Product and Architecture are updated when the work changes them, and each finished feature has a proof page (NF-66). Nothing changes in the repository. In Linear, once per team (`nf-setup` does it, and reads every record back):

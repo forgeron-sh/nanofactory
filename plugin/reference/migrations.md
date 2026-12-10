@@ -7,6 +7,10 @@ claude plugin marketplace add forgeronsh/nanofactory#v0.6.0
 claude plugin install nanofactory@nanofactory
 ```
 
+## From 0.12.0 to 0.12.1
+
+Nothing changes in the repository. In Linear, once per team: filter the roadmap on the project status types `planned`, `started` and `completed`, with the team as a condition, and give it its new description (METHOD section 11).
+
 ## From 0.11.0 to 0.12.0
 
 Work is dated from agent time and owner waits (NF-53). Nothing changes in the repository. In Linear, once per team (`nf-setup` does it, and reads every record back):

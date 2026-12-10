@@ -329,7 +329,7 @@ Everything that waits on a person (tickets `Human` or `Problem`, decisions `In R
 | *Triage* | What was found and not sorted? | `Triage` | list, newest first |
 | *Decisions* | What did we decide, what is proposed? | kind `Decision`, every status | list by status, latest first |
 | *Research* | What are we learning? | kind `Spike` or `Bench`, every status | list by project, by status |
-| *Product roadmap* (projects) | Where are the deliveries? | the team's projects | timeline by initiative, with progress, health, start and target dates |
+| *Product roadmap* (projects) | Where are the deliveries? | the team's projects `Planned`, `In Progress` or `Completed`: neither drafts in `Backlog` nor `Canceled` | timeline by initiative, with progress, health, start and target dates |
 
 **Open** means status type `backlog`, `unstarted` or `started`: `Triage` is the view *Triage*'s, and closed issues never appear in a view of open work. Every saved filter has an `and` group at its root, with `or` groups inside it: the service's web page drops a filter whose root is `or` and then shows the whole team (NF-51). A view of open work names the open status types in its filter and is displayed without completed issues (display `completed: none`); *Decisions* and *Research* are registers and show every status. The project view is named after the product, *Nanofactory roadmap* for team Nanofactory, so that the roadmaps of several teams sit side by side; it is a favourite of the owner. The other views keep their short names.
 
@@ -345,7 +345,7 @@ Each view carries a description, which tells a person who opens it what it answe
 | *Triage* | What was found and not sorted yet; nf-plan sorts it, at the latest when the delivery ends. |
 | *Decisions* | The register of decisions: proposed (In Review) first, then accepted, rejected and superseded. Only the owner moves them. |
 | *Research* | What we are learning: spikes and benches by delivery, from framed to closed; a closed spike carries its verdict. |
-| *Product roadmap* | The deliveries (milestones) on a timeline, grouped by initiative, with progress, health, start and target dates. Each carries its type: Foundation, Feature or Study. |
+| *Product roadmap* | The deliveries planned, active and completed on a timeline, grouped by initiative, with progress, health, start and target dates; drafts and canceled ones are left out. Each carries its type: Foundation, Feature or Study. |
 
 A ticket *At risk* is not a drift: it says where to look. A ticket past its due date is started, cut or re-dated in writing (section 3, Dates); a session that died leaves its ticket `In Progress` and untouched; a finding that rots in `Triage` shows in the view *Triage* and is reported by `nf-audit` (Q1).
 

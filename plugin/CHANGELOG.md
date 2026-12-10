@@ -10,6 +10,8 @@ Work is dated from agent time and owner waits, and the views show open work by i
 - **Appetite in working days**: one by default, three at most, in place of one to three weeks; an initiative spans at most four weeks.
 - A date moves only in writing (old date, new date, why), and the **Completed** update and the `Delivery summary` give planned against actual, from which `nf-plan` recalibrates the defaults.
 - `nf-next` and `nf-plan` set the dates; `nf-audit` checks them with rules T14 and P7.
+- **Views** (METHOD section 11, NF-51): *Today*, *This week* and *At risk* show open work by its due dates; every filter has an `and` root, because the service's web page drops an `or` root and showed closed issues; views of open work display without completed issues.
+- The project view is named after the product (*Nanofactory roadmap*) and `nf-setup` adds it to the owner's favourites.
 
 ## 0.11.0
 

@@ -321,31 +321,33 @@ Everything that waits on a person (tickets `Human` or `Problem`, decisions `In R
 
 | View | Question | Filter | Display |
 | --- | --- | --- | --- |
-| *Today* | What moved since yesterday? | closed in the last day, or `started` and updated in the last day | board by status, latest first |
-| *This week* | Where does the week stand? | closed in the last 7 days, or `unstarted` or `started` | board by status, by priority |
-| *Up next* | What will the agents take? | `Todo`, kind neither `Decision` nor `Bench` | list by project, by priority |
+| *Today* | What is due today? | open, and due today or overdue, or `started` | board by status, by due date |
+| *This week* | What is due this week? | open, and due within 7 days, overdue included | board by status, by due date |
+| *Up next* | What will the agents take? | `Todo`, kind neither `Decision` nor `Bench` | list by project, by priority, with due dates |
 | *Waiting on a human* | What waits on me? | `Human` or `Problem`; or kind `Decision` in `In Review`; or kind `Question` that *blocks* and is not closed | list by status |
-| *At risk* | What is about to go wrong? | `In Progress` or `In Review` (not a decision) untouched for a day; `Todo` urgent or high untouched for 3 days; `Triage` older than a week | list by status, oldest first |
+| *At risk* | What is about to slip? | open and not a decision, and overdue or due within 2 days, or `started` and untouched for a day | list by project, by due date, oldest first |
 | *Triage* | What was found and not sorted? | `Triage` | list, newest first |
 | *Decisions* | What did we decide, what is proposed? | kind `Decision`, every status | list by status, latest first |
 | *Research* | What are we learning? | kind `Spike` or `Bench`, every status | list by project, by status |
-| *Roadmap* (projects) | Where are the deliveries? | the team's projects | timeline by initiative, with progress, health and target date |
+| *Product roadmap* (projects) | Where are the deliveries? | the team's projects | timeline by initiative, with progress, health, start and target dates |
+
+**Open** means status type `backlog`, `unstarted` or `started`: `Triage` is the view *Triage*'s, and closed issues never appear in a view of open work. Every saved filter has an `and` group at its root, with `or` groups inside it: the service's web page drops a filter whose root is `or` and then shows the whole team (NF-51). A view of open work names the open status types in its filter and is displayed without completed issues (display `completed: none`); *Decisions* and *Research* are registers and show every status. The project view is named after the product, *Nanofactory roadmap* for team Nanofactory, so that the roadmaps of several teams sit side by side; it is a favourite of the owner. The other views keep their short names.
 
 Each view carries a description, which tells a person who opens it what it answers. `nf-setup` writes these, word for word:
 
 | View | Description |
 | --- | --- |
-| *Today* | What moved since yesterday: tickets closed in the last 24 hours, and those in flight that an agent or a person touched. |
-| *This week* | The week on one board: tickets ready, in flight, and closed in the last 7 days. |
+| *Today* | What is due today: open tickets due today or overdue, and every ticket in flight. Closed work never shows here. |
+| *This week* | Open tickets due within the next 7 days, overdue included, by status. Closed work never shows here. |
 | *Up next* | The queue the agents take from: tickets Todo, by delivery and priority. A ticket here has its acceptance, budget and scope written. |
 | *Waiting on a human* | What waits on the owner: tickets Human or Problem, decisions In Review, questions that block a ticket. |
-| *At risk* | What is about to go wrong: a ticket in flight untouched for a day (a session may have died), an urgent or high ticket ready and untouched for 3 days, a finding left in Triage for a week. |
+| *At risk* | Open work about to slip: tickets in the backlog, ready or in flight that are overdue or due within 2 days, and tickets in flight untouched for a day (a session may have died). Start these first. |
 | *Triage* | What was found and not sorted yet; nf-plan sorts it, at the latest when the delivery ends. |
 | *Decisions* | The register of decisions: proposed (In Review) first, then accepted, rejected and superseded. Only the owner moves them. |
 | *Research* | What we are learning: spikes and benches by delivery, from framed to closed; a closed spike carries its verdict. |
-| *Roadmap* | The deliveries (milestones) on a timeline, grouped by initiative, with progress, health and target dates. Each carries its type: Foundation, Feature or Study. |
+| *Product roadmap* | The deliveries (milestones) on a timeline, grouped by initiative, with progress, health, start and target dates. Each carries its type: Foundation, Feature or Study. |
 
-A ticket *At risk* is not a drift: it says where to look. A session that died leaves its ticket `In Progress` and untouched; an urgent ticket that nobody takes waits on planning; a finding that rots in `Triage` waits on `nf-plan`.
+A ticket *At risk* is not a drift: it says where to look. A ticket past its due date is started, cut or re-dated in writing (section 3, Dates); a session that died leaves its ticket `In Progress` and untouched; a finding that rots in `Triage` shows in the view *Triage* and is reported by `nf-audit` (Q1).
 
 ## 12. What Nanofactory leaves out, on purpose
 

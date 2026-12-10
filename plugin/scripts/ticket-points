@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Turn the Sessions rows of one ticket into its measured points, under one formula version.
+
+Formula v1 (NF-75 point 5), over the coder and reviewer rows (planner rows are not the ticket's work):
+  E = T x (1 + k_review x R + k_ci x C) + k_error x min(X, cap_error)
+  points = the scale value nearest to E / minutes_per_point in logarithmic distance, a tie to the larger.
+T is the sum of the Active cells, R the review rounds after the first, C the Red CI cell of the last coder
+row, X the sum of the Errors cells. No figure is computed by an agent: this script does it.
+Prints the Points line, or the same figures as JSON. Standard library only.
+Exit codes: 0 points printed, 1 an input is unusable, 2 a row cannot be counted (Active unknown), no points.
+"""
+
+import argparse
+import json
+import re
+import sys
+
+UNKNOWN = "unknown"
+SCALE = (1, 2, 3, 5, 8, 13, 21)
+WORK_ROLES = ("coder", "reviewer")
+COLUMNS = ("Start", "Role", "Ticket", "Model", "Duration", "Active", "Calls", "Generated", "Cache", "Errors",
+           "Refusals", "Compactions", "Red CI", "Unknown", "Fingerprint")
+NEEDED = ("version", "minutes_per_point", "k_review", "k_ci", "k_error", "cap_error", "idle_cap")
+ACTIVE = re.compile(r"^(\d+) min (\d{1,2}) s$")
+# Relative margin inside which two logarithmic distances are the same distance.
+TIE = 1e-9
+
+
+def fail(message, code=1):
+    print(f"ticket-points: {message}", file=sys.stderr)
+    sys.exit(code)
+
+
+def cells(line):
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def read_rows(path):
+    """The rows of the Sessions table as dicts; a header line, when present, names the columns."""
+    try:
+        text = open(path, encoding="utf-8").read()
+    except OSError as error:
+        fail(f"cannot read the rows: {error.strerror}")
+    names, rows = COLUMNS, []
+    for line in text.splitlines():
+        if not line.strip().startswith("|"):
+            continue
+        parts = cells(line)
+        if all(re.fullmatch(r":?-{3,}:?", p) for p in parts):
+            continue
+        if parts and parts[0] == "Start" and "Role" in parts:
+            names = tuple(parts)
+            continue
+        label = " ".join(p for p in parts[:3] if p) or "?"
+        if len(parts) != len(names):
+            fail(f"row {label}: {len(parts)} cells under {len(names)} columns, no Active cell to read", 2)
+        row = dict(zip(names, parts))
+        row["label"] = f"{row.get('Ticket', '?')} {row.get('Start', '?')} {row.get('Role', '?')}"
+        rows.append(row)
+    return rows
+
+
+def active_minutes(row):
+    match = ACTIVE.match(row.get("Active", UNKNOWN))
+    if not match:
+        fail(f"row {row['label']}: Active is {row.get('Active', 'missing')!r}, so no points", 2)
+    return (int(match.group(1)) * 60 + int(match.group(2))) / 60
+
+
+def count(row, column):
+    """A counter cell; `unknown` (no pull request, no marker) counts zero."""
+    value = row.get(column, UNKNOWN)
+    return int(value) if value.isdigit() else 0
+
+
+def read_calibration(path):
+    try:
+        text = open(path, encoding="utf-8").read()
+    except OSError as error:
+        fail(f"cannot read the calibration: {error.strerror}")
+    fenced = re.search(r"```json\s*\n(.*?)```", text, re.S)
+    try:
+        data = json.loads(fenced.group(1) if fenced else text)
+    except ValueError:
+        fail("the calibration is not JSON")
+    if not isinstance(data, dict):
+        fail("the calibration is not a JSON object")
+    missing = [k for k in NEEDED if k not in data]
+    if missing:
+        fail("the calibration lacks " + ", ".join(missing))
+    for key in NEEDED[1:]:
+        if isinstance(data[key], bool) or not isinstance(data[key], (int, float)) or data[key] < 0:
+            fail(f"the calibration's {key} is not a non-negative number")
+    if data["minutes_per_point"] == 0:
+        fail("the calibration's minutes_per_point is zero")
+    return data
+
+
+def nearest_point(ratio):
+    """The scale value nearest to `ratio` in logarithmic distance; a tie goes to the larger."""
+    if ratio <= SCALE[0]:
+        return SCALE[0]
+    if ratio >= SCALE[-1]:
+        return SCALE[-1]
+    for low, high in zip(SCALE, SCALE[1:]):
+        if low <= ratio <= high:
+            # ratio / low against high / ratio, squared away: ratio^2 against low x high.
+            return low if ratio * ratio < low * high * (1 - TIE) else high
+    return SCALE[-1]
+
+
+def formula_label(version):
+    text = str(version)
+    return text if text.startswith("v") else f"v{text}"
+
+
+def compute(rows, rounds, calibration):
+    work = [r for r in rows if r.get("Role") in WORK_ROLES]
+    if not work:
+        fail("no coder or reviewer row for the ticket, so no points", 2)
+    active = sum(active_minutes(r) for r in work)
+    coders = [r for r in work if r["Role"] == "coder"]
+    # The last coder session measured the pull request's red commits up to then.
+    last = max(enumerate(coders), key=lambda item: (item[1].get("Start", ""), item[0]))[1] if coders else None
+    red = count(last, "Red CI") if last else 0
+    errors = sum(count(r, "Errors") for r in work)
+    review = max(rounds - 1, 0)
+    c = calibration
+    effort = active * (1 + c["k_review"] * review + c["k_ci"] * red) + c["k_error"] * min(errors, c["cap_error"])
+    return {
+        "formula": formula_label(c["version"]),
+        "effort_minutes": round(effort, 1),
+        "measured": nearest_point(effort / c["minutes_per_point"]),
+        "active_minutes": round(active, 1),
+        "review_rounds": review,
+        "red_ci": red,
+        "errors": errors,
+        "sessions": len(work),
+    }
+
+
+def line(figures, planned):
+    return (f"Points: planned {planned}, measured {figures['measured']}, formula {figures['formula']}, "
+            f"effort {figures['effort_minutes']:.1f} min ({figures['active_minutes']:.1f} active, "
+            f"{figures['review_rounds']} rounds, {figures['red_ci']} red CI, {figures['errors']} errors, "
+            f"{figures['sessions']} sessions)")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--rows", required=True, help="the Sessions table lines of the ticket (Markdown)")
+    parser.add_argument("--calibration", required=True, help="the JSON block of one Calibration version")
+    parser.add_argument("--rounds", type=int, default=1, help="review rounds held, the first included")
+    parser.add_argument("--planned", help="the ticket's planned points, printed as given")
+    parser.add_argument("--ticket", help="count only the rows of this ticket")
+    parser.add_argument("--format", choices=("line", "json"), default="line")
+    args = parser.parse_args()
+    if args.rounds < 0:
+        fail("--rounds is negative")
+    rows = read_rows(args.rows)
+    if args.ticket:
+        rows = [r for r in rows if r.get("Ticket") == args.ticket]
+    figures = compute(rows, args.rounds, read_calibration(args.calibration))
+    planned = args.planned if args.planned else UNKNOWN
+    if args.format == "json":
+        print(json.dumps({"planned": int(planned) if planned.isdigit() else None, **figures}, indent=2))
+    else:
+        print(line(figures, planned))
+
+
+if __name__ == "__main__":
+    main()

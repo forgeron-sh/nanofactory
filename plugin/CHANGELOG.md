@@ -2,6 +2,10 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.7.1
+
+No change to the method: the repository adopts the Forgeron template, and the plugin's Markdown passes its lint (a language on the plain code blocks, no double blank lines in `templates/updates.md`, the pull request links of `templates/comments.md` in angle brackets).
+
 ## 0.7.0
 
 The legacy of the versions before the plugin is gone. A breaking change only for a repository or a team still on 0.5.x or older: it migrates with the plugin at tag `v0.6.0` first ([`reference/migrations.md`](reference/migrations.md)).

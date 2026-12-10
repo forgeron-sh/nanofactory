@@ -1,0 +1,12 @@
+# Markdown rules. Off: line length (prose wraps freely), inline HTML (the centred README header)
+# a heading on the first line (the README starts with the banner), and emphasis as a heading (the
+# Linear comments and updates of plugin/reference/templates start with a bold label). Headings
+# repeat across sections of a template, not among siblings.
+config:
+  default: true
+  MD013: false
+  MD033: false
+  MD041: false
+  MD036: false
+  MD024:
+    siblings_only: true

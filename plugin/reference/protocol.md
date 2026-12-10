@@ -41,7 +41,7 @@ An agent's comment follows one of the shapes of `templates/comments.md`. Its fir
 
 Example:
 
-```
+```text
 **Started**
 
 I'm taking this ticket on the branch nf/FOR-12-parse-config.

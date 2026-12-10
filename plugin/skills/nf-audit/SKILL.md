@@ -28,7 +28,7 @@ Only T7, T8 and T11, exactly as protocol section 7 says, each with an **Audit fi
 
 One line per drift, sorted by rule:
 
-```
+```text
 T3 FOR-12: In Progress without a Started comment → the agent that holds nf/FOR-12-parse-config writes it, or the owner sets Todo
 ```
 

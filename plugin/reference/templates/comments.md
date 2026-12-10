@@ -60,7 +60,7 @@ Configurations can now include other files. The pull request is ready, CI is gre
 ✓ cargo test -p parser passes (16 tests, 4 new)
 ✓ The sample with an include loads
 
-Pull request: https://github.com/forgeronsh/example/pull/42
+Pull request: <https://github.com/forgeronsh/example/pull/42>
 Review: valid (fs)
 Not verified: Windows paths. Outside the scope: the CLI help text, to show the new option. New tickets: FOR-31. Deliverables: Note: include syntax (FOR-12).
 Time: 42 of 60 min. Cause: none.
@@ -76,7 +76,7 @@ Time: 42 of 60 min. Cause: none.
 
 The pull request is in main, merged by the orchestrator.
 
-Pull request: https://github.com/forgeronsh/example/pull/42, merged as 5c8d0a2
+Pull request: <https://github.com/forgeronsh/example/pull/42>, merged as 5c8d0a2
 
 ## Answered
 

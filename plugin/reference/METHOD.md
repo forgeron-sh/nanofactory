@@ -204,7 +204,7 @@ The procedure is in `review.md`: one pass aimed at the riskiest invariant the ti
 
 The **Done** comment of a ticket ends with labelled facts that a program can read (`templates/comments.md`), so that an orchestrator decides without reading prose and planning can count:
 
-```
+```text
 Not verified: Windows paths. New tickets: FOR-31.
 Time: 42 of 60 min. Cause: none.
 ```

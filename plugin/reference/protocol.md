@@ -28,9 +28,9 @@ An agent's comment follows one of the shapes of `templates/comments.md`. Its fir
 
 | Kind | When | What it must say |
 | --- | --- | --- |
-| **Started** | the first session pushed the ticket's branch | the branch, the commit it starts from, the budget |
+| **Started** | the first session pushed the ticket's branch and opened its draft pull request | the branch, the commit it starts from, the pull request, the budget |
 | **Resumed** | a later session takes the ticket up | where it starts from (commit), the time already spent |
-| **Progress** | a result worth recording: tests written, tests green, check green, pull request opened, review asked, a change outside the scope and why | the result, the commit, and the command when a command proves it |
+| **Progress** | a result worth recording: tests written, tests green, check green, review asked, a change outside the scope and why | the result, the commit, and the command when a command proves it |
 | **Blocked** | the ticket goes to `Human` | the question and its options, in the sentence; what the owner must do, and where (here or the `Question` ticket) |
 | **Handed over** | a session ends without closing the ticket (budget exceeded, session over, review loop, pull request closed) | what is done and what is left, in the sentence; the next action, the commit, the time spent so far |
 | **Done** | the acceptance holds and the pull request is open | what changed and the state of CI (`green`, `red` or `pending`), in the sentence; each acceptance check and how it passed; the pull request; the telemetry of METHOD section 8 |
@@ -48,6 +48,7 @@ Example:
 I'm taking this ticket on the branch nf/FOR-12-parse-config.
 
 Branch: nf/FOR-12-parse-config, from 3f2a9c1
+Pull request: <https://github.com/forgeronsh/example/pull/42>, draft
 Budget: 60 min
 ```
 
@@ -58,16 +59,16 @@ The service stores comments with Markdown escaped (rule 9). Write the plain form
 | Event | Writes, in this order |
 | --- | --- |
 | Ticket made ready (`nf-next`) | description from `templates/ticket.md` with acceptance, budget and scope; project, `Mode` and review labels, *blocked by*, due date; status `Todo` |
-| Claim, first session (`nf-run`) | push the branch; then on the ticket: status `In Progress`, assignee, link to the branch, comment **Started**. A ticket of Linear records only: no branch, and the **Started** says `Branch: none, Linear only` (METHOD section 4) |
+| Claim, first session (`nf-run`) | push the branch with its empty commit `chore: start FOR-12`; open the draft pull request; then on the ticket: status `In Progress`, assignee, links to the branch and the pull request, comment **Started**. A ticket of Linear records only: no branch and no pull request, and the **Started** says `Branch: none, Linear only` (METHOD section 4) |
 | Resume, later session (`nf-run`) | check out the branch; then on the ticket: status `In Progress`, comment **Resumed** |
 | A result worth recording, or a change outside the scope | comment **Progress** |
 | A deliverable is produced | a document in the drive it belongs to (the ticket, or added to the project), from `templates/deliverable.md`; cited later in the **Done** comment |
 | Finding outside the ticket's own work, or left non-blocking by the review (METHOD section 3, Findings) | new issue in `Triage`: ticket kind, description from `templates/ticket.md`, *related to* the ticket being worked, project left empty |
 | Stop on a question | `Question` ticket that *blocks* the ticket if it outlives the session; comment **Blocked**; status `Human` |
 | Session ends, ticket not closed | push what is committed; comment **Handed over**; status `Problem` |
-| Review asked | link to the pull request; comment **Progress** saying the review is asked; status `In Review` |
+| Review asked | pull request out of draft, its body rewritten; comment **Progress** saying the review is asked; status `In Review` |
 | Review written (`nf-review`) | `Review` document of the ticket; nothing else |
-| Close | link to the pull request; comment **Done**; status `Done` |
+| Close | pull request out of draft if it still is, its body rewritten; comment **Done**; status `Done` |
 | Merge | comment **Merged** |
 | Pull request closed without merge | comment **Handed over** with the reason; status `Problem` |
 | Question answered | the answer where it binds; comment **Answered**; status `Done` |

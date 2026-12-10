@@ -148,7 +148,7 @@ class CommittedDatesText(unittest.TestCase):
         self.assertIn("--date-undated", dates[0])
         self.assertRegex(dates[0], r"(?i)once")
         self.assertRegex(dates[0], r"(?i)commitment")
-        self.assertIn("nf-pilot", dates[0])
+        self.assertIn("owner's explicit request", dates[0])
 
     def test_no_rule_moves_a_target_date_for_slippage(self):
         self.assertNotIn("A date that moves is written", self.skill)

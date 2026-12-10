@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<!--
+  Template of Health: the factory's health over the last 15 days, made on request (METHOD section 4, Milestones,
+  productivity, the wrap-up and Health). Same art direction as proof.html and daily.html. Four needle gauges, six vital
+  signs, the bill, the projects against their dates and the factory panel, in that order, so that Healths compare.
+
+  How to fill it (skill nf-health):
+  - The page draws itself from ONE data block: the JSON that `scripts/factory-data` prints, embedded unchanged in
+    <script type="application/json" id="data">. Replace the sample block (synthetic, shaped like the output, with
+    prices) by the real document and change nothing else in the data. No figure is typed anywhere else on the page,
+    and none is computed by the page except shares of a total and the rounding of what it shows.
+    Write the JSON with `</` replaced by `<\/` so that a model name cannot close the script.
+  - The bill follows the data: with a price for every model it draws the cost per point and the split of the cost;
+    with a model unpriced it shows that model's tokens and the words "cost not measured"; with no price at all, the
+    tokens per model and the words "cost not measured". The page never prices a model and never converts a currency.
+  - A value that is null is not drawn: the page says "n/a" or "gap" and why. Never write a zero in its place.
+  - Delete the `demo` span of the header (the sample badge). Write it in the language the team's Configuration names (`Proof pages language`): set <html lang> and translate
+    the object L below, the only place where the page's words live. The page formats numbers and dates by <html lang>.
+  - The only free text is the headline (<h1 id="headline">): one sentence saying what is now true, with figures that
+    are in the data. Replace the sample sentence; no claim you cannot trace.
+  - No remote image and no remote script: the only remote resources are the two Google Fonts.
+  - Check it in Chromium headless at 1280 and 400 px wide before publishing: no console error, no sideways scroll.
+  - Publish it where the team's Configuration says (`Proof pages`). Health writes nothing to Linear.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Health of the factory · last 15 days</title>
+<meta name="claude:search" content="Health report of the factory over 15 days: four needle gauges (health, objectives held, pace, debt) with their formula, six vital signs with trend, the bill per model (or tokens and cost not measured), projects against their target dates, and the sources of every figure.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0f0d,#e8f2ec);--soft:light-dark(#5a6660,#9fb3a8);--line:light-dark(#dfe5e1,#1e3a2c);--em:light-dark(#00a86b,#2fd393);--emt:light-dark(#e3f6ee,#0b2b1d);--am:light-dark(#b58100,#f5c542);--amt:light-dark(#fff3d1,#3a2c05);--pk:light-dark(#ffd6e0,#4a1f2b);--pki:light-dark(#b0123f,#ffc2d1);--trk:light-dark(#f3f6f4,#0b2017);--hov:light-dark(#f6f9f7,#0a1f15);--m1:light-dark(#0b3d2a,#2fd393);--m2:light-dark(#00a86b,#1b8a5c);--m3:light-dark(#9fd9bf,#0f5a3b);--m4:light-dark(#d79b00,#b58100)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,sans-serif}
+.band{padding-block:clamp(22px,3vw,40px);padding-inline:max(4vw,16px)}
+.pic{background:var(--emt)}
+.wrap{max-width:1240px;margin:0 auto}
+.stamp{display:inline-flex;border:2px solid var(--ink);font-weight:800;padding:4px 12px;border-radius:6px;transform:rotate(-2deg);margin-bottom:14px;max-width:100%}
+.demo{display:inline-block;font:700 12px/1 "JetBrains Mono",monospace;background:var(--amt);color:var(--am);padding:5px 8px;border-radius:4px;margin-left:10px;vertical-align:6px}
+h1{font-weight:800;font-size:clamp(26px,4.4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px;max-width:26ch;overflow-wrap:anywhere}
+h2{font-weight:800;font-size:22px;line-height:1.15;letter-spacing:-.01em;margin:0}
+.lead{color:var(--soft);margin:0;max-width:62ch}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.side{position:sticky;top:16px;display:flex;flex-direction:column;gap:14px}
+.panel{border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-weight:800;font-size:14px;border-bottom:1px solid var(--line)}
+.ph small{font:400 12px "JetBrains Mono",monospace;color:var(--soft)}
+.prop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.prop:last-child{border-bottom:0}
+.prop .l{font-size:14px;font-weight:600}
+.prop .l small{display:block;font-weight:400;color:var(--soft);font-size:12px}
+.prop .v{font:800 20px/1.1 "Schibsted Grotesk",sans-serif;font-variant-numeric:tabular-nums;text-align:right}
+.prop .v.em{color:var(--em)}.prop .v.na{font-size:14px;color:var(--soft)}
+.prog{padding:12px 14px}
+.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--soft)}
+.lg b{display:block;font:800 18px/1.1 "Schibsted Grotesk",sans-serif;color:var(--ink)}
+.lg i,.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.obar{height:14px;border-radius:7px;background:var(--trk);display:flex;margin:4px 0 12px;overflow:hidden}
+.seg{height:100%;border-right:2px solid var(--bg)}
+.sec{margin-top:30px}.sec:first-child{margin-top:0}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.cap{font-size:13px;color:var(--soft)}
+.gaps{margin:0 0 22px;padding:10px 14px;border:1px solid var(--am);border-radius:12px;background:var(--amt);color:var(--ink);font-size:14px}
+.gaps b{color:var(--am)}.gaps ul{margin:4px 0 0;padding-left:18px}
+.gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.gauge{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.gauge svg{display:block;width:100%;height:auto;max-width:200px;margin:0 auto}
+.gauge h3{margin:4px 0 2px;font-size:15px}
+.gauge .gv{font:800 24px/1 "Schibsted Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.gauge .verdict{font-size:13px;font-weight:600;margin-top:4px}
+.gauge small{display:block;color:var(--soft);font-size:12px;margin-top:6px;text-align:left;overflow-wrap:anywhere}
+.gauge small.src{font-family:"JetBrains Mono",monospace;font-size:11px}
+.vit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.vt{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.vt .k{font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.vt>b{display:block;font-size:28px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.vt>b.na{font-size:16px;color:var(--soft);padding-block:6px}
+.vt small{display:block;color:var(--soft);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+.vt small.src{font-family:"JetBrains Mono",monospace;font-size:11px}
+.vt svg{display:block;width:100%;height:36px;margin-top:6px}
+.trend{font:700 11px "JetBrains Mono",monospace;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.trend.good{background:var(--emt);color:var(--em)}.trend.bad{background:var(--pk);color:var(--pki)}.trend.neutral{color:var(--soft);border:1px solid var(--line)}
+.chart{border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:480px;height:auto;font:11px "JetBrains Mono",monospace}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin-top:6px}
+.tw{border:1px solid var(--line);border-radius:12px;overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 12px;text-align:right;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+thead th{border-top:0;background:var(--hov);font-weight:800}
+td.na{color:var(--soft);font-style:italic}
+.note{font-size:13px;color:var(--soft);margin:8px 0 0}
+.pr{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
+.pr:first-child{border-top:0}
+.pr .t{height:10px;border-radius:5px;background:var(--trk);position:relative}
+.pr .t i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--em)}
+.pr .t u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.pr .d{grid-column:1/-1;font-size:12px;color:var(--soft);overflow-wrap:anywhere}
+.pill{font:700 11px "JetBrains Mono",monospace;padding:3px 7px;border-radius:4px;white-space:nowrap}
+.pill.ok{background:var(--emt);color:var(--em)}.pill.ko{background:var(--pk);color:var(--pki)}.pill.na{color:var(--soft);border:1px solid var(--line)}
+.src-l{margin:0;padding:0;list-style:none;font-size:13px}
+.src-l li{padding:8px 14px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.src-l li:first-child{border-top:0}
+.src-l b{font-family:"JetBrains Mono",monospace;font-size:12px}
+.next{background:var(--ink);color:var(--bg);font-weight:800;font-size:17px}
+@media(max-width:960px){.lay{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}.gauges{grid-template-columns:repeat(2,minmax(0,1fr))}.vit{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.gauges,.vit{grid-template-columns:minmax(0,1fr)}.pr{grid-template-columns:minmax(0,1fr) auto}.pr .t{grid-column:1/-1;grid-row:2}.demo{display:block;margin:8px 0 0}}
+</style>
+</head>
+<body>
+<header class="band pic"><div class="wrap">
+ <div><span class="stamp" id="stamp"></span><span class="demo" id="demo">sample · synthetic data</span></div>
+ <h1 id="headline">Sample page on synthetic data: replace this sentence with what is now true, using figures that are in the data below.</h1>
+ <p class="lead" id="lead"></p>
+</div></header>
+
+<main class="band"><div class="wrap lay">
+ <div>
+  <div id="gaps"></div>
+  <section class="sec">
+   <div class="sh"><h2 id="h-gauges"></h2><span class="cap" id="c-gauges"></span></div>
+   <div class="gauges" id="gauges"></div>
+  </section>
+  <section class="sec">
+   <div class="sh"><h2 id="h-vit"></h2><span class="cap" id="c-vit"></span></div>
+   <div class="vit" id="vit"></div>
+  </section>
+  <section class="sec">
+   <div class="sh"><h2 id="h-bill"></h2><span class="cap" id="c-bill"></span></div>
+   <div id="bill"></div>
+  </section>
+  <section class="sec">
+   <div class="sh"><h2 id="h-prj"></h2><span class="cap" id="c-prj"></span></div>
+   <div class="panel" id="prj"></div>
+  </section>
+  <section class="sec">
+   <div class="sh"><h2 id="h-src"></h2><span class="cap" id="c-src"></span></div>
+   <div class="panel"><ul class="src-l" id="src"></ul></div>
+  </section>
+ </div>
+ <aside class="side">
+  <div class="panel" id="factory"></div>
+  <div class="panel" id="split"></div>
+ </aside>
+</div></main>
+<footer class="band next"><div class="wrap" id="foot"></div></footer>
+
+<script type="application/json" id="data">
+{
+ "format": 1,
+ "as_of": "2026-12-10",
+ "time_zone": "Europe/Paris",
+ "version": {
+  "built": "2026-12-10T18:00:00Z",
+  "fingerprint": "0123456789ab"
+ },
+ "productivity": {
+  "planning": {
+   "days": 9,
+   "first_day": "2026-11-23",
+   "label": "measured",
+   "provisional": false,
+   "q1": 2.1,
+   "q3": 2.7,
+   "value": 2.4,
+   "window_days": 15
+  }
+ },
+ "health": {
+  "window": {
+   "from": "2026-11-26",
+   "to": "2026-12-10",
+   "days": 15,
+   "time_zone": "Europe/Paris"
+  },
+  "bill": {
+   "status": "priced",
+   "currency": "EUR",
+   "models": [
+    {
+     "model": "model-a",
+     "tokens": {
+      "input": 9200000.0,
+      "output": 2100000.0,
+      "cache_read": 61000000.0,
+      "cache_creation": 4400000.0
+     },
+     "cost": 61.2,
+     "status": "priced"
+    },
+    {
+     "model": "model-b",
+     "tokens": {
+      "input": 3100000.0,
+      "output": 800000.0,
+      "cache_read": 18500000.0,
+      "cache_creation": 1200000.0
+     },
+     "cost": 9.4,
+     "status": "priced"
+    }
+   ],
+   "total": 70.6,
+   "sessions_without_tokens": 1
+  },
+  "gauges": {
+   "health": {
+    "value": 0.74,
+    "missing": [],
+    "formula": "mean of objectives_held, pace, debt and the CI success rate on main; a part with no value is left out and named in missing"
+   },
+   "objectives_held": {
+    "value": 0.67,
+    "formula": "milestones completed in the window on or before their target date, over those completed in it and those whose target date fell in it without being completed"
+   },
+   "pace": {
+    "value": 1.0,
+    "formula": "the window's productivity over the planning productivity, at most 1"
+   },
+   "debt": {
+    "value": 0.35,
+    "formula": "the Defect and Debt tickets closed in the window over those created in it, at most 1; 1 when none was created and some closed"
+   }
+  },
+  "vitals": {
+   "productivity": {
+    "value": 2.5,
+    "unit": "points per agent hour",
+    "points": 97.0,
+    "agent_hours": 39.0,
+    "series": [
+     {
+      "day": "2026-11-26",
+      "value": null
+     },
+     {
+      "day": "2026-11-27",
+      "value": 2.1
+     },
+     {
+      "day": "2026-11-28",
+      "value": 2.4
+     },
+     {
+      "day": "2026-11-29",
+      "value": 2.2
+     },
+     {
+      "day": "2026-11-30",
+      "value": 2.6
+     },
+     {
+      "day": "2026-12-01",
+      "value": null
+     },
+     {
+      "day": "2026-12-02",
+      "value": null
+     },
+     {
+      "day": "2026-12-03",
+      "value": 2.5
+     },
+     {
+      "day": "2026-12-04",
+      "value": 2.3
+     },
+     {
+      "day": "2026-12-05",
+      "value": 2.8
+     },
+     {
+      "day": "2026-12-06",
+      "value": 2.4
+     },
+     {
+      "day": "2026-12-07",
+      "value": 2.6
+     },
+     {
+      "day": "2026-12-08",
+      "value": null
+     },
+     {
+      "day": "2026-12-09",
+      "value": null
+     },
+     {
+      "day": "2026-12-10",
+      "value": 2.7
+     }
+    ],
+    "trend": "up"
+   },
+   "objectives_held": {
+    "value": 0.67,
+    "unit": "share",
+    "completed": 3,
+    "on_time": 2,
+    "open_past_target": 0,
+    "milestones": 3,
+    "without_target_date": 0,
+    "series": [
+     {
+      "day": "2026-11-26",
+      "value": null
+     },
+     {
+      "day": "2026-11-27",
+      "value": null
+     },
+     {
+      "day": "2026-11-28",
+      "value": null
+     },
+     {
+      "day": "2026-11-29",
+      "value": null
+     },
+     {
+      "day": "2026-11-30",
+      "value": 0.5
+     },
+     {
+      "day": "2026-12-01",
+      "value": 0.5
+     },
+     {
+      "day": "2026-12-02",
+      "value": 0.5
+     },
+     {
+      "day": "2026-12-03",
+      "value": 0.5
+     },
+     {
+      "day": "2026-12-04",
+      "value": 0.6
+     },
+     {
+      "day": "2026-12-05",
+      "value": 0.6
+     },
+     {
+      "day": "2026-12-06",
+      "value": 0.6
+     },
+     {
+      "day": "2026-12-07",
+      "value": 0.67
+     },
+     {
+      "day": "2026-12-08",
+      "value": 0.67
+     },
+     {
+      "day": "2026-12-09",
+      "value": 0.67
+     },
+     {
+      "day": "2026-12-10",
+      "value": 0.67
+     }
+    ],
+    "trend": "up"
+   },
+   "ci_success": {
+    "value": 0.93,
+    "unit": "share",
+    "status": "read",
+    "runs": 58,
+    "series": [
+     {
+      "day": "2026-11-26",
+      "value": null
+     },
+     {
+      "day": "2026-11-27",
+      "value": 0.8
+     },
+     {
+      "day": "2026-11-28",
+      "value": 0.85
+     },
+     {
+      "day": "2026-11-29",
+      "value": 0.9
+     },
+     {
+      "day": "2026-11-30",
+      "value": 0.9
+     },
+     {
+      "day": "2026-12-01",
+      "value": null
+     },
+     {
+      "day": "2026-12-02",
+      "value": null
+     },
+     {
+      "day": "2026-12-03",
+      "value": 0.92
+     },
+     {
+      "day": "2026-12-04",
+      "value": 0.9
+     },
+     {
+      "day": "2026-12-05",
+      "value": 0.95
+     },
+     {
+      "day": "2026-12-06",
+      "value": 0.94
+     },
+     {
+      "day": "2026-12-07",
+      "value": 0.96
+     },
+     {
+      "day": "2026-12-08",
+      "value": null
+     },
+     {
+      "day": "2026-12-09",
+      "value": null
+     },
+     {
+      "day": "2026-12-10",
+      "value": 0.96
+     }
+    ],
+    "trend": "up"
+   },
+   "open_debt_defect": {
+    "value": 7,
+    "unit": "tickets",
+    "series": [
+     {
+      "day": "2026-11-26",
+      "value": 3
+     },
+     {
+      "day": "2026-11-27",
+      "value": 3
+     },
+     {
+      "day": "2026-11-28",
+      "value": 4
+     },
+     {
+      "day": "2026-11-29",
+      "value": 4
+     },
+     {
+      "day": "2026-11-30",
+      "value": 4
+     },
+     {
+      "day": "2026-12-01",
+      "value": 4
+     },
+     {
+      "day": "2026-12-02",
+      "value": 4
+     },
+     {
+      "day": "2026-12-03",
+      "value": 5
+     },
+     {
+      "day": "2026-12-04",
+      "value": 5
+     },
+     {
+      "day": "2026-12-05",
+      "value": 5
+     },
+     {
+      "day": "2026-12-06",
+      "value": 6
+     },
+     {
+      "day": "2026-12-07",
+      "value": 6
+     },
+     {
+      "day": "2026-12-08",
+      "value": 6
+     },
+     {
+      "day": "2026-12-09",
+      "value": 6
+     },
+     {
+      "day": "2026-12-10",
+      "value": 7
+     }
+    ],
+    "trend": "up"
+   },
+   "reviews_round1": {
+    "value": 0.55,
+    "unit": "share",
+    "tickets": 18,
+    "series": [
+     {
+      "day": "2026-11-26",
+      "value": null
+     },
+     {
+      "day": "2026-11-27",
+      "value": 0.5
+     },
+     {
+      "day": "2026-11-28",
+      "value": 0.4
+     },
+     {
+      "day": "2026-11-29",
+      "value": null
+     },
+     {
+      "day": "2026-11-30",
+      "value": 0.5
+     },
+     {
+      "day": "2026-12-01",
+      "value": null
+     },
+     {
+      "day": "2026-12-02",
+      "value": null
+     },
+     {
+      "day": "2026-12-03",
+      "value": 0.6
+     },
+     {
+      "day": "2026-12-04",
+      "value": 0.5
+     },
+     {
+      "day": "2026-12-05",
+      "value": null
+     },
+     {
+      "day": "2026-12-06",
+      "value": 0.7
+     },
+     {
+      "day": "2026-12-07",
+      "value": 0.6
+     },
+     {
+      "day": "2026-12-08",
+      "value": null
+     },
+     {
+      "day": "2026-12-09",
+      "value": null
+     },
+     {
+      "day": "2026-12-10",
+      "value": 0.6
+     }
+    ],
+    "trend": "flat"
+   },
+   "cost_per_point": {
+    "value": 0.73,
+    "unit": "EUR per point",
+    "currency": "EUR",
+    "status": "priced",
+    "series": [
+     {
+      "day": "2026-11-26",
+      "value": null
+     },
+     {
+      "day": "2026-11-27",
+      "value": 1.1
+     },
+     {
+      "day": "2026-11-28",
+      "value": 1.0
+     },
+     {
+      "day": "2026-11-29",
+      "value": 1.2
+     },
+     {
+      "day": "2026-11-30",
+      "value": 1.0
+     },
+     {
+      "day": "2026-12-01",
+      "value": null
+     },
+     {
+      "day": "2026-12-02",
+      "value": null
+     },
+     {
+      "day": "2026-12-03",
+      "value": 0.9
+     },
+     {
+      "day": "2026-12-04",
+      "value": 1.0
+     },
+     {
+      "day": "2026-12-05",
+      "value": 0.9
+     },
+     {
+      "day": "2026-12-06",
+      "value": 0.9
+     },
+     {
+      "day": "2026-12-07",
+      "value": 0.8
+     },
+     {
+      "day": "2026-12-08",
+      "value": null
+     },
+     {
+      "day": "2026-12-09",
+      "value": null
+     },
+     {
+      "day": "2026-12-10",
+      "value": 0.8
+     }
+    ],
+    "trend": "down"
+   }
+  }
+ },
+ "projects": [
+  {
+   "identifier": "P-SYN-1",
+   "team": "SYN",
+   "status": "In Progress",
+   "depends_on": [],
+   "start_date": "2026-11-23",
+   "target_date": "2026-12-18",
+   "remaining_points": 21.0,
+   "unestimated_tickets": 0,
+   "working_days": 6,
+   "hours_needed": 8.75,
+   "hours_per_working_day": 1.46,
+   "productivity_used": 2.4
+  },
+  {
+   "identifier": "P-SYN-2",
+   "team": "SYN",
+   "status": "In Progress",
+   "depends_on": [],
+   "start_date": "2026-11-30",
+   "target_date": "2026-12-14",
+   "remaining_points": 34.0,
+   "unestimated_tickets": 2,
+   "working_days": 2,
+   "hours_needed": 14.2,
+   "hours_per_working_day": 7.1,
+   "productivity_used": 2.4
+  },
+  {
+   "identifier": "P-SYN-3",
+   "team": "SYN",
+   "status": "In Progress",
+   "depends_on": [
+    "P-SYN-1"
+   ],
+   "start_date": null,
+   "target_date": null,
+   "remaining_points": 13.0,
+   "unestimated_tickets": 1,
+   "working_days": null,
+   "hours_needed": 5.4,
+   "hours_per_working_day": null,
+   "productivity_used": 2.4
+  },
+  {
+   "identifier": "P-SYN-4",
+   "team": "SYN",
+   "status": "Planned",
+   "depends_on": [
+    "P-SYN-2"
+   ],
+   "start_date": "2026-12-21",
+   "target_date": "2027-01-15",
+   "remaining_points": 40.0,
+   "unestimated_tickets": 0,
+   "working_days": 27,
+   "hours_needed": 16.7,
+   "hours_per_working_day": 0.62,
+   "productivity_used": 2.4
+  }
+ ],
+ "positions": [
+  {
+   "identifier": "P-SYN-1",
+   "kind": "project",
+   "team": "SYN",
+   "target_date": "2026-12-18",
+   "start_date": "2026-11-23",
+   "done_to_date": 39.0,
+   "planned_to_date": 33.0,
+   "points": {
+    "done": 39.0,
+    "in_progress": 3.0,
+    "remaining": 21.0,
+    "total": 60.0,
+    "unplanned_tickets": 0
+   },
+   "variance_points": 6.0,
+   "variance_days": 1.7,
+   "verdict": "ahead",
+   "working_days": {
+    "elapsed": 14,
+    "remaining": 6,
+    "total": 20
+   }
+  },
+  {
+   "identifier": "P-SYN-2",
+   "kind": "project",
+   "team": "SYN",
+   "target_date": "2026-12-14",
+   "start_date": "2026-11-30",
+   "done_to_date": 18.0,
+   "planned_to_date": 41.6,
+   "points": {
+    "done": 18.0,
+    "in_progress": 5.0,
+    "remaining": 34.0,
+    "total": 52.0,
+    "unplanned_tickets": 2
+   },
+   "variance_points": -23.6,
+   "variance_days": -9.1,
+   "verdict": "behind",
+   "working_days": {
+    "elapsed": 8,
+    "remaining": 2,
+    "total": 10
+   }
+  },
+  {
+   "identifier": "P-SYN-3",
+   "kind": "project",
+   "team": "SYN",
+   "target_date": null,
+   "start_date": null,
+   "done_to_date": 8.0,
+   "planned_to_date": null,
+   "points": {
+    "done": 8.0,
+    "in_progress": 0.0,
+    "remaining": 13.0,
+    "total": 21.0,
+    "unplanned_tickets": 1
+   },
+   "variance_points": null,
+   "variance_days": null,
+   "verdict": null,
+   "working_days": null
+  }
+ ],
+ "calibration": {
+  "version": 3,
+  "currency": "EUR",
+  "prices": [
+   {
+    "model": "model-a",
+    "input": 3.0,
+    "output": 15.0,
+    "cache_read": 0.3,
+    "cache_creation": 3.75
+   },
+   {
+    "model": "model-b",
+    "input": 1.0,
+    "output": 5.0,
+    "cache_read": 0.1,
+    "cache_creation": 1.25
+   }
+  ]
+ },
+ "github": {
+  "status": "read",
+  "repo": "example/synthetic",
+  "reason": null,
+  "window": {
+   "from": "2026-11-11",
+   "to": "2026-12-10",
+   "days": 30,
+   "time_zone": "Europe/Paris"
+  },
+  "merged_pull_requests_per_day": [],
+  "merged_total": 41,
+  "ci_runs_on_main_per_day": []
+ },
+ "sources": {
+  "productivity": {
+   "source": "planning snapshot (protocol.md, The planning snapshot)",
+   "date": "2026-12-10",
+   "scope": "per working day, planned points of work tickets closed Done and active time of the sessions that started that day"
+  },
+  "milestones": {
+   "source": "planning snapshot (protocol.md, The planning snapshot)",
+   "date": "2026-12-10",
+   "scope": "project milestones"
+  },
+  "projects": {
+   "source": "planning snapshot (protocol.md, The planning snapshot)",
+   "date": "2026-12-10",
+   "scope": "open projects with their dependencies and target dates"
+  },
+  "health": {
+   "source": "planning snapshot (protocol.md, The planning snapshot) and gh api repos/example/synthetic/actions/runs (main)",
+   "date": "2026-12-10",
+   "scope": "the 15 days ending on 2026-12-10: vital signs, gauges, and the bill priced with the Calibration price table"
+  },
+  "positions": {
+   "source": "plugin/scripts/schedule on the planning snapshot",
+   "date": "2026-12-10",
+   "scope": "each project In Progress and each initiative with one"
+  },
+  "calibration": {
+   "source": "planning snapshot (protocol.md, The planning snapshot)",
+   "date": "2026-12-10",
+   "scope": "version, currency and price per model of the Calibration in force"
+  },
+  "github": {
+   "source": "gh api repos/example/synthetic/pulls (closed, merged) and actions/runs (main)",
+   "date": "2026-12-10",
+   "scope": "pull requests merged and workflow runs on main per day over the 30 days ending on 2026-12-10, in the calendar's time zone"
+  }
+ }
+}
+</script>
+<script>
+/* The words of the page: translate this object (and <html lang>), nothing else. {x} marks a value filled in. */
+const L={
+ stamp:"Health · {from} to {to}",demo:"sample · synthetic data",
+ lead:"A report on demand over {days} days: gauges, vital signs, the bill and the projects against their dates. It decides nothing and writes nothing to Linear.",
+ hGauges:"Health at a glance",cGauges:"pink under 0.4 · amber to 0.7 · emerald above",
+ hVit:"Vital signs",cVit:"current value · trend over the window",
+ hBill:"The bill",cBill:"tokens per model, priced with the Calibration table",
+ hPrj:"Projects against their dates",cPrj:"bar: done · line: where the straight line of the working calendar says to be today · projects In Progress",
+ hSrc:"Sources",cSrc:"every figure above comes from the factory data",
+ formula:"Formula",source:"Source",na:"n/a",gap:"gap",
+ zone:["Weak","To watch","Good"],
+ gauge:{health:"Health",objectives_held:"Objectives held",pace:"Pace",debt:"Debt"},
+ outOf100:"{x} / 100",
+ noValue:{health:"no part of the mean has a value",objectives_held:"no milestone completed in the window or due in it",pace:"no planning productivity or no agent time in the window",debt:"no Defect or Debt ticket created or closed in the window"},
+ parts:{objectives_held:"objectives held",pace:"pace",debt:"debt",ci_success:"CI success"},
+ leftOut:"Left out of the mean: {x}.",
+ objIn:"{a} held of {b} milestones ({c} completed, {d} due and not completed)",
+ paceIn:"productivity {a} over planning {b} points per agent hour ({c})",
+ vit:{productivity:"Productivity",objectives_held:"Objectives held",ci_success:"CI success on main",open_debt_defect:"Open debt",reviews_round1:"Reviews valid in round 1",cost_per_point:"Cost per point"},
+ vitSub:{
+  productivity:"{p} planned points over {h} agent hours",objectives_held:"{a} held of {b} milestones",ci_success:"{r} completed runs",
+  open_debt_defect:"Defect and Debt tickets not closed",reviews_round1:"{t} reviewed tickets",cost_per_point:"per planned point"},
+ vitUnit:{productivity:"pts / h"},
+ vitFormula:{
+  productivity:"planned points of the work tickets closed Done, over the agent hours (active time of the sessions), over the window",
+  objectives_held:"milestones completed on or before their target date, over those completed in the window and those due in it and not completed",
+  ci_success:"completed runs of the CI workflow on the default branch that succeeded, over completed runs",
+  open_debt_defect:"Defect and Debt tickets not closed, at the end of each day",
+  reviews_round1:"work tickets closed in the window whose targeted review was valid in round 1, over those reviewed",
+  cost_per_point:"the bill of the window over the planned points closed; only when every model has a price"},
+ trend:{up:"rising",down:"falling",flat:"flat",none:"no trend"},trendNone:"fewer than 3 days with a value",
+ costNotMeasured:"cost not measured",
+ billNoModel:"No session with token data in the window.",
+ billNoToken:"{n} session(s) of the window have no token data and are not in the bill.",
+ col:{model:"Model",input:"Input",output:"Output",cache_read:"Cache read",cache_creation:"Cache creation",cost:"Cost"},
+ total:"Total",totalNotMeasured:"total not measured: {n} of {m} models have no price",
+ noPrice:"No price in Calibration for: {x}. The page never guesses a price: add them to the Price per model table of the Calibration document.",
+ costPerPointDay:"Cost per planned point, per day ({c})",costPerPointNone:"Cost per point per day: not drawn, cost not measured.",
+ splitTitle:"Split of the bill",splitCost:"share of the cost",splitTokens:"share of the tokens (cost not measured)",
+ factory:"Factory",window:"Window",points:"Planned points closed",hours:"Agent hours",productivity:"Productivity",
+ planning:"Planning productivity",planningSub:"median of {n} working days, interquartile range {a} to {b}",planningProv:"provisional",
+ billRow:"Bill",prs:"Pull requests merged",prsSub:"last {n} days",
+ days:"{n} days",
+ pLeft:"{n} working days left",pNoDate:"no target date",pNoPos:"no position: no target date or no planned points",
+ pDetail:"done {d} of {t} planned points · straight line says {p} today · {w} working days left · {h} agent hours per working day needed at the planning productivity",
+ pDetailNoLine:"done {d} of {t} planned points · no target date, so no straight line",
+ pUnest:" · {n} ticket(s) not estimated, their points are not counted",
+ pNone:"No project In Progress.",
+ verdict:{"behind":"behind","on track":"on track","ahead":"ahead"},
+ gapsTitle:"Gaps and limits",
+ gGithub:"GitHub not read ({r}): the CI success has no value and leaves the health mean.",
+ gGauge:"{g}: n/a, {r}.",gBill:"The bill is not fully measured: {x}.",gProv:"The planning productivity is {l} ({n} working days): pace rests on few days.",
+ gPlanNone:"There is no planning productivity yet (not estimable): pace is n/a.",
+ built:"Data built {b}, fingerprint {f}, calibration version {v}.",
+ foot:"Health reports on the factory. It decides nothing and writes nothing."
+};
+const $=i=>document.getElementById(i),NS="http://www.w3.org/2000/svg";
+const D=JSON.parse($("data").textContent),H=D.health,S=D.sources,lang=document.documentElement.lang||"en";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fill=(t,o)=>t.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+const nf=(x,d=1)=>x.toLocaleString(lang,{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=x=>nf(x*100,0)+" %";
+const money=(x,c)=>nf(x,2)+(c?" "+esc(c):"");
+const day=iso=>new Date(iso+"T00:00:00Z").toLocaleDateString(lang,{day:"numeric",month:"short",timeZone:"UTC"});
+const src=k=>S[k]?esc(S[k].source)+" · "+esc(S[k].date):L.na;
+const T=(id,t)=>{$(id).textContent=t};
+const gh=D.github,win=H.window,P=D.productivity.planning,V=H.vitals,B=H.bill;
+
+T("stamp",fill(L.stamp,{from:day(win.from),to:day(win.to)}));T("demo",L.demo);T("lead",fill(L.lead,{days:win.days}));
+[["gauges","hGauges","cGauges"],["vit","hVit","cVit"],["bill","hBill","cBill"],["prj","hPrj","cPrj"],["src","hSrc","cSrc"]].forEach(([k,h,c])=>{
+ T("h-"+k,L[h]);T("c-"+k,L[c])});
+T("foot",L.foot);
+
+/* gaps and limits, said in words */
+(function(){const g=[],G=H.gauges;
+ if(gh.status!=="read")g.push(fill(L.gGithub,{r:esc(gh.reason||"")}));
+ Object.keys(L.gauge).forEach(k=>{if(G[k].value==null)g.push(fill(L.gGauge,{g:L.gauge[k],r:L.noValue[k]}))});
+ if(B.status!=="priced"){const u=B.models.filter(m=>m.status!=="priced").map(m=>esc(m.model));
+  g.push(fill(L.gBill,{x:u.length?L.costNotMeasured+" ("+u.join(", ")+")":L.costNotMeasured}))}
+ if(P.value==null)g.push(L.gPlanNone);else if(P.provisional)g.push(fill(L.gProv,{l:L.planningProv,n:P.days}));
+ $("gaps").innerHTML=g.length?`<div class="gaps"><b>${esc(L.gapsTitle)}</b><ul>${g.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""})();
+
+/* the four gauges */
+(function(){const zone=v=>v<.4?0:v<.7?1:2,col=["#e0567a","#d79b00","var(--em)"],G=H.gauges,O=V.objectives_held;
+ const arc=(a0,a1,r)=>{const p=a=>[100+r*Math.cos(Math.PI*(1-a)),100-r*Math.sin(Math.PI*(1-a))],[s,e]=[p(a0),p(a1)];return `M${s[0].toFixed(1)} ${s[1].toFixed(1)}A${r} ${r} 0 0 1 ${e[0].toFixed(1)} ${e[1].toFixed(1)}`};
+ const inputs={
+  health:()=>G.health.missing.length?fill(L.leftOut,{x:G.health.missing.map(k=>L.parts[k]).join(", ")}):"",
+  objectives_held:()=>O.milestones?fill(L.objIn,{a:O.on_time,b:O.milestones,c:O.completed,d:O.open_past_target}):"",
+  pace:()=>V.productivity.value!=null&&P.value?fill(L.paceIn,{a:nf(V.productivity.value),b:nf(P.value),c:P.label}):"",
+  debt:()=>""};
+ $("gauges").innerHTML=Object.keys(L.gauge).map(k=>{const g=G[k],v=g.value,t=L.gauge[k],ok=v!=null,z=ok?zone(v):null;
+  const val=!ok?L.na:k==="health"?fill(L.outOf100,{x:nf(v*100,0)}):pct(v);
+  const a=ok?Math.PI*(1-v):0,x=100+70*Math.cos(a),y=100-70*Math.sin(a);
+  const arcs=[[0,.4],[.4,.7],[.7,1]].map(([a0,a1],i)=>`<path d="${arc(a0,a1,80)}" stroke="${col[i]}" stroke-width="14" fill="none" opacity="${ok?1:.3}"/>`).join("");
+  const needle=ok?`<line x1="100" y1="100" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="var(--ink)"/>`:"";
+  const verdict=ok?L.zone[z]:L.noValue[k];
+  return `<div class="gauge"><svg viewBox="0 0 200 112" role="img" aria-label="${esc(t)}: ${esc(val)}, ${esc(verdict)}">${arcs}${needle}</svg>
+  <h3>${esc(t)}</h3><div class="gv">${esc(val)}</div><div class="verdict" style="color:${ok?col[z]:"var(--soft)"}">${esc(verdict)}</div>
+  ${inputs[k]()?`<small>${inputs[k]()}</small>`:""}<small><b>${esc(L.formula)}.</b> ${esc(g.formula)}</small><small class="src"><b>${esc(L.source)}.</b> ${src("health")}</small></div>`}).join("")})();
+
+/* vital signs, each with its sparkline, trend, formula and source */
+(function(){
+ const better={productivity:1,objectives_held:1,ci_success:1,open_debt_defect:-1,reviews_round1:1,cost_per_point:-1};
+ const spark=(series,c)=>{const n=series.length,vals=series.map(p=>p.value).filter(v=>v!=null);if(!vals.length)return"";
+  const mn=Math.min(...vals),mx=Math.max(...vals),X=i=>i/(n-1)*200,Y=v=>32-(mx===mn?.5:(v-mn)/(mx-mn))*28,runs=[];let cur=[];
+  series.forEach((p,i)=>{if(p.value==null){if(cur.length)runs.push(cur);cur=[]}else cur.push([X(i),Y(p.value)])});if(cur.length)runs.push(cur);
+  return `<svg viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true">${runs.map(r=>{const p=r.length===1?[r[0],r[0]]:r;
+   return `<polyline points="${p.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}).join("")}</svg>`};
+ const card=k=>{const v=V[k],has=v.value!=null,sub=L.vitSub[k];let big,small="",chart="",na=false;
+  if(k==="ci_success"&&v.status!=="read"){big=L.gap;na=true;small=gh.reason||""}
+  else if(k==="cost_per_point"&&v.status!=="priced"){big=L.costNotMeasured;na=true}
+  else if(!has){big=L.na;na=true}
+  else{big=k==="productivity"?nf(v.value)+" "+L.vitUnit.productivity:(v.unit==="share")?pct(v.value):k==="cost_per_point"?money(v.value,v.currency):nf(v.value,0);
+   small=fill(sub,{p:v.points!=null?nf(v.points,0):"",h:v.agent_hours!=null?nf(v.agent_hours):"",a:v.on_time,b:v.milestones,r:v.runs,t:v.tickets})}
+  const tr=v.trend,dir=better[k],cls=!tr||tr==="flat"?"neutral":(tr==="up")===(dir===1)?"good":"bad";
+  const tt=tr?L.trend[tr]:L.trend.none,tip=tr?"":" ("+L.trendNone+")";
+  const c=cls==="bad"?"var(--pki)":"var(--em)";
+  if(has&&!(k==="cost_per_point"&&v.status!=="priced")&&!(k==="ci_success"&&v.status!=="read"))chart=spark(v.series,c);
+  return `<div class="vt"><div class="k"><span>${esc(L.vit[k])}</span><span class="trend ${cls}" title="${esc(tt+tip)}">${esc(tt)}</span></div>
+  <b class="${na?"na":""}">${esc(big)}</b><small>${esc(small)}</small>${chart}
+  <small><b>${esc(L.formula)}.</b> ${esc(L.vitFormula[k])}</small><small class="src"><b>${esc(L.source)}.</b> ${src(k==="productivity"?"productivity":"health")}</small></div>`};
+ $("vit").innerHTML=Object.keys(L.vit).map(card).join("")})();
+
+/* the bill */
+(function(){const cur=B.currency,K=["input","output","cache_read","cache_creation"],m=B.models;
+ const unpriced=m.filter(x=>x.status!=="priced"),tok=x=>nf(x/1e6,1)+" M";let h="";
+ if(!m.length)h+=`<p class="note">${esc(L.billNoModel)}</p>`;
+ else{
+  h+=`<div class="tw"><table><thead><tr>${["model",...K,"cost"].map(c=>`<th>${esc(L.col[c])}</th>`).join("")}</tr></thead><tbody>`+
+   m.map(x=>`<tr><td>${esc(x.model)}</td>${K.map(k=>`<td>${tok(x.tokens[k])}</td>`).join("")}${x.cost!=null?`<td>${money(x.cost,cur)}</td>`:`<td class="na">${esc(L.costNotMeasured)}</td>`}</tr>`).join("")+
+   `<tr><td><b>${esc(L.total)}</b></td>${K.map(k=>`<td><b>${tok(m.reduce((a,x)=>a+x.tokens[k],0))}</b></td>`).join("")}${B.total!=null?`<td><b>${money(B.total,cur)}</b></td>`:`<td class="na">${esc(L.costNotMeasured)}</td>`}</tr></tbody></table></div>`;
+  if(B.total==null)h+=`<p class="note">${esc(fill(L.totalNotMeasured,{n:unpriced.length,m:m.length}))}</p>`;
+  if(unpriced.length)h+=`<p class="note">${esc(fill(L.noPrice,{x:unpriced.map(x=>x.model).join(", ")}))}</p>`}
+ if(B.sessions_without_tokens)h+=`<p class="note">${esc(fill(L.billNoToken,{n:B.sessions_without_tokens}))}</p>`;
+ const c=V.cost_per_point;
+ if(c.status==="priced"&&c.value!=null){const s=c.series,vals=s.map(p=>p.value).filter(v=>v!=null),mx=Math.max(...vals)*1.2||1,W=900,Ht=220,l=44,r=14,t=12,b=28,n=s.length;
+  const X=i=>l+(i+.5)*(W-l-r)/n,Y=v=>t+(1-v/mx)*(Ht-t-b);let svg="";
+  [0,.5,1].forEach(f=>{const y=Y(mx*f);svg+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${l-6}" y="${y+4}" text-anchor="end" fill="var(--soft)">${nf(mx*f,2)}</text>`});
+  s.forEach((p,i)=>{if(i%3===0||i===n-1)svg+=`<text x="${X(i)}" y="${Ht-8}" text-anchor="middle" fill="var(--soft)">${esc(day(p.day))}</text>`});
+  let run=[];const runs=[];s.forEach((p,i)=>{if(p.value==null){if(run.length)runs.push(run);run=[]}else run.push([X(i),Y(p.value)])});if(run.length)runs.push(run);
+  runs.forEach(q=>{if(q.length>1)svg+=`<polyline points="${q.map(z=>z[0].toFixed(1)+","+z[1].toFixed(1)).join(" ")}" fill="none" stroke="var(--pki)" stroke-width="2.5"/>`});
+  s.forEach((p,i)=>{if(p.value!=null)svg+=`<circle cx="${X(i)}" cy="${Y(p.value)}" r="3.5" fill="var(--pki)"><title>${esc(day(p.day))} · ${money(p.value,c.currency)}</title></circle>`});
+  h+=`<div class="chart" style="margin-top:12px"><svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="${esc(fill(L.costPerPointDay,{c:c.unit}))}">${svg}</svg></div><div class="legend"><span><i style="background:var(--pki)"></i>${esc(fill(L.costPerPointDay,{c:c.unit}))}</span></div>`}
+ else h+=`<p class="note">${esc(L.costPerPointNone)}</p>`;
+ h+=`<p class="note"><b>${esc(L.formula)}.</b> ${esc(L.vitFormula.cost_per_point)}. <b>${esc(L.source)}.</b> ${src("health")}; ${src("calibration")}.</p>`;
+ $("bill").innerHTML=h})();
+
+/* projects against their dates */
+(function(){const pos={};D.positions.forEach(p=>{if(p.kind==="project")pos[p.identifier]=p});
+ const rows=D.projects.filter(p=>p.status==="In Progress");
+ $("prj").innerHTML=rows.length?rows.map(p=>{const q=pos[p.identifier],pt=q&&q.points,tot=pt?pt.total:0,done=q?q.done_to_date:null,line=q?q.planned_to_date:null;
+  const pctOf=v=>tot?Math.max(0,Math.min(100,v/tot*100)):0;
+  const v=q&&q.verdict,cls=v==="behind"?"ko":v==="ahead"||v==="on track"?"ok":"na",
+   name=`<b>${esc(p.identifier)}</b> · ${p.target_date?esc(day(p.target_date)):esc(L.pNoDate)}`;
+  const unest=p.unestimated_tickets?fill(L.pUnest,{n:p.unestimated_tickets}):"";
+  let d;
+  if(!q||done==null)d=L.pNoPos;
+  else if(line==null)d=fill(L.pDetailNoLine,{d:nf(done,0),t:nf(tot,0)});
+  else d=fill(L.pDetail,{d:nf(done,0),t:nf(tot,0),p:nf(line),w:p.working_days!=null?p.working_days:L.na,h:p.hours_per_working_day!=null?nf(p.hours_per_working_day,1):L.na});
+  return `<div class="pr"><span>${name}</span><span class="t">${done!=null?`<i style="width:${pctOf(done).toFixed(1)}%"></i>`:""}${line!=null?`<u style="left:${pctOf(line).toFixed(1)}%"></u>`:""}</span><span class="pill ${cls}">${esc(v?L.verdict[v]||v:"—")}</span><span class="d">${esc(d)}${esc(unest)} · ${src("positions")}</span></div>`}).join(""):`<p class="note" style="padding:0 14px">${esc(L.pNone)}</p>`})();
+
+/* the factory panel and the split of the bill */
+(function(){const row=(l,s,v,c)=>`<div class="prop"><div class="l">${esc(l)}${s?`<small>${esc(s)}</small>`:""}</div><div class="v ${c||""}">${v}</div></div>`;
+ const pv=V.productivity,cp=V.cost_per_point;
+ $("factory").innerHTML=`<div class="ph">${esc(L.factory)}<small>${esc(day(win.from))} → ${esc(day(win.to))}</small></div>`+
+  row(L.window,"",esc(fill(L.days,{n:win.days})))+
+  row(L.points,fill(L.days,{n:win.days}),nf(pv.points,0))+
+  row(L.hours,"",nf(pv.agent_hours))+
+  row(L.productivity,L.vitUnit.productivity,pv.value!=null?nf(pv.value):L.na,pv.value==null?"na":"")+
+  row(L.planning,P.value!=null?fill(L.planningSub,{n:P.days,a:nf(P.q1),b:nf(P.q3)})+" · "+P.label:P.label,P.value!=null?nf(P.value):L.na,P.value==null?"na":"")+
+  row(L.billRow,B.status==="priced"?"":L.costNotMeasured,B.total!=null?money(B.total,B.currency):esc(L.costNotMeasured),B.total==null?"na":"")+
+  row(L.vit.cost_per_point,"",cp.status==="priced"&&cp.value!=null?money(cp.value,cp.currency):esc(L.costNotMeasured),cp.status==="priced"&&cp.value!=null?"em":"na")+
+  (gh.status==="read"?row(L.prs,fill(L.prsSub,{n:gh.window.days}),nf(gh.merged_total,0)):row(L.prs,gh.reason||"",L.gap,"na"));
+ const m=B.models,all=B.status==="priced",w=x=>all?x.cost:K.reduce((a,k)=>a+x.tokens[k],0),K=["input","output","cache_read","cache_creation"],tot=m.reduce((a,x)=>a+w(x),0),cs=["var(--m1)","var(--m2)","var(--m3)","var(--m4)"];
+ $("split").innerHTML=`<div class="ph">${esc(L.splitTitle)}<small>${esc(fill(L.days,{n:win.days}))}</small></div>`+(tot>0?`<div class="prog"><div class="obar" role="img" aria-label="${esc(all?L.splitCost:L.splitTokens)}">${m.map((x,i)=>`<div class="seg" style="width:${(w(x)/tot*100).toFixed(2)}%;background:${cs[i%4]}"></div>`).join("")}</div>
+  <div class="lg">${m.map((x,i)=>`<span><i style="background:${cs[i%4]}"></i>${esc(x.model)}<b>${pct(w(x)/tot)}</b></span>`).join("")}</div><p class="note">${esc(all?L.splitCost:L.splitTokens)}</p></div>`:`<div class="prog"><p class="note">${esc(L.billNoModel)}</p></div>`)})();
+
+/* sources */
+(function(){const w=D.version;
+ $("src").innerHTML=Object.keys(S).map(k=>`<li><b>${esc(k)}</b> · ${esc(S[k].source)} · ${esc(S[k].date)}<br>${esc(S[k].scope)}</li>`).join("")+
+  `<li>${esc(fill(L.built,{b:w.built,f:w.fingerprint,v:D.calibration.version==null?L.na:D.calibration.version}))}</li>`})();
+</script>
+</body>
+</html>

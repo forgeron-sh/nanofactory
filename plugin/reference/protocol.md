@@ -37,7 +37,7 @@ An agent's comment follows one of the shapes of `templates/comments.md`. Its fir
 | **Merged** | the pull request is merged | by whom (`orchestrator` or `owner`), in the sentence; the pull request and the merge commit |
 | **Answered** | a question is answered or assumed | the answer, and whether it was answered or assumed, in the sentence; where it now binds (a decision, a document, a ticket) |
 | **Amended** | on an accepted decision that a later one amends | the later decision, in the sentence |
-| **Delta applied** | planning applied an accepted decision's delta | the documents and what changed in them, in the sentence |
+| **Delta applied** | planning applied an accepted decision's delta, or a ticket applied the delta of its own work at close | the documents and what changed in them, in the sentence |
 | **Audit fix** | `nf-audit` fixed a drift alone | what was found and what was fixed, in the sentence; the rule (section 7) |
 
 Example:
@@ -78,7 +78,9 @@ The service stores comments with Markdown escaped (rule 9). Write the plain form
 | A date moved (any role) | the new date; on a ticket, a **Progress** comment with the old date, the new one and why; on a delivery or an initiative, an update that says the same |
 | Decision proposed (`nf-decide`) | issue of kind `Decision`, description from `templates/decision.md`, status `In Review` |
 | Decision accepted by the owner | planning applies the delta to `Product` / `Architecture`, then comments **Delta applied** on the decision |
-| Delivery or initiative event (`nf-plan`): planned, started, progress, health changed, paused, completed, canceled | the update of the project and, where METHOD section 4 says, of its initiative, from `templates/updates.md`, with its health; the statuses of the same row set in the same step; at the end of a delivery, the proofs rerun on the default branch at a named commit, the proof page published where `Configuration` says, the `Delivery summary` whose first line links it, its line in the team's `Deliveries` index, then, if the delivery produced research, its line in the team's `Research` index; at the end of an initiative, its proof page, the `Initiative summary` whose first line links it, and its line in the `Deliveries` index (METHOD section 4, The proof) |
+| A ticket's work changes what `Product` or `Architecture` says (`nf-run`, Close; METHOD section 3, The delta) | before **Done**: the entries applied with `patch` and read back, comment **Delta applied** on the ticket; the **Done** has its `Updates` line, and `Proof owed: <feature>` when a feature was finished or changed (its `Proof` cell is set to `owed`) |
+| A feature proof is made (`nf-plan`, after the merge) | the page from `templates/feature-proof.html` on the default branch at a named commit, published where `Configuration` says; its link, commit and date in the `Proof` cell of the feature's row |
+| Delivery or initiative event (`nf-plan`): planned, started, progress, health changed, paused, completed, canceled | the update of the project and, where METHOD section 4 says, of its initiative, from `templates/updates.md`, with its health; the statuses of the same row set in the same step; at the end of a delivery, the proofs rerun on the default branch at a named commit, the proof page published where `Configuration` says, the `Delivery summary` whose first line links it, its line in the team's `Deliveries` index, then, if the delivery produced research, its line in the team's `Research` index; at the end of an initiative, its proof page, the `Initiative summary` whose first line links it, and its line in the `Deliveries` index (METHOD section 4, The proof). Before the summary of a delivery, every item of its **Updates** line applied, the owed feature proofs made; the summary's `Updates` section keeps the result |
 
 A ticket is worked by one session at a time: a session resumes it only when the ticket's last agent comment is **Handed over**, or **Blocked** and the owner has answered.
 
@@ -117,7 +119,7 @@ Until the agent has a Linear user of its own, its writes carry the owner's name:
 
 ## 7. What `nf-audit` checks
 
-Each rule has an identifier, used in the **Audit fix** comment and in the audit's output. **Fix** means the audit may fix it alone; otherwise it reports it. "Worked" means the ticket has a **Started** comment. The rules T apply to a spike as to a ticket, except T1, which S1 replaces, and T5: a spike has no pull request, so T5 asks its **Done** for the `Branch`, `Verdict` and `Research` lines instead of `Pull request`.
+Each rule has an identifier, used in the **Audit fix** comment and in the audit's output. **Fix** means the audit may fix it alone; otherwise it reports it. "Worked" means the ticket has a **Started** comment. The rules T apply to a spike as to a ticket (T15 aside: a spike has no delta), except T1, which S1 replaces, and T5: a spike has no pull request, so T5 asks its **Done** for the `Branch`, `Verdict` and `Research` lines instead of `Pull request`.
 
 | Rule | Drift | Fix |
 | --- | --- | --- |
@@ -130,6 +132,7 @@ Each rule has an identifier, used in the **Audit fix** comment and in the audit'
 | P5 | A project of the team or its initiative has no summary or an empty description | report |
 | P6 | A project of the team has no `Delivery` label, or more than one; or the team has more than one `Foundation` | report |
 | P7 | A project `In Progress` without a start date and a target date, or `Planned` without a target date; or an initiative `Planned` or `Active` without a target date; or a target date passed while the project or initiative is open and has no update since | report |
+| P8 | A delivery is `Completed` with an **Updates** line in its description and an item of it not applied: a feature row not updated, a proof page missing or `owed`, a term or a section of `Architecture` not changed; or its `Delivery summary` has no `Updates` section. A delivery with no **Updates** line (completed before 0.16.0) is exempt | report |
 | K1 | An issue has no `Kind` label, or two | report |
 | T1 | A ticket is `Todo` or later without a project while it is not a one-shot fix (kind `Defect` or `Debt`, `Budget` of 30 minutes or less, no review label: METHOD section 3), without the `Budget` and `Scope` of its details, or without an acceptance | report |
 | T2 | A ticket's branch exists on `origin` and the ticket is `Backlog` or `Todo` | report (a claim not recorded) |
@@ -142,9 +145,10 @@ Each rule has an identifier, used in the **Audit fix** comment and in the audit'
 | T9 | A ticket is `In Progress` while a ticket it is *blocked by* is not `Done` | report |
 | T10 | A ticket's `Decisions` names an issue that is not a `Done` decision | report |
 | T11 | A ticket's **Done** says CI `pending` or `red` and CI is now known | **fix**: **Progress** saying the CI result; if red, status `Problem` |
-| T12 | A deliverable cited in a **Done** is not found in the drive named; or a ticket's work edited a project or team document it did not create | report |
+| T12 | A deliverable cited in a **Done** is not found in the drive named; or a ticket's work edited a project or team document it did not create, other than `Product` and `Architecture` through its delta | report |
 | T13 | A ticket with sub-issues was worked itself, or is `Done` while one of its sub-issues is not | report |
 | T14 | A ticket is `Todo` or later and not closed, without a due date; or its due date is passed and it has no **Progress** comment or **Blocked** after that date | report |
+| T15 | A ticket's **Done** has an `Updates` line other than `none` and the ticket has no **Delta applied** comment, or the entry it names is not in `Product` or `Architecture` | report |
 | S1 | A spike is `Todo` or later without a question, a baseline, criteria and a `Budget`; or its description was edited after it went `In Progress` | report |
 | S2 | A spike is `Done` without exactly one `Verdict` label, or without a **Done** comment whose `Research` line names a document that exists; or its verdict is `conditional` and no ticket or decision is *related to* it | report |
 | S3 | A `Research: ...` document is in the team's drive while a project produced it; or a project that produced research is `Completed` without its line in the team's `Research` index; or the team has research and no `Research` index | report |
@@ -153,5 +157,7 @@ Each rule has an identifier, used in the **Audit fix** comment and in the audit'
 | D1 | A decision is `Duplicate` without *duplicate of* | report |
 | D2 | A decision was updated after it moved to `Done` (its `updatedAt` is later than its `completedAt` by more than the time of a **Delta applied** or **Amended** comment) | report |
 | D3 | A decision is `Done` and has no **Delta applied** comment while its delta is not empty | report |
+| F1 | A feature of `Product` is `finished` and its `Proof` cell is empty, or is `owed` while the ticket that set it is merged and its delivery is `Completed` | report |
+| F2 | A feature's proof is older than the last merge that changed the feature: a ticket merged after the commit named in the `Proof` cell whose **Done** `Updates` line names that feature | report |
 
 The audit prints one line per drift: `RULE identifier: what is wrong → what to do`, and nothing when Linear is true.

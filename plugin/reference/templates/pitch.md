@@ -1,4 +1,5 @@
 <!-- Template of a pitch: a document of its initiative, titled "Pitch: <proposal>".
+     Its Product delta feeds the Updates line of the delivery that a bet creates (templates/delivery.md).
      Never tickets inside a pitch: they belong to the delivery a bet creates. "Bet" is the owner's move. -->
 ## Problem
 

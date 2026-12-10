@@ -64,11 +64,13 @@ Configurations can now include other files. The pull request is ready, CI is gre
 Pull request: <https://github.com/forgeronsh/example/pull/42>
 Review: valid (fs)
 Not verified: Windows paths. Outside the scope: the CLI help text, to show the new option. New tickets: FOR-31. Deliverables: Note: include syntax (FOR-12).
+Updates: Product, row `config includes` set to finished (~), glossary term `include` (+). Proof owed: config includes.
 Time: 42 of 60 min. Cause: none.
 
 <!-- Done: the ✓ lines (✗ for a check that failed and was accepted by a person) cover every acceptance check.
      "Pull request" and the last line (Time, Cause) are always there; Review, Not verified, Outside the scope,
-     New tickets and Deliverables only when they have something to say. Write "2 sessions" after the minutes
+     New tickets, Deliverables and Updates only when they have something to say. Updates names the entries of the
+     ticket's delta applied to Product or Architecture, and "Proof owed: <feature>" when a feature was finished or changed. Write "2 sessions" after the minutes
      when there was more than one: "Time: 80 of 90 min, 2 sessions. Cause: infra." The sentence says CI green, red or pending. -->
 
 A spike's **Done** has no pull request. It gives the verdict in the sentence, the criteria as ✓ and ✗ lines, then:
@@ -116,6 +118,9 @@ FOR-24 amends this decision: unknown keys are now an error.
 **Delta applied**
 
 The Architecture document now carries what this decision changes: unknown configuration keys are an error.
+
+<!-- Also written by a ticket on itself, before its Done, for the delta of its own work: "Product now carries what this
+     ticket changed: the feature `config includes` is finished; its proof is owed." -->
 
 ## Audit fix
 

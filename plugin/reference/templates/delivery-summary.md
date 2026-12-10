@@ -26,6 +26,10 @@ What cannot be shown, and why: said here as on the page.
 
 Each figure of the page: the value, its source, its date and its scope.
 
+## Updates
+
+The **Updates** line of the delivery, item by item: each feature row of `Product` with the link to its proof page, the commit and the date; each glossary term; each section of `Architecture`; or `none`. Each is applied, with where. An item not applied keeps the delivery open (METHOD section 4).
+
 ## Questions answered
 
 Only for a study: each question, its spike or bench, its verdict, its `Research` document, and the decisions or pitches it feeds.
@@ -48,4 +52,5 @@ Tickets moved to the backlog, risks still open, the next delivery proposed. For 
 - Target: planned YYYY-MM-DD, done YYYY-MM-DD
 - Tickets: FOR-7, FOR-8 (closed Done)
 - Time: 0 of 0 min (agent time against budgets, summed)
+- Updates: Product (2 features, 2 proofs), Architecture (1 section), or none
 - Commit: abc1234, the commit of the default branch the proofs were rerun at

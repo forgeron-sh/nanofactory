@@ -37,7 +37,7 @@ Note the time. The `Budget` counts all sessions: what is left is the budget minu
 - A result worth recording is a **Progress** comment: tests written, the check green, a change outside the scope and why. Two to five comments for the whole ticket, not one per command.
 - Run the repository's check, the one its `AGENTS.md` names, locally before each push.
 - Stay within the `Scope`. If the ticket needs more, do it, say why in a **Progress**, and name it in the **Done** comment.
-- Write only your own records: the ticket, its documents and comments, the tickets you create. Never a project, an initiative, a pitch, `Product` or `Architecture`: if one is false, say so in the **Done** comment.
+- Write only your own records: the ticket, its documents and comments, the tickets you create. Never a project, an initiative or a pitch, and `Product` or `Architecture` only through your delta at close (Close, step 4): if one is false for a reason your work did not cause, say so in the **Done** comment.
 - Never edit the ticket's description: if its acceptance is wrong, that is a **Blocked**.
 - Stop and ask only on the cases of `METHOD.md` section 6: a `Question` ticket that *blocks* this one if the question outlives the session, the comment **Blocked**, status `Human`. In `hitl` mode, do what does not depend on the named decision first, then stop the same way. For the rest, decide and note it in a **Progress**.
 - **Deliverables.** A document the work produces (an analysis, a spec, a guide, notes) goes in the ticket's drive, or is added to the project's drive when it serves the whole delivery. From `${CLAUDE_PLUGIN_ROOT}/reference/templates/deliverable.md`, with its title prefix. Never edit a project or team document you did not create. It is never a file in the repository (METHOD principle 10). A file that is not text stays where it was made, never on the default branch; the document links to it by commit.
@@ -56,9 +56,10 @@ Take the pull request out of draft and rewrite its body in the repository's temp
 1. A ticket of Linear records only has no pull request: skip steps 1 to 3, and write `Pull request: none, Linear only` in **Done**. Otherwise push, and take the draft pull request opened at the start out of draft (if not done for the review): its body is rewritten in the repository's template, with the same rule (`METHOD.md` section 4, The pull request body): only the checks really run are ticked, and what was verified and what was not goes under the template's "How it was checked"; it links the ticket. A ticket started before NF-62 that has no pull request opens it now, with the same title and body.
 2. Wait for CI when you can; read its state with `gh api` on the head commit.
 3. List the files the pull request changes that are outside the `Areas` (`gh api repos/{owner}/{repo}/pulls/{n}/files`); each goes in the **Done** comment with why.
-4. Go through checklist B line by line.
-5. On the ticket: the link to the pull request, the comment **Done** with every acceptance check and its telemetry, status `Done`. Read it back.
-6. Run `nf-audit` on this ticket. Fix what it reports before you hand back.
-7. Merge only under the rule of `METHOD.md` section 10, and then comment **Merged**.
+4. **Product and Architecture** (`METHOD.md` section 3, The delta). Ask whether the work finished or changed a feature of `Product`, a glossary term, the status line, or a section of `Architecture`. If not, there is no `Updates` line. If so, write the entries (+ add, ~ change, - remove) and apply them: read the document again, `save_document` with `patch` anchored on the lines you change, read it back. A feature finished or changed gets its row set (`Status`) and its `Proof` cell set to `owed`; the proof page is not made now, because it is taken from the default branch after the merge (`METHOD.md` section 4, The feature proof). Then comment **Delta applied** on the ticket (documents, entries). A choice between options is never part of the delta: it is a decision (`nf-decide`). The documents change here, at close, and never while you work.
+5. Go through checklist B line by line.
+6. On the ticket: the link to the pull request, the comment **Done** with every acceptance check and its telemetry (the `Updates` line names the entries applied, and `Proof owed: <feature>`), status `Done`. Read it back.
+7. Run `nf-audit` on this ticket. Fix what it reports before you hand back.
+8. Merge only under the rule of `METHOD.md` section 10, and then comment **Merged**.
 
 Tell the owner, or the orchestrator, in a few lines: done or not, the ticket and its pull request, what was checked, what remains.

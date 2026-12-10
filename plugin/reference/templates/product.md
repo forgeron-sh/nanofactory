@@ -1,4 +1,8 @@
-<!-- Template of the "Product" document of a team. Changed only by an accepted decision's delta or a question's answer. -->
+<!-- Template of the "Product" document of a team. Changed only through a delta (METHOD section 3, The delta): an accepted decision's, applied by planning, or a ticket's own,
+     applied by the ticket at close; or by a question's answer.
+     Features: Status is planned, partial or finished. Proof is the link to the feature's proof page (templates/feature-proof.html)
+     with the commit and the date it was verified at, as `[page](link) · abc1234 · 2026-12-10`, or `owed` while the page is not made.
+     Only a finished feature has a proof. -->
 ## Identity
 
 What the product is, for whom, and what it will not become.
@@ -10,5 +14,5 @@ What the product is, for whom, and what it will not become.
 
 ## Features
 
-| Id | Feature | Status | Since |
-| --- | --- | --- | --- |
+| Id | Feature | Status | Since | Proof |
+| --- | --- | --- | --- | --- |

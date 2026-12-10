@@ -37,7 +37,8 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] The targeted review, if any, is `valid`, or a human accepted the remaining findings.
 - [ ] Every deliverable is a document in the drive it belongs to, with its title prefix, and is cited in the **Done** comment; a file that is not text stays on its spike or bench branch, or where it was made, and is linked by commit.
 - [ ] The comments follow `templates/comments.md`: **Started** (and a **Resumed** per later session), the **Progress** that matter, and **Done** with its checks and its telemetry.
-- [ ] The work wrote no record of planning: no project, initiative, pitch, `Product` or `Architecture`, and edited no project or team document it did not create.
+- [ ] The work wrote no record of planning: no project, initiative or pitch, and edited no project or team document it did not create. `Product` and `Architecture` only through the ticket's delta.
+- [ ] If the work finished or changed a feature, a term, the status line or a component, its delta is applied with `patch` and read back, **Delta applied** is commented on the ticket, and the **Done** has its `Updates` line (and `Proof owed` for a feature); otherwise there is no `Updates` line (METHOD section 3, The delta).
 - [ ] `nf-audit` on this ticket prints nothing.
 - [ ] The pull request's title is in Conventional Commits and ends with the ticket's identifier in parentheses (`feat: configurations can include files (FOR-12)`); its body says what was verified and what was not.
 
@@ -61,6 +62,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] It holds one outcome: work with another outcome, or with different dependencies, is another delivery.
 - [ ] It lists no implementation steps, and its likely size is three to ten tickets; past about twelve, it is cut into stages.
 - [ ] It has its `Delivery` label, its initiative, and a priority that places it among the team's deliveries.
+- [ ] Its last exit criterion is its **Updates** line, naming the features of `Product` and their proofs, the glossary terms and the sections of `Architecture` it will update, or `none` (METHOD section 3).
 - [ ] Its risks and what is out of scope are written.
 
 ## E. Before an initiative is `Proposed`

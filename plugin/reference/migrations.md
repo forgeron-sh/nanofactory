@@ -7,6 +7,18 @@ claude plugin marketplace add forgeronsh/nanofactory#v0.6.0
 claude plugin install nanofactory@nanofactory
 ```
 
+## From 0.15.0 to 0.16.0
+
+Product and Architecture are updated when the work changes them, and each finished feature has a proof page (NF-66). Nothing changes in the repository. In Linear, once per team (`nf-setup` does it, and reads every record back):
+
+1. Add the column `Proof` to the Features table of the `Product` document: `| Id | Feature | Status | Since | Proof |`. Give each row a `Status` of `planned`, `partial` or `finished`. For each `finished` feature, make its proof page (`nf-plan`, Make a feature proof) and write its link, commit and date in the cell; or write `owed` there. Until a proof is made or listed as `owed`, `nf-audit` reports F1.
+2. Add an **Updates** line as the last exit criterion of each delivery that is not completed (`Planned` and `In Progress`): `- [ ] Updates: ...`, naming the features, proofs, glossary terms and sections of `Architecture` it will update, or `none` (METHOD section 3). A delivery completed before 0.16.0 has none and `nf-audit` does not ask for it (P8).
+3. Update the templates in Linear: the project template `Delivery`, the document templates `Delivery summary`, `Pitch` and `Product` (the Features table).
+4. Check that `Configuration` has `Proof pages` and `Proof pages language`: feature proofs use them as delivery proofs do.
+5. Read the new rule for tickets: a ticket whose work changes `Product` or `Architecture` applies the delta of its own work at close and names it in the `Updates` line of its **Done** (`nf-run`, Close). A ticket already in progress does the same at its close.
+
+From now on, `nf-audit` reports T15, P8, F1 and F2.
+
 ## From 0.14.0 to 0.15.0
 
 A delivery and an initiative end with a proof page, listed in the team's `Deliveries` index (NF-61); a ticket's pull request opens as a draft at its start (NF-62). Nothing changes in the repository. In Linear, once per team (`nf-setup` does it, and reads every record back):

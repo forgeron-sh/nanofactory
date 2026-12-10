@@ -14,7 +14,7 @@ Part of the `nanofactory` Claude Code plugin; the paths in this file are relativ
 4. **One gate: the repository's check, in CI**, plus the checklist at the end of a ticket (`checklist.md`) and `nf-audit`, which compares Linear with git.
 5. **Decisions are the authority.** An accepted decision wins over any other document. A proposed one is not settled. Only the owner accepts, rejects or supersedes a decision.
 6. **The right ticket before the ticket done right.** Every ticket that is worked belongs to the active delivery, except a one-shot fix that no delivery fits (section 3), and every spike to a delivery of its team, often the study beside it (section 5); every delivery serves an initiative or a need the owner chose.
-7. **A ticket writes only its own records**: its issue, its documents, its comments, the tickets it creates, and the code. Projects, initiatives, pitches, product and architecture are written by planning. Two tickets in parallel therefore never write the same record.
+7. **A ticket writes only its own records**: its issue, its documents, its comments, the tickets it creates, and the code. Projects, initiatives, pitches, product and architecture are written by planning, except the delta of the ticket's own work (section 3, The delta). Two tickets in parallel never write the same record: the delta is a patch of the lines their work changed.
 8. **Nothing accumulates unread.** A defect in a ticket's own work is fixed in that ticket; the other findings become tickets in `Triage`, sorted at least when a delivery ends (section 3, Findings).
 9. **Linear's numbers only.** Every issue is named by its Linear identifier (`FOR-12`), every delivery by its project (`P-FOR-3`). No numbering of our own: no prefix, no counter.
 10. **Git holds only code** (NF-45): sources, tests, configuration, scripts and CI, and the files a tool or a forge reads (README, `AGENTS.md`, `CLAUDE.md`, LICENSE, CHANGELOG, CONTRIBUTING, SECURITY, issue and pull request templates), plus the documentation that ships with the product (a guide the program prints, a site built from the repository). Every record of the work (research, studies, analyses, spike and bench reports, decisions, plans, product and architecture descriptions, white papers, notes, telemetry) is a Linear document or issue in the drive of its level, never a file in git: no `docs/` of the work, no reports, no copy, excerpt or index of a Linear document.
@@ -49,6 +49,7 @@ Everything else is in Linear, in the repository's **team** (one team per reposit
 | Spike | issue of kind `Spike`, closed by a `Verdict` label and a `Research: ...` document | `FOR-n` |
 | Research | document of the project that produced it, titled `Research: ...`; listed in the team's `Research` index | its title |
 | Proof of a delivery or an initiative | its `Delivery summary` or `Initiative summary`, whose first line links its proof page, published where `Configuration` says; listed in the team's `Deliveries` index | its title |
+| Proof of a feature | its row in the Features table of `Product`, whose `Proof` column links its proof page, published where `Configuration` says (section 4, The feature proof) | its name |
 | Product, architecture | documents of the team, titled `Product` and `Architecture` | — |
 | Plan | the projects `In Progress` (the active delivery, and a study beside it) and the views of section 11 | — |
 
@@ -58,7 +59,7 @@ The documents attached to a level are that level's **drive**: where its delivera
 
 | Drive | What goes there | Who writes |
 | --- | --- | --- |
-| **Team**: the repository as a whole | `Product`, `Architecture`, the `Research` index, the `Deliveries` index, lasting guides, and research born outside any delivery | planning; a ticket only through the delta of an accepted decision |
+| **Team**: the repository as a whole | `Product`, `Architecture`, the `Research` index, the `Deliveries` index, lasting guides, and research born outside any delivery | planning; a ticket only through the delta of its own work or of an accepted decision (section 3, The delta) |
 | **Initiative** | pitches, studies, measures, and the `Initiative summary` written when it is completed | planning |
 | **Project**: the delivery | the delivery's deliverables (specs, release notes, guides), the `Research: ...` documents of its spikes and benches, and the `Delivery summary` written when it ends | planning; a ticket may **add** a deliverable, never edit a document it did not create |
 | **Ticket** | `Review`, a deliverable proper to that ticket (an analysis, a diagnosis, a comparison), working notes | the agent that works the ticket; the reviewer for `Review` |
@@ -123,7 +124,7 @@ How each level is named, written and sized is in `writing.md`; checklists D and 
 
 **Pitch.** A Shape Up proposal, as a document of its initiative: problem, appetite, solution, rabbit holes, no-gos, the delta it would bring to `Product`. Its `State` (`idea`, `exploring`, `shaped`, `bet`, `dropped`) and `Appetite` are in its details. A bet creates the delivery's project, which links the pitch.
 
-**Delivery.** The milestone: a project led by the team, its goal in one sentence as the project's summary, exit criteria as checkboxes in the description, a start date and a target date (Dates below), `Decided by` in its details when a decision plans it, and its pitch linked when it comes from one. It belongs to its initiative. Its tickets are the project's issues. Its life is told by its updates (section 4), written by planning.
+**Delivery.** The milestone: a project led by the team, its goal in one sentence as the project's summary, exit criteria as checkboxes in the description, the last of them its **Updates** line (below), a start date and a target date (Dates below), `Decided by` in its details when a decision plans it, and its pitch linked when it comes from one. It belongs to its initiative. Its tickets are the project's issues. Its life is told by its updates (section 4), written by planning.
 
 Every delivery has a type, its `Delivery` project label:
 
@@ -132,6 +133,8 @@ Every delivery has a type, its `Delivery` project label:
 - `Study`: its output is knowledge, not product code: `Research` documents, proposed decisions, pitches. Its exit criteria are its questions, answered. Its issues are spikes, benches, questions and the decisions they lead to (section 5).
 
 Exactly one `Foundation` or `Feature` project per team is `In Progress`: the active delivery. At most one `Study` may be `In Progress` beside it, because a study changes no product code and does not compete with the active delivery for the code.
+
+The **Updates** line is the last exit criterion of every delivery: `- [ ] Updates: ...`. It names what the delivery will update in the records of the product, so that they do not drift from the work: the features of `Product` that it finishes or changes, and the proof page of each; the glossary terms it adds or changes; the sections of `Architecture` it changes; or `none`. `nf-plan` writes it when it shapes the delivery, from the pitch's `Product delta` and the deltas of the decisions the delivery applies, and corrects it while the delivery runs. It is checked when the delivery ends, and a delivery does not close with an update left undone (section 4, The proof).
 
 An aspect of the product (caching, releases, templates) is an **initiative**, an outcome with a measure. When the solution is not known, its first delivery is a `Study`; its `Feature` deliveries follow and cite, in their `Decided by` or their pitch, the decisions and `Research` documents the study produced. An initiative may hold several studies.
 
@@ -155,7 +158,11 @@ A ticket may take several sessions: each one starts with **Started** or **Resume
 
 **Research.** A document titled `Research: ...`, in the drive of the project that produced it (NF-48): what was learnt, with sources and dates. Research born outside any delivery (a watch, a one-off analysis) stays in the team's drive. Details: `Kind` (`benchmark`, `survey`, `study`, `watch`, `spike`, `concept`), `Checked` (the date the sources were last checked), `Feeds`. Stale when `Checked` is too old for what it feeds.
 
-**Product and architecture.** Two documents of the team: what the product is (identity, glossary, features) and how it is built (components, conventions, pitfalls, libraries and tools). They change only through an accepted decision's delta, or a question's answer.
+**Product and architecture.** Two documents of the team: what the product is (identity, glossary, features) and how it is built (components, conventions, pitfalls, libraries and tools). The Features table has the columns `Id`, `Feature`, `Status` (`planned`, `partial` or `finished`), `Since` and `Proof` (below). They change only through a delta: that of an accepted decision, applied by planning, or that of a ticket's own work, applied by the ticket (next paragraph), or through a question's answer.
+
+**The delta** (NF-66). One mechanism keeps `Product` and `Architecture` true: a list of entries, each adding (+), changing (~) or removing (-) a row, a term or a section. A decision carries it in its `## Delta`; planning applies it once the owner accepts the decision. A ticket whose work changes what `Product` says (a feature finished or changed, a term, the status line) or what `Architecture` says (a component, a convention) carries it too: it names the entries in the `Updates` line of its **Done** comment, applies them at close with `save_document` and `patch` (anchored on the lines it changes, read back), and comments **Delta applied** on the ticket, the same comment a decision gets. A ticket's delta states what its own work made true; a choice between options is never smuggled into it: that is a decision, whose delta planning applies. A ticket that changes neither document writes no `Updates` line. The reflex is at close, never continuous: no ticket edits these documents while it works.
+
+**A feature** is a broad capability a person would name, such as `codebase lint` or hooks, never one per ticket. Its row in the Features table is the record for agents; its `Proof` cell holds the link to its proof page, the commit and the date it was verified at (`[page](link) · abc1234 · 2026-12-10`), or `owed` while the page is not made. Only a `finished` feature has a proof.
 
 ### Dates
 
@@ -181,7 +188,7 @@ A ticket in `Triage` or `Backlog` has no due date: it is not planned. A delivery
 3. **Claim** (`nf-run`): push the ticket's branch with an empty commit `chore: start FOR-12`, open its draft pull request with the final title in the same minute (NF-62), its body following the repository's template (below), then `In Progress`, assignee, comment **Started** linking both. The branch is the lock (section 10). A later session resumes it with **Resumed**.
 4. **Work** (`nf-run`): tests first where there is behaviour, then the acceptance, check by check. A commit is pushed at each step that has a result: the tests, written and failing; the code that makes them pass; each fix of a review round; the default branch merged in. A result worth recording is a **Progress** comment. Past the `Budget`, stop: **Handed over**, `Problem`.
 5. **Review, only if a trigger applies** (`nf-review`): the pull request leaves draft with its body rewritten, `In Review`, one pass by a fresh session, at most one second round on the same branch for the blocking findings; the reviewer also checks the diff against the scope.
-6. **Close** (`nf-run`): checklist B, the pull request out of draft (if the review did not already take it out) with its body rewritten to say what was verified and what was not, comment **Done**, status `Done`. `nf-audit` on the ticket prints nothing. The merge follows section 10 and is recorded by **Merged**.
+6. **Close** (`nf-run`): checklist B, the delta of the ticket's work applied to `Product` and `Architecture` if it has one (section 3, The delta), the pull request out of draft (if the review did not already take it out) with its body rewritten to say what was verified and what was not, comment **Done**, status `Done`. `nf-audit` on the ticket prints nothing. The merge follows section 10 and is recorded by **Merged**.
 
 ### The pull request body
 
@@ -223,6 +230,8 @@ A status that no longer says the truth is a drift, whatever caused it: after eac
 
 ### The proof: the end of a delivery or an initiative
 
+A delivery does not close with an update left undone (NF-66). Before its `Delivery summary`, planning reads its **Updates** line item by item: each feature row, each proof page (made first if still `owed`), each glossary term and each section of `Architecture` is either applied, with where, or the delivery stays open and the owner is told what is left. The summary's `Updates` section keeps the result.
+
 A delivery ends with two versions of one proof (NF-61): its `Delivery summary`, the record, written for agents; and a **proof page**, a visual page for people and management, built from `templates/proof.html`. The summary's first line links the page. The page shows the summary and carries nothing that Linear lacks; it is not deep technical, and it is not a slide deck. An initiative that is completed ends the same way: an `Initiative summary` in its drive (`templates/initiative-summary.md`), whose first line links its proof page, at the level of the outcome: its measure, its deliveries, one proof for each.
 
 The page keeps the art direction of the template: white ground, emerald for what is proved, pale pink for what fails safely, black ink, Schibsted Grotesk for the text, a monospace face for terminals. Its sections, in order: the outcome in one sentence and up to four key figures; one diagram of what was delivered; two to four proofs, each a claim with its evidence beside it; how the work went, as a timeline of the tickets; what comes next, including what is not delivered; the sources. It is written in the language `Configuration` names, and published where `Configuration` says (section 2).
@@ -235,6 +244,43 @@ The evidence follows four rules:
 - **The summary keeps the same proofs as text**: the claim, the command, the commit, and the output in a code block.
 
 The team's drive keeps the `Deliveries` index (`templates/deliveries-index.md`): one line per completed delivery and initiative, newest first, with its date, its name, its outcome in one sentence, and links to its summary and its proof page. Planning adds the line in the same step as the summary.
+
+### The feature proof
+
+A delivery proof shows what a delivery changed; nothing shows what a feature is today. For each **finished** feature of `Product` there is a **feature proof** (NF-66): a page built from `templates/feature-proof.html`, in the language `Configuration` names, published where it says. It has the art direction and the four rules of the delivery proof above (real captures from the default branch at a named commit, converted by `ansi2html.py`; figures with source, date and scope; gaps said, never drawn; checked at 1280 and 400 px), and carries nothing that Linear and the repository lack.
+
+**When.** It is made when the feature is finished, and remade when a change to the feature is finished; at no other time. It is made after the merge, on the default branch, never on a ticket's branch. A ticket that finishes or changes a feature therefore sets the `Proof` cell to `owed` through its delta and says `Proof owed: <feature>` in its **Done**; planning, or the orchestrator through `nf-plan`, makes the page after the merge and writes its link, the commit and the date in the cell, at the latest when the delivery ends (its **Updates** line names it).
+
+**The schema.** The same six sections in the same order, whatever the feature:
+
+- **A. Identity card**: name, kind, status, verified at (default branch, commit, date), tests (command, counts, same commit), for whom.
+- **B. In 30 seconds**: how one uses it, in at most three steps.
+- **C. Demonstration**: one to four modules, chosen from the catalogue by the feature's kind. The modules used are shown as chips, and the unused ones greyed.
+- **D. Guarantees**: what tests verify, each with its ticket; what is not guaranteed yet.
+- **E. History**: the deliveries and tickets that built or changed the feature, newest first, each with its merge commit; a delivery links its own proof page.
+- **F. Sources.**
+
+**The module catalogue:**
+
+| Module | Content |
+| --- | --- |
+| terminal | real captures |
+| states | the outcomes side by side (exit codes, results), the safe failures in pale pink |
+| contract | an excerpt of a machine format and its version |
+| configuration | what a user writes |
+| screen | screenshots |
+| measure | before and after, each figure with its source, date and scope |
+| flow | the steps of a process, with a link to a real example artefact |
+
+**Kind to modules** (the default; another choice is said in the page):
+
+| Kind | Modules |
+| --- | --- |
+| command | terminal, states, contract, configuration |
+| interface | screen, flow, states |
+| optimisation | measure, terminal |
+| library or API | contract, terminal |
+| organisation or method | flow, plus an example artefact |
 
 ## 5. Research: studies, spikes and benches
 
@@ -318,6 +364,7 @@ The **Done** comment of a ticket ends with labelled facts that a program can rea
 
 ```text
 Not verified: Windows paths. New tickets: FOR-31.
+Updates: Product, row `config includes` finished (~). Proof owed: config includes.
 Time: 42 of 60 min. Cause: none.
 ```
 
@@ -327,6 +374,7 @@ The last line is always there; the others only when they have something to say (
 - `Outside the scope`: the changed files outside the areas, with why, and tests changed after their commit.
 - `New tickets`: identifiers of the tickets created while working it.
 - `Deliverables`: documents produced, each `title (drive)`.
+- `Updates`: the entries of the ticket's delta applied to `Product` or `Architecture` (section 3, The delta), and `Proof owed: <feature>` when a feature was finished or changed.
 - `Time`: agent time, all sessions together, against the budget, and the number of sessions when there was more than one. Over the budget, the ticket did not close in this comment: it was handed over first.
 - `Cause`: what cost time: `contract`, `infra`, `scope`, `review-loop` (a second round of review counts in `Time` and has this cause), `none`.
 

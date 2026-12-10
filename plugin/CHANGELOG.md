@@ -2,6 +2,10 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.12.1
+
+- The roadmap shows only the deliveries planned, active and completed: drafts in `Backlog` and canceled ones are left out (METHOD section 11). Migration in [`reference/migrations.md`](reference/migrations.md).
+
 ## 0.12.0
 
 Work is dated from agent time and owner waits, and the views show open work by its dates (Nanofactory NF-53). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).

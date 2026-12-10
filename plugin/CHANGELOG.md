@@ -2,6 +2,17 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.8.0
+
+Research has a structure (Nanofactory NF-38). Not breaking, but every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).
+
+- **Typed deliveries**: every project carries one label of the project group `Delivery`: `Foundation` (the initialisation of a repository, one per team), `Feature` (the default) or `Study` (its output is knowledge, its exit criteria are its questions). An aspect of the product is an initiative; when its solution is unknown, a `Study` comes first.
+- **A study may run beside the active delivery**: one `Foundation` or `Feature` project `In Progress` per team, and at most one `Study`. Audit rule P1 counts them apart; new rule P6 checks the `Delivery` label.
+- **Spikes**: an issue of kind `Spike` answers one question within a timebox, of type `feasibility`, `measure` or `concept`, with a baseline and criteria fixed before it runs; its code lives on `spike/<ID>-<slug>`, never merged. It closes with a `Verdict` label (`confirmed`, `conditional`, `refuted`, `inconclusive`) and a `Research:` document of kind `spike` or `concept`. A spike run outside the method may be recorded afterwards, and says so. New skill `nf-spike`, template `spike.md`, checklist C, audit rules S1 and S2.
+- **Research documents** gain the kinds `spike` and `concept`, and, for a spike's result, the sections Verdict, Verified and What the numbers do not show.
+- **A ninth view, *Research***: spikes and benches by delivery and status.
+- **Protocol rule 9**: a list nested in a list item, or an item that starts with `+` or `-` after its bullet, is refused by the service.
+
 ## 0.7.1
 
 No change to the method: the repository adopts the Forgeron template, and the plugin's Markdown passes its lint (a language on the plain code blocks, no double blank lines in `templates/updates.md`, the pull request links of `templates/comments.md` in angle brackets).

@@ -1,7 +1,9 @@
 <!-- Template of a delivery, the milestone: the description of a Linear project led by the team, in its initiative.
      Native: the goal is the project's summary, in one sentence; the appetite is its target date; the pitch, if any, is linked.
      Status: Backlog (draft), Planned (an accepted decision plans it), In Progress (the owner's go: the active delivery),
-     Completed, Canceled. Its tickets are the project's issues. -->
+     Completed, Canceled. Its tickets are the project's issues.
+     Its type is its project label in the group Delivery: Foundation, Feature (the default) or Study. A Study's exit criteria
+     are its questions, one per spike or bench. -->
 ## Exit criteria
 
 - [ ] Observable conditions that end the delivery.

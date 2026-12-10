@@ -1,0 +1,36 @@
+---
+name: nf-spike
+description: Frame, run and close a spike in Linear (Nanofactory method) - one question answered within a timebox, criteria fixed before it runs, a verdict at the end. Use when nobody can answer a question without trying, measuring or sketching (can it be done, how much does it cost, where does the time go, what should it look like), when the owner asks for a spike, a proof of concept, a prototype or a study, or to record afterwards a spike run outside the method.
+---
+
+# Run a spike
+
+Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` section 5 and `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team; the spike branch is `spike/<ID>-<slug>` unless the team's `Configuration` document says otherwise (METHOD section 2).
+
+A spike that chooses between options is a bench (`nf-bench`). A question answered by reading alone is a `Research:` document (`nf-decide`).
+
+## 1. Frame
+
+1. Search the team's issues of kind `Spike` and `Bench`, and its `Research:` documents, for the same question; build on what exists rather than repeat it.
+2. An issue of kind `Spike`, description from `${CLAUDE_PLUGIN_ROOT}/reference/templates/spike.md`: one question, the hypothesis, the baseline, the criteria (gates and measures with thresholds), the protocol, the `Type` and the `Budget`. It belongs to a delivery of the team, usually the `Study` of the initiative it serves; *related to* what it feeds.
+3. Lint it with checklist C of `${CLAUDE_PLUGIN_ROOT}/reference/checklist.md`. In `afk` mode, set `Todo`. In `hitl` mode, set `Human` and ask the owner to approve the criteria; set `Todo` once they have.
+
+## 2. Run
+
+1. Claim it as a ticket (`nf-run`, start): push the branch `spike/<ID>-slug` from the default branch, then `In Progress`, assignee, a link to the branch, comment **Started**.
+2. From now on the description is not edited. A criterion that proves wrong is written down as a finding, with why, and the spike goes on with the criterion as written.
+3. Follow the protocol on the branch: the harness, the data, one throwaway folder per option or variant. Record every number with its environment (machine, system, versions, number of runs). Commit screens, recordings and other files that are not text on the branch.
+4. A result worth recording is a **Progress** comment, with the commit and the command. Past the `Budget`, stop with what you have: **Handed over** and `Problem`, or close with the verdict the data allows (often `inconclusive`).
+
+## 3. Close
+
+1. Write the `Research: ...` document of the team, from `${CLAUDE_PLUGIN_ROOT}/reference/templates/research.md`, of kind `spike` (or `concept` for a prototype, mock-up or screens): the verdict first, then what was verified criterion by criterion, the measures with their environment, the findings, what the numbers do not show, and the sources (the branch and commit).
+2. Set its `Verdict` label: `confirmed`, `conditional`, `refuted` or `inconclusive`. For `conditional`, create one ticket in `Triage` or one proposed decision (`nf-decide`) per condition, *related to* the spike. For `inconclusive`, say in the document what would settle it.
+3. Comment **Done** (`${CLAUDE_PLUGIN_ROOT}/reference/templates/comments.md`, the spike's shape): the verdict in the sentence, the criteria as ✓ and ✗ lines, then `Branch`, `Verdict`, `Research` and `Time`. Status `Done`. The branch is never merged.
+4. `nf-audit` on the spike prints nothing.
+
+## Recording a spike afterwards
+
+A spike that was run before it had an issue is recorded the same way, with `Recorded afterwards` at the top of its description and `(set afterwards)` after the heading of its criteria: it never claims they were fixed before the run. Its **Started** and **Done** say `Recorded afterwards`, its `Time` says `not measured` when it was not, and its `Research` line names the document that holds its result.
+
+Tell the owner, in a few lines, the spike's identifier, its verdict, the conditions it leaves open and what they feed.

@@ -13,7 +13,7 @@ Part of the `nanofactory` Claude Code plugin; the paths in this file are relativ
 3. **Small and fast.** A ticket fits in one pull request that a person reads in a few minutes, and in a budget of an hour or two of agent time. A larger piece of work is split into several tickets, linked by *blocked by* when the order matters.
 4. **One gate: the repository's check, in CI**, plus the checklist at the end of a ticket (`checklist.md`) and `nf-audit`, which compares Linear with git.
 5. **Decisions are the authority.** An accepted decision wins over any other document. A proposed one is not settled. Only the owner accepts, rejects or supersedes a decision.
-6. **The right ticket before the ticket done right.** Every ticket that is worked belongs to the active delivery; every delivery serves an initiative or a need the owner chose.
+6. **The right ticket before the ticket done right.** Every ticket that is worked belongs to the active delivery, and every spike to a delivery of its team, often the study beside it (section 5); every delivery serves an initiative or a need the owner chose.
 7. **A ticket writes only its own records**: its issue, its documents, its comments, the tickets it creates, and the code. Projects, initiatives, pitches, product and architecture are written by planning. Two tickets in parallel therefore never write the same record.
 8. **Nothing accumulates unread.** Non-blocking findings become tickets in `Triage`, sorted at least when a delivery ends.
 9. **Linear's numbers only.** Every issue is named by its Linear identifier (`FOR-12`), every delivery by its project (`P-FOR-3`). No numbering of our own: no prefix, no counter.
@@ -31,7 +31,7 @@ The work of this repository lives in Linear with the Nanofactory method, from th
 - Use the plugin's skills: `nf-run` to work a ticket, `nf-next`, `nf-plan`, `nf-decide`, `nf-bench`, `nf-review`, `nf-orchestrate`, `nf-audit`, `nf-setup`. Without the plugin, read `plugin/reference/METHOD.md` of `forgeronsh/nanofactory` before any work.
 ```
 
-The repository's check is the one its `AGENTS.md` names before a push. A ticket's branch is `nf/<ID>-<slug>` and a bench's `bench/<ID>-<slug>`, `<ID>` being the issue's identifier (`nf/FOR-12-login-form`). A repository that needs something else says so in a document of its team titled `Configuration`, in plain text, one fact per line; skills read it when it exists. Nothing else of the method is in the repository: no copy of the skills or the reference, no script.
+The repository's check is the one its `AGENTS.md` names before a push. A ticket's branch is `nf/<ID>-<slug>`, a bench's `bench/<ID>-<slug>` and a spike's `spike/<ID>-<slug>`, `<ID>` being the issue's identifier (`nf/FOR-12-login-form`). A repository that needs something else says so in a document of its team titled `Configuration`, in plain text, one fact per line; skills read it when it exists. Nothing else of the method is in the repository: no copy of the skills or the reference, no script.
 
 Everything else is in Linear, in the repository's **team** (one team per repository):
 
@@ -39,14 +39,15 @@ Everything else is in Linear, in the repository's **team** (one team per reposit
 | --- | --- | --- |
 | Initiative | initiative | its name |
 | Pitch | document of the initiative, titled `Pitch: ...` | its title |
-| Delivery, the milestone | project, led by the team | `P-FOR-n` |
+| Delivery, the milestone | project, led by the team, labelled `Foundation`, `Feature` or `Study` | `P-FOR-n` |
 | Ticket | issue of kind `Defect`, `Risk`, `Debt`, `Task`, `Request` or `Question` | `FOR-n` |
 | Review | document of the ticket, titled `Review` | — |
 | Decision | issue of kind `Decision` | `FOR-n` |
 | Bench | issue of kind `Bench`, with documents `Frame` and `Rounds` | `FOR-n` |
+| Spike | issue of kind `Spike`, closed by a `Verdict` label and a `Research: ...` document | `FOR-n` |
 | Research | document of the team, titled `Research: ...` | its title |
 | Product, architecture | documents of the team, titled `Product` and `Architecture` | — |
-| Plan | the project `In Progress` and the views of section 11 | — |
+| Plan | the projects `In Progress` (the active delivery, and a study beside it) and the views of section 11 | — |
 
 ### Drives
 
@@ -69,9 +70,14 @@ The templates of `templates/` are the bodies to write in those descriptions, doc
 
 Workspace labels, created by `nf-setup` (with the views of section 11 and the workspace templates generated from `templates/`):
 
-- **`Kind`**, an exclusive group: `Decision`, `Bench`, `Defect`, `Risk`, `Debt`, `Task`, `Request`, `Question`. Every issue has exactly one.
+- **`Kind`**, an exclusive group: `Decision`, `Bench`, `Spike`, `Defect`, `Risk`, `Debt`, `Task`, `Request`, `Question`. Every issue has exactly one.
 - **`Mode`**, an exclusive group: `afk` (the agent finishes alone), `hitl` (a person must take a named decision). Tickets only; none means `afk`.
 - **Review triggers**, plain labels: `review:fs`, `review:secrets`, `review:input`, `review:concurrency`, `review:contract`, `review:data` (section 7). Tickets only.
+- **`Verdict`**, an exclusive group: `confirmed`, `conditional`, `refuted`, `inconclusive`. Spikes only, set when the spike is `Done` (section 5).
+
+And one workspace **project** label group:
+
+- **`Delivery`**, exclusive: `Foundation`, `Feature`, `Study`. Every project has exactly one (section 3, The chain).
 
 ### Fields
 
@@ -98,10 +104,11 @@ Issue statuses of a team: the standard `Backlog`, `Todo`, `In Progress`, `Done`,
 | Question | as a ticket; `Done` when answered or assumed (the **Answered** comment says which and where it binds) |
 | Decision | `In Review` proposed · `Done` accepted · `Canceled` rejected · `Duplicate` superseded, with *duplicate of* its successor |
 | Bench | `Backlog` asked · `In Progress` researching or trying · `Human` workshop with the owner · `In Review` recommended · `Done` decided · `Canceled` dropped |
+| Spike | `Backlog` asked · `Todo` framed: question, baseline, criteria and budget written (approved by the owner in `hitl` mode) · `In Progress` running · `Human` waiting for the owner · `Problem` stopped (budget, session ended) · `Done` reported, with its verdict · `Canceled` dropped |
 | Delivery (project) | `Backlog` draft · `Planned` (also a delivery paused: the reason in its summary; there is no `Paused`) · `In Progress` active · `Completed` done · `Canceled` abandoned |
 | Initiative | `Proposed` draft · `Planned` · `Active` · `Completed` achieved · `Canceled` dropped |
 
-**Owner-only moves**: a decision out of `In Review`; a project to `In Progress`; an initiative to `Active`; a pitch to `bet`. An agent never makes them.
+**Owner-only moves**: a decision out of `In Review`; a project to `In Progress`; an initiative to `Active`; a pitch to `bet`; the approval of a `hitl` spike's criteria. An agent never makes them.
 
 ### The chain
 
@@ -111,7 +118,17 @@ Issue statuses of a team: the standard `Backlog`, `Todo`, `In Progress`, `Done`,
 
 **Pitch.** A Shape Up proposal, as a document of its initiative: problem, appetite, solution, rabbit holes, no-gos, the delta it would bring to `Product`. Its `State` (`idea`, `exploring`, `shaped`, `bet`, `dropped`) and `Appetite` are in its details. A bet creates the delivery's project, which links the pitch.
 
-**Delivery.** The milestone: a project led by the team, its goal in one sentence as the project's summary, exit criteria as checkboxes in the description, an appetite as the target date, `Decided by` in its details when a decision plans it, and its pitch linked when it comes from one. It belongs to its initiative. Its tickets are the project's issues. Exactly one project per team is `In Progress`: the active delivery. Its life is told by its updates (section 4), written by planning.
+**Delivery.** The milestone: a project led by the team, its goal in one sentence as the project's summary, exit criteria as checkboxes in the description, an appetite as the target date, `Decided by` in its details when a decision plans it, and its pitch linked when it comes from one. It belongs to its initiative. Its tickets are the project's issues. Its life is told by its updates (section 4), written by planning.
+
+Every delivery has a type, its `Delivery` project label:
+
+- `Foundation`: the initialisation of a repository: rendered from its template, the check green, the team set up. One per team, the first delivery.
+- `Feature`: changes the product. The default.
+- `Study`: its output is knowledge, not product code: `Research` documents, proposed decisions, pitches. Its exit criteria are its questions, answered. Its issues are spikes, benches, questions and the decisions they lead to (section 5).
+
+Exactly one `Foundation` or `Feature` project per team is `In Progress`: the active delivery. At most one `Study` may be `In Progress` beside it, because a study changes no product code and does not compete with the active delivery for the code.
+
+An aspect of the product (caching, releases, templates) is an **initiative**, an outcome with a measure. When the solution is not known, its first delivery is a `Study`; its `Feature` deliveries follow and cite, in their `Decided by` or their pitch, the decisions and `Research` documents the study produced. An initiative may hold several studies.
 
 A project and an initiative always have both: a summary of one sentence, and a description from their template (`delivery.md`, `initiative.md`), even short. Neither is ever left empty: a person who opens one must learn what it is for without asking (`nf-audit` rule P5).
 
@@ -125,13 +142,15 @@ A ticket may take several sessions: each one starts with **Started** or **Resume
 
 **Bench.** A measured choice between options (section 5).
 
-**Research.** A document of the team titled `Research: ...`: what was learnt, with sources and dates. Details: `Kind` (`benchmark`, `survey`, `study`, `watch`), `Checked` (the date the sources were last checked), `Feeds`. Stale when `Checked` is too old for what it feeds.
+**Spike.** One question answered within a timebox, with criteria fixed before it runs, closed by a verdict (section 5).
+
+**Research.** A document of the team titled `Research: ...`: what was learnt, with sources and dates. Details: `Kind` (`benchmark`, `survey`, `study`, `watch`, `spike`, `concept`), `Checked` (the date the sources were last checked), `Feeds`. Stale when `Checked` is too old for what it feeds.
 
 **Product and architecture.** Two documents of the team: what the product is (identity, glossary, features) and how it is built (components, conventions, pitfalls, libraries and tools). They change only through an accepted decision's delta, or a question's answer.
 
 ## 4. The cycle
 
-1. **Plan** (`nf-plan`): keep the plan true. One project `In Progress` per team. Shape a pitch when a delivery needs one. Sort `Triage`. When a delivery ends, read the **Done** comments of its tickets.
+1. **Plan** (`nf-plan`): keep the plan true. One `Foundation` or `Feature` project `In Progress` per team, and at most one `Study` beside it. Shape a pitch when a delivery needs one. Sort `Triage`. When a delivery ends, read the **Done** comments of its tickets.
 2. **Make the next tickets ready** (`nf-next`): in the active delivery, the tickets that come next get their acceptance, budget, scope and labels, are split if they are too large, and are linted with checklist A; then `Todo`.
 3. **Claim** (`nf-run`): push the ticket's branch, then `In Progress`, assignee, comment **Started**. The branch is the lock (section 10). A later session resumes it with **Resumed**.
 4. **Work** (`nf-run`): tests first where there is behaviour, then the acceptance, check by check. A result worth recording is a **Progress** comment. Past the `Budget`, stop: **Handed over**, `Problem`.
@@ -140,7 +159,7 @@ A ticket may take several sessions: each one starts with **Started** or **Resume
 
 A ticket whose scope is only Linear records (views, labels, templates, descriptions: no file of the repository) has no branch and no pull request: its **Started** says `Branch: none, Linear only`, its **Done** says `Pull request: none, Linear only`, and the audit asks neither of it.
 
-A choice between real options goes through `nf-decide`. If it needs measuring, `nf-bench` first.
+A choice between real options goes through `nf-decide`. If it needs measuring, `nf-bench` first. A question nobody can answer without trying, measuring or sketching (can it be done, how much does it cost, what should it look like) is a spike: `nf-spike`.
 
 ### Updates and statuses
 
@@ -160,7 +179,43 @@ A project and an initiative tell their life in Linear's updates (the activity of
 
 A status that no longer says the truth is a drift, whatever caused it: after each event above, planning reads back the statuses of the ticket's project and of its initiative, and sets them or asks the owner for the moves that are theirs.
 
-## 5. The bench
+## 5. Research: studies, spikes and benches
+
+Research is work like any other: framed before it runs, recorded as it goes, closed by a result a person can use. Three shapes, from the widest:
+
+- a **study** is a delivery of type `Study` that answers the questions of an initiative (section 3, The chain);
+- a **spike** answers one question: can it be done, how much, what should it look like;
+- a **bench** chooses between options, with measures. A bench often follows a spike that showed the options are feasible.
+
+What is learnt and worth keeping, whatever produced it, is a `Research: ...` document of the team.
+
+### The study
+
+A study is a project with the label `Study`, in the initiative whose questions it answers. Its exit criteria are those questions, one checkbox each, answered when the spike or bench that carries it is `Done`. It may run beside the active delivery (section 3). When it ends, its `Delivery summary` lists each question with its verdict, its `Research` document and the decisions or pitches it feeds, then the `Feature` deliveries it proposes (`templates/delivery-summary.md`). Its decisions are proposed with `nf-decide`; the owner accepts them as any other.
+
+### The spike
+
+A spike is an issue of kind `Spike`, described from `templates/spike.md`:
+
+- **one question**, and the hypothesis it tests;
+- its **type**, in its details: `feasibility` (can it be done, at what cost, under which conditions), `measure` (how much, where does the time go) or `concept` (what should it look like: a prototype, a mock-up, screens);
+- a **baseline**: the status quo or a named alternative, so that the spike can conclude "change nothing";
+- its **criteria**: gates that pass or fail, and measures with a metric and a threshold;
+- its **protocol**: what is built, on which data, how many runs, what is measured;
+- its **budget**, the timebox, in minutes of agent time; past it, the spike ends with what it has.
+
+The rules:
+
+1. **Criteria are fixed before the run.** A spike is `Todo` once its question, baseline, criteria and budget are written; in `hitl` mode the owner approves the criteria first. From `In Progress` on, its description is not edited: a criterion that proves wrong is a finding, written in the result, never a silent change.
+2. **A spike changes no product code.** Its code lives on the branch `spike/<ID>-slug`, linked from the issue and never merged. Files that are not text (screens, recordings) are committed there and linked by commit.
+3. **Every number comes with its environment**: the machine, the system, the versions of what was measured, the number of runs. A judgement (an estimate of effort, a risk) is called a judgement.
+4. **A spike ends with a verdict**, its `Verdict` label: `confirmed` (the hypothesis holds), `conditional` (it holds under conditions, listed; each becomes a ticket in `Triage` or a proposed decision, *related to* the spike), `refuted` (it does not hold), `inconclusive` (the data cannot say; the result names what would settle it).
+5. **Its result is a `Research: ...` document of the team**, of kind `spike` or `concept`, from `templates/research.md`: the verdict first, then what was verified, the measures with their environment, the findings, and what the numbers do not show. The **Done** comment gives the verdict and cites the document.
+6. **A spike run outside the method may be recorded afterwards.** Its description says `Recorded afterwards`, its criteria are marked as set afterwards, and it never claims they were fixed before the run.
+
+A spike is worked like a ticket (claim by its branch, **Started**, **Progress**, **Done**), by the skill `nf-spike`, with no pull request: its **Done** names the branch and the commit instead.
+
+### The bench
 
 A bench answers "which option?" with measures, not opinions. It is an issue of kind `Bench` with two documents:
 
@@ -252,6 +307,7 @@ Everything that waits on a person (tickets `Human` or `Problem`, decisions `In R
 | *At risk* | What is about to go wrong? | `In Progress` or `In Review` (not a decision) untouched for a day; `Todo` urgent or high untouched for 3 days; `Triage` older than a week | list by status, oldest first |
 | *Triage* | What was found and not sorted? | `Triage` | list, newest first |
 | *Decisions* | What did we decide, what is proposed? | kind `Decision`, every status | list by status, latest first |
+| *Research* | What are we learning? | kind `Spike` or `Bench`, every status | list by project, by status |
 | *Roadmap* (projects) | Where are the deliveries? | the team's projects | timeline by initiative, with progress, health and target date |
 
 Each view carries a description, which tells a person who opens it what it answers. `nf-setup` writes these, word for word:
@@ -265,7 +321,8 @@ Each view carries a description, which tells a person who opens it what it answe
 | *At risk* | What is about to go wrong: a ticket in flight untouched for a day (a session may have died), an urgent or high ticket ready and untouched for 3 days, a finding left in Triage for a week. |
 | *Triage* | What was found and not sorted yet; nf-plan sorts it, at the latest when the delivery ends. |
 | *Decisions* | The register of decisions: proposed (In Review) first, then accepted, rejected and superseded. Only the owner moves them. |
-| *Roadmap* | The deliveries (milestones) on a timeline, grouped by initiative, with progress, health and target dates. |
+| *Research* | What we are learning: spikes and benches by delivery, from framed to closed; a closed spike carries its verdict. |
+| *Roadmap* | The deliveries (milestones) on a timeline, grouped by initiative, with progress, health and target dates. Each carries its type: Foundation, Feature or Study. |
 
 A ticket *At risk* is not a drift: it says where to look. A session that died leaves its ticket `In Progress` and untouched; an urgent ticket that nobody takes waits on planning; a finding that rots in `Triage` waits on `nf-plan`.
 

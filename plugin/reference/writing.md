@@ -39,7 +39,7 @@ Signals that a ticket holds more than one concern. Any one of them is a reason t
 - it has more than six acceptance checks (BMAD asks for three to six completion checks);
 - its pull request would change more than about 400 lines outside generated files and tests. This is a heuristic: Google's practice calls about 100 lines usually reasonable and 1000 usually too large, and SmartBear reports that review finds fewer defects beyond 200 to 400 lines (a vendor figure).
 
-The budget stays at most 120 minutes of agent time, and 60 is the default (METHOD principle 3). In the owner's repositories, coder time was mostly 15 to 90 minutes per mission, and the outliers (145 to 270 minutes) were bundles of several concerns (flow logs of codebase and minifactory).
+The planned points confirm the signal: a ticket that planning would put at 21 is too large, whatever its budget says (METHOD section 3, Planned points). The budget stays at most 120 minutes of agent time, and 60 is the default (METHOD principle 3). In the owner's repositories, coder time was mostly 15 to 90 minutes per mission, and the outliers (145 to 270 minutes) were bundles of several concerns (flow logs of codebase and minifactory).
 
 **Example.** NF-39 (Nanofactory 0.8.0) passed its budget and still held three concerns: typed deliveries and studies, the spike and its verdicts, then setup and release, plus an observation of the service outside its decision. A reviewer could have accepted the spike and refused the two projects `In Progress`: three tickets, and a fourth, tiny one for the observation.
 
@@ -74,7 +74,7 @@ The sections are those of `templates/ticket.md`. What each must hold:
 - **Where**: files, modules, commands, as landmarks.
 - **Acceptance**: one to six checks, each a command or an observation that passes or fails, runnable today in this repository (Anthropic: "something it can run that comes back pass or fail").
 - **Out of scope**: what a reasonable agent might do here and must not.
-- **Details**: `Budget`, `Scope` in words, `Areas`, `Decisions`, `From`.
+- **Details**: `Budget`, `Scope` in words, `Areas`, `Decisions`, `Points`, `From`. `Points` names the anchor the planned points are like (`Points: 3, like NF-69`), taken from the `Calibration` document; the Estimate field holds the value. Planning sets both, never the coder. A ticket that would be 21 is split, with the patterns above, and the split tickets are estimated one by one.
 
 The defects that blocked work most often in the owner's repositories were defects of the contract, not of the code (the Nanofactory team's document "Research: How Codebase, Minifactory and Stackforge were built", codebase `work/archive/flow-log.md`). Check that the ticket has none of them:
 

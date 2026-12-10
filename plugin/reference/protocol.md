@@ -128,7 +128,7 @@ Until the agent has a Linear user of its own, its writes carry the owner's name:
 
 ## 7. What `nf-audit` checks
 
-Each rule has an identifier, used in the **Audit fix** comment and in the audit's output. **Fix** means the audit may fix it alone; otherwise it reports it. "Worked" means the ticket has a **Started** comment. The rules T apply to a spike as to a ticket (T15 aside: a spike has no delta), except T1, which S1 replaces, and T5: a spike has no pull request, so T5 asks its **Done** for the `Branch`, `Verdict` and `Research` lines instead of `Pull request`.
+Each rule has an identifier, used in the **Audit fix** comment and in the audit's output. **Fix** means the audit may fix it alone; otherwise it reports it. "Worked" means the ticket has a **Started** comment. The rules T apply to a spike as to a ticket (T15 and T16 aside: a spike has no delta and no planned points), except T1, which S1 replaces, and T5: a spike has no pull request, so T5 asks its **Done** for the `Branch`, `Verdict` and `Research` lines instead of `Pull request`.
 
 Rules P1 to P8 concern deliveries and initiatives: a system project (label `system`) is not one and is checked by P9 only.
 
@@ -142,7 +142,7 @@ Rules P1 to P8 concern deliveries and initiatives: a system project (label `syst
 | P4 | A status no longer says the truth: a project `In Progress` whose tickets are all closed and whose exit criteria are all checked, a project `Completed` with tickets not closed, an initiative `Active` with no project open, or `Completed` with a project open | report |
 | P5 | A project of the team or its initiative has no summary or an empty description | report |
 | P6 | A delivery (a project of the team that is not a system project) has no `Delivery` label, or more than one; or the team has more than one `Foundation` | report |
-| P9 | A project named `Dailies` or `Sessions` has no `system` label; or a `system` project has a `Delivery` label, a start or target date, or an issue | report |
+| P9 | A project named `Dailies`, `Sessions` or `Planning` has no `system` label; or a `system` project has a `Delivery` label, a start or target date, or an issue | report |
 | P7 | A project `In Progress` without a start date and a target date, or `Planned` without a target date; or an initiative `Planned` or `Active` without a target date; or a target date passed while the project or initiative is open and has no update since | report |
 | P8 | A delivery is `Completed` with an **Updates** line in its description and an item of it not applied: a feature row not updated, a proof page missing or `owed`, a term or a section of `Architecture` not changed; or its `Delivery summary` has no `Updates` section. A delivery with no **Updates** line (completed before 0.16.0) is exempt | report |
 | K1 | An issue has no `Kind` label, or two | report |
@@ -161,6 +161,7 @@ Rules P1 to P8 concern deliveries and initiatives: a system project (label `syst
 | T13 | A ticket with sub-issues was worked itself, or is `Done` while one of its sub-issues is not | report |
 | T14 | A ticket is `Todo` or later and not closed, without a due date; or its due date is passed and it has no **Progress** comment or **Blocked** after that date | report |
 | T15 | A ticket's **Done** has an `Updates` line other than `none` and the ticket has no **Delta applied** comment, or the entry it names is not in `Product` or `Architecture` | report |
+| T16 | A work ticket (kind `Task`, `Defect` or `Debt`) is `Todo` or later in a workspace that has the `Planning` project, and has no Estimate, or an Estimate of 21 (it was to be split), or no `Points` line in its details naming an anchor, unless a comment `Planned afterwards` is on it (the backfill) | report |
 | S1 | A spike is `Todo` or later without a question, a baseline, criteria and a `Budget`; or its description was edited after it went `In Progress` | report |
 | S2 | A spike is `Done` without exactly one `Verdict` label, or without a **Done** comment whose `Research` line names a document that exists; or its verdict is `conditional` and no ticket or decision is *related to* it | report |
 | S3 | A `Research: ...` document is in the team's drive while a project produced it; or a project that produced research is `Completed` without its line in the team's `Research` index; or the team has research and no `Research` index | report |
@@ -175,6 +176,7 @@ Rules P1 to P8 concern deliveries and initiatives: a system project (label `syst
 | H2 | A document titled `Dailies` or `Daily · ...` is in the team's own drive (at the team's root): it belongs in the `Dailies` system project (`migrations.md`, From 0.17.0 to 0.18.0) | report |
 | R1 | A worked ticket (not a spike) is `Done`, completed after the `Sessions` project was created, and has no **Session** comment | report |
 | R2 | A **Session** comment with a `Fingerprint` other than `unknown` whose fingerprint is in no row of the document `Sessions · day` of its start day in the `Sessions` project (document missing, or row missing) | report |
+| C1 | The `Planning` system project lacks its document `Calibration` or `Allocation`; or `Calibration` has no section with a fenced JSON block that `scripts/ticket-points --calibration` accepts; or `Allocation` lacks its `Calendar`, `Shares` or `Applied orders` section | report |
 | H3 | A row of the `Dailies` index, dated after the creation of the `Dailies` project, whose `Page` has no document `Daily · ...` in the `Dailies` project whose first line links the same page | report |
 
 The audit prints one line per drift: `RULE identifier: what is wrong → what to do`, and nothing when Linear is true.

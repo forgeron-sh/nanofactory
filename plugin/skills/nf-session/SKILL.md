@@ -1,6 +1,6 @@
 ---
 name: nf-session
-description: End an agent session with its measured report (Nanofactory method) - run session-facts, add a brief, post the Session comment on the ticket and append the row to the day's Sessions document. Use as the last step of nf-run, nf-review and nf-plan, or when asked to report a session.
+description: End an agent session with its measured report (Nanofactory method) - run session-facts, add a brief, post the Session comment on the ticket, append the row to the day's Sessions document, and, when the ticket is closed, post its Points comment. Use as the last step of nf-run, nf-review and nf-plan, or when asked to report a session.
 ---
 
 # Report the session
@@ -39,6 +39,30 @@ On the ticket (the one named by `--ticket`), a comment whose first line is the k
 
 The row is the script's `--format row` output, unchanged: it holds no free text.
 
+## 5. Post the Points comment
+
+Only when this session closed its ticket: the ticket is `Done` (read it back, do not assume), the role is `coder` or `reviewer` and the ticket is a work ticket (`Task`, `Defect`, `Debt`). Otherwise skip this step. It comes after the row of step 4, because the row is one of its inputs. At most one **Points** comment per ticket: if the ticket already has one, post nothing.
+
+Read, with every Linear call naming the workspace:
+
+1. **The rows of the ticket**: in the `Sessions · YYYY-MM-DD` documents of the `Sessions` project (METHOD section 8), every row whose `Ticket` cell is this ticket, the one you just appended included, from each day the ticket's sessions started (the days of the **Session** comments on the ticket). Copy the table lines of the coder and reviewer rows, unchanged, into a file in your scratch directory, under the header of the day's document. Planner rows are ignored by the script.
+2. **The review rounds**: the highest `Round` in the details of the ticket's `Review` document (`Round: 2` after a second round), or 1 when the ticket has no `Review` document. `--rounds` is the rounds held, the first included.
+3. **The current formula**: the newest `Version vN` section of the `Calibration` document of the `Planning` system project of team NF, whose fenced JSON block you copy unchanged into a file. If the workspace has no `Planning` project or no `Calibration`, post nothing and say so in the Output line.
+4. **The planned points**: the ticket's Estimate field.
+
+Run:
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/scripts/ticket-points" --rows ROWS_FILE --ticket NF-70 --calibration CALIBRATION_FILE \
+  --rounds 1 --planned 3
+```
+
+The comment is the first line `**Points**`, alone in bold, an empty line, then the script's one line, unchanged. You add no figure, no sentence and no judgement: the planned and measured points, the formula version, E and its inputs are the script's. Read the comment back: the line must be the script's.
+
+If a row of the ticket has `Active` `unknown` (a transcript that was not found, or a source that failed), the script exits 2 with one line naming the row and prints no points. Then post no **Points** comment and never fill the figure in: the **Session** comment of step 3 says why, in your Brief (`no Points comment: the Active of a row of this ticket is unknown`), and the Output line says so. If this was found after the Session comment was posted, update that comment's Brief only, the one text of yours. Points for such a ticket are not computed afterwards by this skill.
+
+Exit 1 (an input is unusable): retry once with inputs read again; then post nothing and say in the Output line what failed.
+
 ## Output
 
-One line: the comment posted and the row's document, or what was unknown and why.
+One line: the **Session** comment posted and the row's document, then the **Points** comment posted or why it was not (ticket not `Done`, one already there, a row with `Active` unknown), or what was unknown and why.

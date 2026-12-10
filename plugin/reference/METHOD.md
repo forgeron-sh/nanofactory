@@ -432,6 +432,10 @@ Every agent session ends with a report, made by `nf-session` as the last step of
 
 **One row, appended.** The row is appended to the day's document and never written by rewriting the table: sessions run in parallel, and a rewrite would lose the row of another. The document is created by the first session of the day, from `templates/sessions.md`, and so is the `Sessions` project, if missing. The formats are in `protocol.md` section 3, The session report.
 
+### Planned and measured points
+
+A work ticket has two figures, in two places (NF-75 point 15). Its **planned points** are the Estimate field, set by planning before the ticket is worked (section 3, Planned points). Its **measured points** are the **Points** comment, posted by `nf-session` when the session that closes the ticket ends, after its row: the one line of `scripts/ticket-points`, unchanged, computed from the Active, Errors and Red CI cells of the ticket's coder and reviewer rows, the review rounds held and the current version of `Calibration`. As for the session report, no figure comes from the agent. A ticket with a row whose `Active` is `unknown` gets no **Points** comment, and its **Session** comment says why. The formula, its version and the anchors are in `Calibration` (section 3, System projects); the format is in `protocol.md` section 3, The points comment.
+
 A report is never an evaluation of the agent or of the ticket: it moves no status, and no gate reads it. It is read by people and by the daily.
 
 ## 9. The checks

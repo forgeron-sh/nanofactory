@@ -186,6 +186,7 @@ Rules P1 to P8 concern deliveries and initiatives: a system project (label `syst
 | Y1 | A milestone of a project `In Progress` has no target date, or no `- Outcome:` or no `- Done when:` line in its description (a milestone with no ticket is not a drift) | report |
 | Y2 | A working day of the calendar, after the 0.19.0 migration, on which a work ticket was closed has no document `Wrap-up · ...` or `Daily · ...` dated that day in the `Dailies` project | report |
 | Y3 | A milestone holds tickets with more than 20 planned points in all, or a work ticket of a milestone is `Todo` or later without an estimate | report |
+| Y4 | The Linear project dependencies of the team's projects form a cycle: a project that waits, through one or more dependencies, for itself | report |
 | H3 | A row of the `Dailies` index, dated after the creation of the `Dailies` project, whose `Page` has no document `Daily · ...` or `Wrap-up · ...` in the `Dailies` project whose first line links the same page | report |
 
 The audit prints one line per drift: `RULE identifier: what is wrong → what to do`, and nothing when Linear is true.

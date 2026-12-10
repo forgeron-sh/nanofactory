@@ -196,6 +196,7 @@ Dates are `YYYY-MM-DD`; a time is a UTC timestamp such as `2026-12-10T09:30:00Z`
 | `initiatives` | list | the initiatives, below | no | reads |
 | `allocation` | object | the allocation, below | reads | reads |
 | `calendar` | object | the working calendar, below | reads | reads |
+| `calibration` | object or null | the Calibration in force when the snapshot was written, below; `null` when it is not given | no | no |
 
 ### tickets
 
@@ -273,6 +274,16 @@ A project with no share gets an equal part of what the set shares leave of the t
 | `days_off` | list | dates that are not worked | reads | reads |
 | `skipped_days` | list | dates skipped by an order | reads | reads |
 | `time_zone` | string | the IANA time zone in which a completion is a day | reads | reads |
+
+### calibration
+
+| Field | Type | Meaning | velocity | schedule |
+| --- | --- | --- | --- | --- |
+| `version` | number or null | the version of the Calibration in force, a whole number from 1 | no | no |
+
+### What `scripts/cockpit-data` does with it
+
+`scripts/cockpit-data` (NF-85, NF-78 points 3 and 4) reads the same snapshot through `velocity` and `schedule` and embeds in the cockpit's data, in a fixed order and without any other field, the tickets, projects, initiatives, allocation and calendar, with the `calibration` version (the only field it reads itself). It adds the pull requests merged per day, from GitHub or marked as a gap. Each section of the document carries its source and date in `sources`; the `version` holds the build time and the first 12 hex digits of the SHA-256 of the document without its `version`, serialised with sorted keys.
 
 ### What `scripts/velocity` computes from it
 

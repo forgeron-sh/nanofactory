@@ -62,7 +62,7 @@ pages = json.load(open({str(directory / 'pulls.json')!r}))
 path = [a for a in sys.argv[1:] if a.startswith("repos/")][0]
 if not path.startswith("repos/o/r/pulls?") or "state=closed" not in path:
     sys.exit("unexpected " + path)
-page = int(re.search(r"page=(\\d+)", path).group(1))
+page = int(re.search(r"[?&]page=(\\d+)", path).group(1))
 print(json.dumps(pages[page - 1] if page <= len(pages) else []))
 """)
     stub.chmod(stub.stat().st_mode | stat.S_IEXEC)
@@ -210,13 +210,12 @@ class Computations(Base):
                                             capture_output=True, text=True, check=True).stdout)
         data = self.build(snap)
         self.assertEqual(data["velocity"], printed)
-        self.assertEqual(data["vmax"], {"label": "measured", "value": 4.0, "days": 5})
-        self.assertEqual(len(data["velocity"]["factory"]["velocity"]["daily"]), 5)
+        self.assertEqual(data["vmax"], {"label": "measured", "value": 4.0, "days": 6})  # 5 history days and the 8th
+        self.assertEqual(len(data["velocity"]["factory"]["velocity"]["daily"]), 6)
 
     def test_without_enough_days_vmax_is_the_provisional_value_with_its_label(self):
         data = self.build(ts.make(ts.ten(3), with_history=False))
-        self.assertEqual(data["vmax"]["label"], "not estimable")
-        self.assertIsNone(data["vmax"]["value"])
+        self.assertEqual(data["vmax"], {"label": "provisional", "value": 3.0, "days": 1})
 
     def test_the_snapshot_sections_are_embedded(self):
         snap = snapshot()

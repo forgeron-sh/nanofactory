@@ -1,0 +1,539 @@
+#!/usr/bin/env python3
+"""Tell where each active project and initiative stands against its committed date, and date the undated.
+
+Reads the planning snapshot (protocol.md, The planning snapshot) with the reader and the figures of the
+sibling script `velocity`: Vmax, the provisional value, the shares, the working calendar. Nothing here reads
+Linear, the network or the clock: the same snapshot gives the same lines. For each active project and each
+initiative it prints the planned-to-date on a straight line in working days, the done-to-date in planned
+points (measured points beside), the variance in points and in days at the expected throughput, the required
+rate, the needed allocation against the share, and the verdict (NF-75 points 12 and 13, NF-78 points 1 and 2).
+With `--date-undated` it prints instead a first start and target date for each project and initiative
+without a target date. Standard library only.
+Exit codes: 0 printed, 1 the snapshot file cannot be read, 2 the snapshot or the arguments are invalid.
+"""
+
+import argparse
+import datetime
+import importlib.machinery
+import importlib.util
+import json
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+
+
+def load_velocity():
+    loader = importlib.machinery.SourceFileLoader("velocity_script", os.path.join(HERE, "velocity"))
+    spec = importlib.util.spec_from_loader("velocity_script", loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+VELOCITY = load_velocity()
+Invalid = VELOCITY.Invalid
+
+BEHIND = "behind"
+ON_TRACK = "on track"
+AHEAD = "ahead"
+NOT_ESTIMABLE = "not estimable"
+
+IN_PROGRESS_WEIGHT = 0.75  # NF-75 point 13: a ticket In Progress counts three quarters of its points
+HALF_DAY = 0.5
+EPSILON = 1e-9
+OPEN_PROJECT = ("Completed", "Canceled")
+CANCELED = "Canceled"
+IN_PROGRESS = "In Progress"
+MAX_SPAN_DAYS = 3660
+
+# The fields this script reads beyond those of `velocity`, by object. protocol.md, The planning snapshot,
+# marks each of them in its `schedule` column, with those of `velocity.READS` that this script uses
+# through it: a test compares the two.
+READS = {
+    "snapshot": ("initiatives",),
+    "projects": ("priority", "start_date", "target_date", "initiative"),
+    "initiatives": ("identifier", "start_date", "target_date"),
+}
+ACCESSED = set()
+
+
+def READS_FLAT():
+    own = [f"{kind}.{name}" for kind, names in READS.items() for name in names]
+    return list(dict.fromkeys(VELOCITY.READS_FLAT() + own))
+
+
+def get(obj, kind, name):
+    if name not in READS[kind]:
+        raise AssertionError(f"schedule reads {kind}.{name}, which READS does not list")
+    ACCESSED.add(f"{kind}.{name}")
+    return obj.get(name)
+
+
+# Reading the snapshot ----------------------------------------------------------------------
+
+def read_optional_date(item, kind, name, where):
+    value = get(item, kind, name)
+    return None if value is None else VELOCITY.as_date(value, f"{where}.{name}")
+
+
+def read_projects(snapshot):
+    """The projects of `velocity`, with their priority, dates and initiative."""
+    projects = VELOCITY.read_projects(snapshot)
+    raw = snapshot["projects"]
+    for position, (project, item) in enumerate(zip(projects, raw)):
+        where = f"projects[{position}]"
+        priority = get(item, "projects", "priority")
+        if priority is None:
+            priority = 0
+        if isinstance(priority, bool) or not isinstance(priority, int) or not 0 <= priority <= 4:
+            raise Invalid(f"{where}.priority: expected a number from 0 to 4")
+        project["priority"] = priority
+        project["start_date"] = read_optional_date(item, "projects", "start_date", where)
+        project["target_date"] = read_optional_date(item, "projects", "target_date", where)
+        if project["start_date"] and project["target_date"] and project["target_date"] < project["start_date"]:
+            raise Invalid(f"{where}.target_date: before the start date")
+        initiative = get(item, "projects", "initiative")
+        if initiative is not None and (not isinstance(initiative, str) or not initiative):
+            raise Invalid(f"{where}.initiative: expected an initiative identifier or null")
+        project["initiative"] = initiative
+    return projects
+
+
+def read_initiatives(snapshot):
+    raw = get(snapshot, "snapshot", "initiatives")
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise Invalid("initiatives: expected a list")
+    initiatives = []
+    for position, item in enumerate(raw):
+        where = f"initiatives[{position}]"
+        if not isinstance(item, dict):
+            raise Invalid(f"{where}: expected an object")
+        identifier = get(item, "initiatives", "identifier")
+        if not isinstance(identifier, str) or not identifier:
+            raise Invalid(f"{where}.identifier: expected a string")
+        start = read_optional_date(item, "initiatives", "start_date", where)
+        target = read_optional_date(item, "initiatives", "target_date", where)
+        if start and target and target < start:
+            raise Invalid(f"{where}.target_date: before the start date")
+        initiatives.append({"identifier": identifier, "start_date": start, "target_date": target})
+    return initiatives
+
+
+def prepare(snapshot):
+    if not isinstance(snapshot, dict):
+        raise Invalid("the snapshot is not an object")
+    if VELOCITY.get(snapshot, "snapshot", "version") != VELOCITY.SNAPSHOT_VERSION:
+        raise Invalid(f"version: this script reads version {VELOCITY.SNAPSHOT_VERSION}")
+    as_of = VELOCITY.as_date(VELOCITY.get(snapshot, "snapshot", "as_of"), "as_of")
+    calendar = VELOCITY.read_calendar(snapshot)
+    weeks, days = VELOCITY.read_allocation(snapshot)
+    tickets = VELOCITY.read_tickets(snapshot)
+    projects = read_projects(snapshot)
+    initiatives = read_initiatives(snapshot)
+
+    factory_days, _ = VELOCITY.daily_velocity(tickets, calendar, as_of)
+    basis = VELOCITY.vmax(factory_days, weeks, days)["basis"]
+    in_force = VELOCITY.allocation_on(as_of, weeks, days)
+    shares = {s["project"]: s["share"] for s in VELOCITY.project_shares(projects, in_force["total"],
+                                                                       in_force["shares"])}
+    return {"as_of": as_of, "calendar": calendar, "tickets": tickets, "projects": projects,
+            "initiatives": initiatives, "basis": basis, "shares": shares, "total": in_force["total"]}
+
+
+# Working days ------------------------------------------------------------------------------
+
+def check_span(start, end):
+    if (end - start).days > MAX_SPAN_DAYS:
+        raise Invalid(f"{start} to {end}: a span of more than {MAX_SPAN_DAYS} days")
+
+
+def count_worked(start, end, calendar):
+    """The working days of the calendar in the closed interval, none when it is empty."""
+    if end < start:
+        return 0
+    check_span(start, end)
+    return sum(VELOCITY.worked(start + datetime.timedelta(days=i), calendar) for i in range((end - start).days + 1))
+
+
+def first_worked(day, calendar):
+    """`day` if it is worked, else the next working day."""
+    for _ in range(MAX_SPAN_DAYS):
+        if VELOCITY.worked(day, calendar):
+            return day
+        day += datetime.timedelta(days=1)
+    raise Invalid("calendar: no working day within ten years")
+
+
+def nth_worked(first, count, calendar):
+    """The `count`th working day from `first` (a working day), `first` being the 1st."""
+    day = first
+    for _ in range(count - 1):
+        day = first_worked(day + datetime.timedelta(days=1), calendar)
+    return day
+
+
+# Points ------------------------------------------------------------------------------------
+
+def tally(tickets, project_ids, as_of, calendar):
+    """Planned points of the work tickets of some projects: total, done, remaining (weighted), measured beside."""
+    result = {"total": 0.0, "done": 0.0, "in_progress": 0.0, "remaining": 0.0, "unplanned_tickets": 0,
+              "measured": 0.0, "measured_tickets": 0, "done_tickets": 0}
+    for ticket in tickets:
+        if ticket["project"] not in project_ids or ticket["kind"] not in VELOCITY.WORK_KINDS \
+                or ticket["status"] == CANCELED:
+            continue
+        points = ticket["planned_points"]
+        if points is None:
+            result["unplanned_tickets"] += 1
+            continue
+        result["total"] += points
+        finished = ticket["status"] == VELOCITY.DONE and (
+            ticket["completed_at"] is None
+            or ticket["completed_at"].astimezone(calendar["zone"]).date() <= as_of)
+        if finished:
+            result["done"] += points
+            result["done_tickets"] += 1
+            if ticket["measured_points"] is not None:
+                result["measured"] += ticket["measured_points"]
+                result["measured_tickets"] += 1
+        elif ticket["status"] == IN_PROGRESS:
+            result["in_progress"] += points
+            result["remaining"] += points * IN_PROGRESS_WEIGHT
+        else:
+            result["remaining"] += points
+    return result
+
+
+# Position ----------------------------------------------------------------------------------
+
+def position(kind, identifier, team, start, target, points, share, state):
+    """NF-75 point 13 for one project or initiative."""
+    as_of, calendar, basis = state["as_of"], state["calendar"], state["basis"]
+    out = {"kind": kind, "identifier": identifier, "team": team,
+           "start_date": start and start.isoformat(), "target_date": target and target.isoformat(),
+           "share": share, "points": {k: points[k] for k in ("total", "done", "in_progress", "remaining",
+                                                             "unplanned_tickets")},
+           "uses_provisional": basis["label"] == VELOCITY.PROVISIONAL, "verdict": None, "note": None}
+    if target is None:
+        out["note"] = "no target date: no position to compute (--date-undated gives a first date)"
+        return out
+    if start is None:
+        out["note"] = "no start date: no straight line to compute"
+        return out
+
+    total_days = count_worked(start, target, calendar)
+    elapsed = count_worked(start, min(as_of, target), calendar) if as_of >= start else 0
+    remaining_days = count_worked(max(as_of + datetime.timedelta(days=1), start), target, calendar)
+    if total_days:
+        planned = points["total"] * elapsed / total_days
+    else:
+        planned = points["total"] if as_of >= target else 0.0
+    done = points["done"]
+    remaining = points["remaining"]
+    variance = done - planned
+
+    throughput = VELOCITY.throughput(share, basis)
+    rate_value = throughput["value"]
+    if rate_value is None:
+        variance_days = None
+    elif rate_value > 0:
+        variance_days = variance / rate_value
+    else:
+        variance_days = None
+
+    if remaining <= EPSILON:
+        required = {"value": 0.0, "infinite": False, "text": "none: nothing left"}
+    elif remaining_days == 0:
+        required = {"value": None, "infinite": True,
+                    "text": f"infinite (no working day left before {target.isoformat()}, "
+                            f"{VELOCITY.number(remaining, 2)} points left)"}
+    else:
+        value = remaining / remaining_days
+        required = {"value": value, "infinite": False,
+                    "text": f"{VELOCITY.number(value, 2)} pts/day over {remaining_days} working "
+                            f"day{'s' if remaining_days != 1 else ''}"}
+    needed = {"value": None, "infinite": required["infinite"]}
+    if not required["infinite"] and basis["value"] is not None and basis["value"] > 0:
+        needed["value"] = required["value"] / basis["value"]
+
+    out.update({
+        "working_days": {"total": total_days, "elapsed": elapsed, "remaining": remaining_days},
+        "planned_to_date": planned, "done_to_date": done,
+        "measured_done_to_date": points["measured"], "measured_tickets": points["measured_tickets"],
+        "done_tickets": points["done_tickets"],
+        "variance_points": variance, "variance_days": variance_days,
+        "expected_throughput": throughput, "required_rate": required, "needed_allocation": needed,
+        "needs_allocation": None, "could_free_share": None, "points_to_cut": None,
+    })
+
+    over_share = needed["infinite"] or (needed["value"] is not None and needed["value"] > share + EPSILON)
+    under_share = (not needed["infinite"] and needed["value"] is not None and needed["value"] < share - EPSILON)
+    delay = (variance_days is not None and variance_days < -HALF_DAY - EPSILON) \
+        or (rate_value == 0 and variance < -EPSILON)
+    advance = variance_days is not None and variance_days > HALF_DAY + EPSILON
+    estimable = needed["infinite"] or needed["value"] is not None
+    if delay or over_share:
+        out["verdict"] = BEHIND
+        out["needs_allocation"] = needed["value"]
+    elif not estimable or variance_days is None:
+        out["verdict"] = NOT_ESTIMABLE
+    elif advance and under_share:
+        out["verdict"] = AHEAD
+        out["could_free_share"] = share - needed["value"]
+    else:
+        out["verdict"] = ON_TRACK
+
+    if needed["infinite"] or (needed["value"] is not None and needed["value"] > 1 + EPSILON):
+        delivered = 0.0 if remaining_days == 0 else basis["value"] * remaining_days
+        out["points_to_cut"] = max(remaining - delivered, 0.0)
+    return out
+
+
+def project_position(project, state):
+    points = tally(state["tickets"], {project["identifier"]}, state["as_of"], state["calendar"])
+    return position("project", project["identifier"], project["team"], project["start_date"],
+                    project["target_date"], points, state["shares"][project["identifier"]], state)
+
+
+def initiative_members(initiative, state):
+    return [p for p in state["projects"] if p["initiative"] == initiative["identifier"]
+            and p["status"] != CANCELED]
+
+
+def initiative_position(initiative, state):
+    members = initiative_members(initiative, state)
+    ids = {p["identifier"] for p in members}
+    starts = [p["start_date"] for p in members if p["start_date"]]
+    start = initiative["start_date"] or (min(starts) if starts else None)
+    share = sum(state["shares"].get(i, 0.0) for i in ids)
+    teams = sorted({p["team"] for p in members})
+    points = tally(state["tickets"], ids, state["as_of"], state["calendar"])
+    return position("initiative", initiative["identifier"], ",".join(teams), start, initiative["target_date"],
+                    points, share, state)
+
+
+def compute(snapshot):
+    state = prepare(snapshot)
+    positions = [project_position(p, state) for p in state["projects"] if p["status"] == VELOCITY.ACTIVE_PROJECT]
+    for initiative in state["initiatives"]:
+        members = initiative_members(initiative, state)
+        if any(p["status"] == VELOCITY.ACTIVE_PROJECT for p in members):
+            positions.append(initiative_position(initiative, state))
+    return {"as_of": state["as_of"].isoformat(), "time_zone": state["calendar"]["name"],
+            "throughput_basis": state["basis"], "positions": positions}
+
+
+# First dates -------------------------------------------------------------------------------
+
+def priority_key(project):
+    """Linear's 1 (urgent) to 4 (low) first, 0 (none) last, then the identifier."""
+    return (project["priority"] or 5, project["identifier"])
+
+
+def team_throughput(team, state, teams_open):
+    """The team's allocation (the shares of its active projects, else an equal part of the total) times Vmax."""
+    allocation = sum(state["shares"].get(p["identifier"], 0.0) for p in state["projects"]
+                     if p["team"] == team and p["status"] == VELOCITY.ACTIVE_PROJECT)
+    if allocation <= 0 and not any(p["team"] == team and p["status"] == VELOCITY.ACTIVE_PROJECT
+                                   for p in state["projects"]):
+        allocation = state["total"] / teams_open
+    return VELOCITY.throughput(allocation, state["basis"])
+
+
+def dates_of_projects(state):
+    """For each open project without a target date: the first dates, in the team's priority order."""
+    calendar, as_of = state["calendar"], state["as_of"]
+    open_projects = [p for p in state["projects"] if p["status"] not in OPEN_PROJECT]
+    teams = sorted({p["team"] for p in open_projects})
+    found = {}
+    for team in teams:
+        speed = team_throughput(team, state, len(teams))
+        cursor = first_worked(as_of, calendar)
+        for project in sorted((p for p in open_projects if p["team"] == team), key=priority_key):
+            if project["target_date"]:
+                cursor = max(cursor, first_worked(project["target_date"] + datetime.timedelta(days=1), calendar))
+                continue
+            points = tally(state["tickets"], {project["identifier"]}, as_of, calendar)
+            entry = {"kind": "project", "identifier": project["identifier"], "team": team,
+                     "start_date": None, "target_date": None, "remaining_points": points["remaining"],
+                     "working_days": None, "expected_throughput": speed, "note": None}
+            found[project["identifier"]] = entry
+            if speed["value"] is None or speed["value"] <= 0:
+                entry["note"] = ("no throughput figure (no active day yet): no date"
+                                 if speed["value"] is None else "no throughput: the team's allocation is 0")
+                continue
+            days = max(1, math.ceil(round(points["remaining"] / speed["value"], 9)))
+            begin = max(cursor, first_worked(project["start_date"], calendar)) if project["start_date"] else cursor
+            target = nth_worked(begin, days, calendar)
+            entry.update({"start_date": (project["start_date"] or begin).isoformat(),
+                          "target_date": target.isoformat(), "working_days": days})
+            cursor = first_worked(target + datetime.timedelta(days=1), calendar)
+    return found
+
+
+def dates_of_initiatives(state, found):
+    result = []
+    for initiative in state["initiatives"]:
+        members = [p for p in initiative_members(initiative, state) if p["status"] not in OPEN_PROJECT]
+        if initiative["target_date"] or not members:
+            continue
+        starts, targets = [], []
+        for project in members:
+            entry = found.get(project["identifier"])
+            start = entry["start_date"] if entry else project["start_date"] and project["start_date"].isoformat()
+            target = entry["target_date"] if entry else project["target_date"] and project["target_date"].isoformat()
+            starts.append(start)
+            targets.append(target)
+        entry = {"kind": "initiative", "identifier": initiative["identifier"],
+                 "team": ",".join(sorted({p["team"] for p in members})), "start_date": None, "target_date": None,
+                 "remaining_points": tally(state["tickets"], {p["identifier"] for p in members},
+                                           state["as_of"], state["calendar"])["remaining"],
+                 "working_days": None, "expected_throughput": None, "note": None}
+        if any(t is None for t in targets) or any(s is None for s in starts):
+            entry["note"] = "a delivery of the initiative has no date: no date"
+        else:
+            own = initiative["start_date"]
+            entry["start_date"] = own.isoformat() if own else min(starts)
+            entry["target_date"] = max(targets)
+        result.append(entry)
+    return result
+
+
+def compute_dates(snapshot):
+    state = prepare(snapshot)
+    found = dates_of_projects(state)
+    dates = list(found.values()) + dates_of_initiatives(state, found)
+    return {"as_of": state["as_of"].isoformat(), "time_zone": state["calendar"]["name"],
+            "throughput_basis": state["basis"], "dates": dates}
+
+
+# Output ------------------------------------------------------------------------------------
+
+def percent(value):
+    return "n/a" if value is None else f"{VELOCITY.number(value * 100, 0)} %"
+
+
+def basis_lines(basis, speed):
+    if basis["label"] == VELOCITY.PROVISIONAL:
+        return (f"Vmax is not estimable (it needs {speed['min_days']} active days): the provisional value "
+                f"{VELOCITY.figure(basis)} is used")
+    if basis["label"] == VELOCITY.NOT_ESTIMABLE:
+        return "Vmax is not estimable and there is no provisional value (no active day): no throughput figure"
+    return f"Vmax {VELOCITY.figure(basis)}"
+
+
+def provisional_tail(item):
+    return "; Vmax not estimable, the provisional value is used" if item["uses_provisional"] else ""
+
+
+def position_line(item):
+    head = f"{item['identifier']} ({item['team']})"
+    if item["verdict"] is None:
+        return f"{head}: {item['note']}"
+    window = f"{item['start_date']} to {item['target_date']}"
+    days = item["working_days"]
+    speed = item["expected_throughput"]
+    variance_days = ("n/a (no throughput figure)" if item["variance_days"] is None
+                     else f"{VELOCITY.number(item['variance_days'], 2)} day(s) at {VELOCITY.number(speed['value'], 2)} pts/day")
+    measured = (f"measured {VELOCITY.number(item['measured_done_to_date'])} pts beside, "
+                f"{item['measured_tickets']} of {item['done_tickets']} tickets") if item["measured_tickets"] \
+        else "no measured points beside"
+    needed = "infinite" if item["needed_allocation"]["infinite"] else percent(item["needed_allocation"]["value"])
+    line = (f"{head} {window} ({days['elapsed']} of {days['total']} working days): "
+            f"planned-to-date {VELOCITY.number(item['planned_to_date'], 2)} pts, "
+            f"done-to-date {VELOCITY.number(item['done_to_date'], 2)} pts ({measured}), "
+            f"variance {VELOCITY.number(item['variance_points'], 2)} pts = {variance_days}, "
+            f"required rate {item['required_rate']['text']}, "
+            f"needed allocation {needed} against share {percent(item['share'])}, "
+            f"verdict {item['verdict'].upper()}")
+    if item["verdict"] == BEHIND:
+        if item["needs_allocation"] is not None:
+            line += f": needs an allocation of {percent(item['needs_allocation'])}"
+        else:
+            line += ": no allocation reaches the date as it stands"
+    elif item["verdict"] == AHEAD:
+        line += f": could free {percent(item['could_free_share'])} of the factory"
+    elif item["verdict"] == NOT_ESTIMABLE:
+        line += ": no throughput figure to compare with"
+    if item["points_to_cut"] is not None:
+        line += f"; to cut {VELOCITY.number(item['points_to_cut'], 2)} points to reach the date at full allocation"
+    if item["points"]["unplanned_tickets"]:
+        line += f"; {item['points']['unplanned_tickets']} tickets without planned points left out"
+    return line + provisional_tail(item)
+
+
+def speed_of(basis):
+    return {"min_days": VELOCITY.VMAX_MIN_DAYS}
+
+
+def render(result):
+    basis = result["throughput_basis"]
+    lines = [f"Schedule position as of {result['as_of']} (time zone {result['time_zone']}): "
+             f"{basis_lines(basis, speed_of(basis))}", ""]
+    if not result["positions"]:
+        lines.append("no active project or initiative")
+    lines += [position_line(item) for item in result["positions"]]
+    return "\n".join(lines)
+
+
+def render_dates(result):
+    basis = result["throughput_basis"]
+    lines = [f"First dates as of {result['as_of']} (time zone {result['time_zone']}): "
+             f"{basis_lines(basis, speed_of(basis))}", ""]
+    if not result["dates"]:
+        lines.append("no project or initiative without a target date")
+    for item in result["dates"]:
+        if item["target_date"] is None:
+            lines.append(f"{item['identifier']}: no date, {item['note']}")
+            continue
+        detail = (f"{VELOCITY.number(item['remaining_points'], 2)} points left"
+                  + (f" at {VELOCITY.number(item['expected_throughput']['value'], 2)} pts/day, "
+                     f"{item['working_days']} working days" if item["working_days"] else ", from its deliveries"))
+        lines.append(f"{item['identifier']}: start {item['start_date']}, target {item['target_date']} "
+                     f"({item['kind']}, team {item['team']}, {detail})")
+    return "\n".join(lines)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--snapshot", help="the planning snapshot, a JSON file")
+    parser.add_argument("--format", choices=("text", "json"), default="text")
+    parser.add_argument("--date-undated", action="store_true",
+                        help="print a first start and target date for each project and initiative without a "
+                             "target date, instead of the positions")
+    parser.add_argument("--fields", action="store_true", help="list the snapshot fields this script reads, and stop")
+    args = parser.parse_args(argv)
+    if args.fields:
+        print("\n".join(READS_FLAT()))
+        return 0
+    if not args.snapshot:
+        parser.error("--snapshot is required")
+    try:
+        with open(args.snapshot, encoding="utf-8") as handle:
+            snapshot = json.load(handle)
+    except OSError as error:
+        print(f"schedule: cannot read the snapshot: {error.strerror}", file=sys.stderr)
+        return 1
+    except ValueError as error:
+        print(f"schedule: the snapshot is not JSON: {error}", file=sys.stderr)
+        return 2
+    try:
+        if args.date_undated:
+            result = compute_dates(snapshot)
+            text = render_dates
+        else:
+            result = compute(snapshot)
+            text = render
+    except Invalid as error:
+        print(f"schedule: invalid snapshot, {error}", file=sys.stderr)
+        return 2
+    print(json.dumps(VELOCITY.rounded(result), indent=2) if args.format == "json" else text(result))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

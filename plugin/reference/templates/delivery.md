@@ -3,7 +3,9 @@
      Status: Backlog (draft), Planned (an accepted decision plans it), In Progress (the owner's go: the active delivery),
      Completed, Canceled. Its tickets are the project's issues.
      Its type is its project label in the group Delivery: Foundation, Feature (the default) or Study. A Study's exit criteria
-     are its questions, one per spike or bench. -->
+     are its questions, one per spike or bench.
+     Its name states its outcome and carries no version: the version is chosen at release. Its order among the team's
+     deliveries is its project priority. How it is written and sized: writing.md section 5; checklist D before Planned. -->
 ## Exit criteria
 
 - [ ] Observable conditions that end the delivery.

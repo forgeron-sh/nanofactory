@@ -1,0 +1,13 @@
+#!/usr/bin/env sh
+# Lint, format check and type check: CI runs it in the `lint` job, `scripts/check` locally.
+# In CI ($GITHUB_ACTIONS=true), each tool prints in GitHub's format where it can, so that
+# findings become annotations on the diff.
+set -eu
+cd "$(dirname "$0")/.."
+
+# The marketplace and the plugin: Claude Code validates their manifests and skills. The version
+# is the one the former check workflow pinned; Node comes from .prototools.
+claude() { npx --yes "@anthropic-ai/claude-code@2.1.340" "$@"; }
+claude plugin validate .
+claude plugin validate ./plugin
+echo "lint: ok"

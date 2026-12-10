@@ -66,7 +66,6 @@ Next: the pilot on another repository
 
 The pilot is dropped: the repository it targeted was archived.
 
-
 ## Initiative updates
 
 ### Planned
@@ -99,7 +98,6 @@ Next: the pilot delivery
 **Delivery canceled**
 
 The pilot was dropped, so the outcome is only proven on one repository for now.
-
 
 ### Progress
 

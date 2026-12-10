@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+# Tests: CI runs it in the `test` job, `scripts/check` locally.
+# JUnit XML reports go to reports/: CI turns them into the job summary and annotations, and
+# keeps them as an artifact.
+set -eu
+cd "$(dirname "$0")/.."
+
+# Add the project's tests here (cargo nextest --profile ci, vitest --reporter=junit,
+# pytest --junitxml, go-junit-report…).
+echo "test: no tests yet"

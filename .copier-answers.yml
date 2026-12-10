@@ -1,0 +1,15 @@
+# Changes here are overwritten by `copier update`: never edit this file by hand.
+_commit: v0.2.0
+_src_path: gh:forgeronsh/template
+description: 'The Nanofactory work method as a Claude Code plugin: tickets, deliveries
+    and decisions in Linear, run by agents under a written protocol.'
+license: Apache-2.0
+linear_team: NF
+linear_workspace: forgeronsh
+method: nanofactory
+owner: forgeronsh
+preset: base
+project_name: nanofactory
+release: true
+updates: renovate
+year: '2026'

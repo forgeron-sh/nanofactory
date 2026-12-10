@@ -204,6 +204,9 @@ Dates are `YYYY-MM-DD`; a time is a UTC timestamp such as `2026-12-10T09:30:00Z`
 | `allocation` | object | the allocation, below | reads | reads |
 | `calendar` | object | the working calendar, below | reads | reads |
 | `calibration` | object or null | the Calibration in force when the snapshot was written, below; `null` when it is not given | no | no |
+| `at` | timestamp or null | the time the snapshot was written; `null` is the end of `as_of` in the calendar's time zone | no | no |
+| `cycles` | list | the records of the team's `Cycles` project, below; none when there is none | no | no |
+| `sessions` | list | the rows of the `Sessions` documents, below; none when there is none | no | no |
 
 ### tickets
 
@@ -218,6 +221,9 @@ Dates are `YYYY-MM-DD`; a time is a UTC timestamp such as `2026-12-10T09:30:00Z`
 | `planned_afterwards` | boolean | true when a `Planned afterwards` comment is on the ticket | reads | reads |
 | `measured_points` | number or null | the points of its **Points** comment | reads | reads |
 | `completed_at` | timestamp or null | when the ticket was completed | reads | reads |
+| `blocked_by` | list | the identifiers of the tickets that block it (Linear relations); empty when none | no | no |
+| `created_at` | timestamp or null | when the ticket was created | no | no |
+| `review_rounds` | number or null | the `Round` of its `Review` document (1 when it was reviewed once); `null` when it was not reviewed | no | no |
 
 ### projects
 
@@ -230,6 +236,16 @@ Dates are `YYYY-MM-DD`; a time is a UTC timestamp such as `2026-12-10T09:30:00Z`
 | `start_date` | date or null | the project's start date | no | reads |
 | `target_date` | date or null | the project's target date | no | reads |
 | `initiative` | string or null | the identifier of its initiative | no | reads |
+| `depends_on` | list | the identifiers of the projects it waits for (Linear project dependencies); empty when none | no | no |
+| `milestones` | list | the project's milestones, below; empty when it has none | no | no |
+
+### projects.milestones
+
+| Field | Type | Meaning | velocity | schedule |
+| --- | --- | --- | --- | --- |
+| `name` | string | the milestone's name, unique in its project | no | no |
+| `order` | number | its place in the project, from 1 | no | no |
+| `tickets` | list | the identifiers of its tickets | no | no |
 
 ### initiatives
 
@@ -287,10 +303,75 @@ A project with no share gets an equal part of what the set shares leave of the t
 | Field | Type | Meaning | velocity | schedule |
 | --- | --- | --- | --- | --- |
 | `version` | number or null | the version of the Calibration in force, a whole number from 1 | no | no |
+| `currency` | string or null | the currency of the prices below | no | no |
+| `prices` | list | the price per model, below; empty when the Calibration has none | no | no |
 
-### What `scripts/cockpit-data` does with it
+### calibration.prices
 
-`scripts/cockpit-data` (NF-85, NF-78 points 3 and 4) reads the same snapshot through `velocity` and `schedule` and embeds in the cockpit's data, in a fixed order and without any other field, the tickets, projects, initiatives, allocation and calendar, with the `calibration` version (the only field it reads itself). It adds the pull requests merged per day, from GitHub or marked as a gap. Each section of the document carries its source and date in `sources`; the `version` holds the build time and the first 12 hex digits of the SHA-256 of the document without its `version`, serialised with sorted keys.
+Prices are per million tokens. A model with no entry, or an entry with a field that is `null`, is not priced.
+
+| Field | Type | Meaning | velocity | schedule |
+| --- | --- | --- | --- | --- |
+| `model` | string | the model, as the `Model` cell of the Sessions row names it | no | no |
+| `input` | number | price of new input tokens | no | no |
+| `output` | number | price of generated tokens | no | no |
+| `cache_read` | number | price of tokens read from the cache | no | no |
+| `cache_creation` | number | price of tokens written to the cache | no | no |
+
+### cycles
+
+One entry per cycle recorded in the `Cycles` project: the kick-off order and, once the wrap-up has run, the close. At most one cycle of a team is open (`closed_at` is `null`).
+
+| Field | Type | Meaning | velocity | schedule |
+| --- | --- | --- | --- | --- |
+| `number` | number | the cycle's number in its team | no | no |
+| `team` | string | the team's key | no | no |
+| `start` | timestamp | the start of the cycle, from its kick-off order | no | no |
+| `length_hours` | number | the length chosen at the kick-off, in hours | no | no |
+| `budget_hours` | number | the budget in agent hours | no | no |
+| `closed_at` | timestamp or null | when its wrap-up closed it; `null` while it is open | no | no |
+| `milestones` | list | the milestones the order took, below | no | no |
+
+### cycles.milestones
+
+| Field | Type | Meaning | velocity | schedule |
+| --- | --- | --- | --- | --- |
+| `project` | string | the project's identifier | no | no |
+| `name` | string | the milestone's name | no | no |
+| `tickets` | list | the identifiers of its tickets when the order was made | no | no |
+
+### sessions
+
+One entry per row of the `Sessions` documents.
+
+| Field | Type | Meaning | velocity | schedule |
+| --- | --- | --- | --- | --- |
+| `start` | timestamp | the `Start` cell | no | no |
+| `team` | string or null | the team of the session's ticket; `null` counts for every team | no | no |
+| `ticket` | string or null | the `Ticket` cell | no | no |
+| `model` | string or null | the `Model` cell | no | no |
+| `active_seconds` | number or null | the `Active` cell in seconds; `null` when it is `unknown` | no | no |
+| `tokens` | object or null | the tokens of the session, below; `null` when the row has none | no | no |
+
+### sessions.tokens
+
+| Field | Type | Meaning | velocity | schedule |
+| --- | --- | --- | --- | --- |
+| `input` | number | new input tokens | no | no |
+| `output` | number | generated tokens | no | no |
+| `cache_read` | number | tokens read from the cache | no | no |
+| `cache_creation` | number | tokens written to the cache | no | no |
+
+### What `scripts/cycle-data` does with it
+
+`scripts/cycle-data` (NF-94, decision NF-92 points 2, 4, 5, 7 and 9) reads the same snapshot through `velocity` and `schedule`, and the fields it adds (those marked `no | no` above), and prints one JSON document. Each section carries its source and date in `sources`; the `version` holds the build time and the first 12 hex digits of the SHA-256 of the document without its `version`, serialised with sorted keys. No figure of a report is computed anywhere else.
+
+- **`cycles`**: per closed cycle, the planned points of the work tickets Done inside it (from its start to its close), the agent hours (the `active_seconds` of the sessions that started inside it, of its team or of none), their ratio, the productivity, and whether every ticket of its milestones was Done by the close. `planning` is the median of the productivities of the last 15 cycles with points and hours, with the first and third quartiles; `provisional` under 3 cycles, `not estimable` with none.
+- **`milestones`**: per project not `Completed` or `Canceled`, its milestones in order, with the planned points (a ticket with no estimate counts 0), `to_estimate` when a ticket has none, `over_cap` above 20 points, and `waits_for`. A milestone waits for the milestone that owns a ticket blocking one of its tickets (`relation`); a project dependency is a wait on that project being `Completed` (`dependency`, on every milestone of the project). When no relation joins two milestones of a project, each waits for the one before it (`order`). `available`: not done and every wait met; `takeable`: available, with a ticket, not `to_estimate`, not `over_cap`.
+- **`projects`**: dependencies, dates, the planned points left, and for a dated project the agent hours needed at the planning productivity and per working day from `as_of` to the target date (the calendar's working days).
+- **`current`**: for the open cycle, time and budget elapsed at `at`, points done against aimed, the productivity so far, the projection at the end at the current pace, the pace needed, and the milestones at risk (not done, and the cumulative points of the order up to it above the projection). Absent when no cycle is open.
+- **`health`**: over the 15 days ending on `as_of`, the vital signs with their daily series and trend, four gauges in 0..1 with their formula (`health` is the mean of `objectives_held`, `pace`, `debt` and the CI success rate on main; a part with no value is left out and named), and the bill: tokens per model of the window, priced with `calibration.prices`, `not measured` for a model without a price.
+- **`positions`**: those `schedule --format json` prints. **`github`**: the pull requests merged and the completed workflow runs on main per day, from GitHub, or a gap with `--no-github`.
 
 ### What `scripts/velocity` computes from it
 

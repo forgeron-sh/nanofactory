@@ -24,7 +24,6 @@ Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` sections 3, 4 (with its updates
 
    A milestone may start with **no ticket**: that is normal, not a gap. Tickets are created as the work goes (`nf-next`), each **estimated by analogy when it is created, before work on it starts** (`METHOD.md` section 3, Planned points). Once the tickets of a milestone are known and their planned points add up to **more than 20**, split the milestone into two, each with its own outcome, done criterion and target date; never leave it over 20. Set the order of work with relations, never with a period: where a milestone waits on another, set *blocked by* between a ticket of the later one and a ticket of the earlier one; between projects, set a Linear **project dependency** (`add_project_dependency`) from the project that waits to the one it waits for, and check that no chain of dependencies comes back to its start (audit Y4). Read the milestones back after writing them.
 
-
 ## Apply an accepted decision
 
 When the owner has moved a decision to `Done` and its `## Delta` is not empty: apply each entry to the `Product` or `Architecture` document (`save_document` with `patch`), then comment **Delta applied** on the decision (documents, entries; `${CLAUDE_PLUGIN_ROOT}/reference/templates/comments.md`). An entry that does not apply cleanly is a question to the owner, not a guess. A ticket applies the delta of its own work itself at close (`nf-run`, Close; `METHOD.md` section 3, The delta): do not redo it, only read it.

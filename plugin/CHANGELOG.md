@@ -2,6 +2,15 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.18.0
+
+A script measures an agent session from its transcript and GitHub, so that no figure of a session report comes from the agent (Nanofactory NF-68). Nothing to migrate: no skill or method text uses it yet.
+
+- **`plugin/scripts/session-facts`** (Python 3, standard library, `gh api`): finds the session's transcript (`--transcript`, or the one under `~/.claude/projects`, subagents included, whose first user message names `--ticket`; none or several: exit 2) and reads served and requested model, start, end, model calls (one per request id), tokens, tool calls by tool, tool errors, identical retries, permission refusals and compactions. A signal the transcript holds no marker for prints `unknown`.
+- **With `--pr`**: merge state, commits and those with a failed `ci-ok`, tests before code, files outside `--areas`, test lines removed, pull request template headings present.
+- **Two outputs**: `--format comment` (the fixed Session block, with an empty Brief line) and `--format row` (one row for the Sessions document), both carrying the same fingerprint (12 hex digits of the SHA-256 of the facts lines). It never prints a command, a prompt or a file's contents.
+- The test (`scripts/tests/test_session_facts.py`, run by `scripts/test`) uses a synthetic transcript and a stub `gh`.
+
 ## 0.17.0
 
 A daily on request: a visual health report of a team or a project, indexed at the team's root (Nanofactory NF-67). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).

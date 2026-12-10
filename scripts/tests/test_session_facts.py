@@ -122,12 +122,12 @@ class Facts(unittest.TestCase):
         return proc.stdout
 
     def test_block_lines_in_order(self):
-        labels = [t.split(":")[0] for t in self.comment(self.rich).splitlines()]
-        self.assertEqual(labels[1:], ["Model", "Time", "Activity", "Tokens", "Friction", "Outcome", "CI",
-                                      "Checks", "Fingerprint", "Brief"])
-        self.assertIn("coder", labels[0])
-        self.assertIn("NF-99", labels[0])
-        self.assertIn("round 1", labels[0])
+        lines = self.comment(self.rich).splitlines()
+        labels = [t.split(":")[0] for t in lines]
+        self.assertEqual(labels, ["Session", "Model", "Time", "Activity", "Tokens", "Friction", "Outcome", "CI",
+                                  "Checks", "Fingerprint", "Brief"])
+        self.assertEqual(lines[0], "Session: coder on NF-99, round 1")
+        self.assertEqual(lines[-1], "Brief:")
 
     def test_counters(self):
         out = self.comment(self.rich)

@@ -37,7 +37,8 @@ For each issue of the team in `Triage`:
 
 1. Check its kind and its priority.
 2. Set its status: `Backlog` (worth doing, not ready or not for now), `Todo` (ready: its acceptance is written and runnable, and it belongs to the active or the next delivery's project), `Canceled` (with a comment of one line saying why), or `Duplicate` of the issue it repeats. Making a ticket ready means writing its acceptance, budget and scope, and splitting it if it is too large (`nf-next`): do it when the answer is known, otherwise it stays `Backlog` until a pitch, a bench or the owner settles it.
-3. A ticket that needs shaping is *related to* a pitch's initiative or a bench.
+3. A finding joins the active delivery, or blocks one of its tickets, only when it serves one of the delivery's exit criteria (`${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` section 3, Findings).
+4. A ticket that needs shaping is *related to* a pitch's initiative or a bench.
 
 A `Question` is answered where it binds future work: a decision, the `Product` or `Architecture` document, or another ticket; then the comment **Answered** and `Done`.
 

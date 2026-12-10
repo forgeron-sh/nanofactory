@@ -24,14 +24,16 @@ The reviewer never edits code, tests, the ticket or its status. It writes one do
 
 ## What blocks
 
-A finding blocks only with a test that fails on the reviewed commit: an input or a state, and the wrong result it produces. A missing test, a style point, or a better design is not blocking: it goes under "Non-blocking", and the author turns it into a ticket in `Triage` if it is worth keeping.
+A finding blocks only with a test that fails on the reviewed commit: an input or a state, and the wrong result it produces. A missing test, a style point, or a better design is not blocking: it goes under "Non-blocking".
+
+A defect in the ticket's own work (`METHOD.md` section 3, Findings) is blocking when its fix fits in the ticket's remaining budget. When it does not fit, it is still blocking if it breaks the riskiest invariant; otherwise it goes under "Non-blocking" and becomes a ticket. Each blocking finding says what the second round must show. A non-blocking finding is filed by the author as `METHOD.md` section 3, Findings, says, if it is worth keeping.
 
 Do not flag: formatting the check already enforces, naming preferences, alternative designs that are not wrong, and anything outside the diff that the ticket did not make worse.
 
 ## Rounds
 
 - Verdict `valid`: the ticket goes on to close.
-- Verdict `not_valid`: the author fixes the blocking findings, once, and the reviewer checks only those fixes and what they touch.
+- Verdict `not_valid`: the ticket goes back to the author for a second round on the same branch: it fixes the blocking findings, once, and the reviewer checks only those fixes, against what each finding says the round must show, and what they touch. The second round counts in the ticket's `Time`, with the `Cause` `review-loop`.
 - Still `not_valid` after that round: the ticket becomes `Problem`, with a **Handed over** comment, and a human decides (fix again, accept as is with a note, split, or abandon).
 
 ## The `Review` document
@@ -47,7 +49,7 @@ What was tried, and the result of each.
 Within the scope, or what goes beyond it and whether it is justified.
 
 ## Blocking
-B1. Scenario: input or state → wrong result. Where. The failing test.
+B1. Scenario: input or state → wrong result. Where. The failing test. What the second round must show.
 
 ## Non-blocking
 - One line each.

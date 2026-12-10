@@ -39,7 +39,7 @@ Note the time. The `Budget` counts all sessions: what is left is the budget minu
 - Never edit the ticket's description: if its acceptance is wrong, that is a **Blocked**.
 - Stop and ask only on the cases of `METHOD.md` section 6: a `Question` ticket that *blocks* this one if the question outlives the session, the comment **Blocked**, status `Human`. In `hitl` mode, do what does not depend on the named decision first, then stop the same way. For the rest, decide and note it in a **Progress**.
 - **Deliverables.** A document the work produces (an analysis, a spec, a guide, notes) goes in the ticket's drive, or is added to the project's drive when it serves the whole delivery. From `${CLAUDE_PLUGIN_ROOT}/reference/templates/deliverable.md`, with its title prefix. Never edit a project or team document you did not create. It is never a file in the repository (METHOD principle 10). A file that is not text stays where it was made, never on the default branch; the document links to it by commit.
-- A non-blocking finding becomes a ticket at once: search first that it does not exist (`list_issues` with `query`), then create it in `Triage`, with its kind, the description of `${CLAUDE_PLUGIN_ROOT}/reference/templates/ticket.md` (`source` = this ticket), *related to* this ticket, no project. Keep its identifier for the **Done** comment. Go on.
+- A finding follows `METHOD.md` section 3 (Findings). A defect in this ticket's own work (it breaks the riskiest invariant or an acceptance check, or lies in code this ticket added or changed) is fixed here while the budget allows, and named in a **Progress** or the **Done** comment: never a new ticket. Only a finding outside this ticket's own work, or one the review leaves non-blocking, becomes a ticket at once: search first that it does not exist (`list_issues` with `query`), then create it in `Triage`, with its kind, the description of `${CLAUDE_PLUGIN_ROOT}/reference/templates/ticket.md` (`source` = this ticket), *related to* this ticket, no project. Keep its identifier for the **Done** comment. Go on.
 
 ## End of a session that does not close the ticket
 
@@ -47,7 +47,7 @@ When the budget is spent, or the session must end: push what is committed, the c
 
 ## Review, only with a review label
 
-Open the pull request, comment **Progress** saying the review is asked, set `In Review`, and follow `${CLAUDE_PLUGIN_ROOT}/reference/review.md`: a fresh sub-agent (skill `nf-review`), or ask the orchestrator or the owner for a fresh session, with the ticket and the diff. Read its `Review` document. One round of fixes at most, each fix a **Progress**. Still `not_valid`: **Handed over**, status `Problem`, and the owner decides.
+Open the pull request, comment **Progress** saying the review is asked, set `In Review`, and follow `${CLAUDE_PLUGIN_ROOT}/reference/review.md`: a fresh sub-agent (skill `nf-review`), or ask the orchestrator or the owner for a fresh session, with the ticket and the diff. Read its `Review` document. Its blocking findings are fixed here, in one second round at most on the same branch, each fix a **Progress** showing what the finding asks; the round counts in `Time`, with the `Cause` `review-loop`. Its non-blocking findings become tickets as above. Still `not_valid`: **Handed over**, status `Problem`, and the owner decides.
 
 ## Close
 

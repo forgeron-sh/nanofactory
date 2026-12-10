@@ -15,7 +15,7 @@ Part of the `nanofactory` Claude Code plugin; the paths in this file are relativ
 5. **Decisions are the authority.** An accepted decision wins over any other document. A proposed one is not settled. Only the owner accepts, rejects or supersedes a decision.
 6. **The right ticket before the ticket done right.** Every ticket that is worked belongs to the active delivery, except a one-shot fix that no delivery fits (section 3), and every spike to a delivery of its team, often the study beside it (section 5); every delivery serves an initiative or a need the owner chose.
 7. **A ticket writes only its own records**: its issue, its documents, its comments, the tickets it creates, and the code. Projects, initiatives, pitches, product and architecture are written by planning. Two tickets in parallel therefore never write the same record.
-8. **Nothing accumulates unread.** Non-blocking findings become tickets in `Triage`, sorted at least when a delivery ends.
+8. **Nothing accumulates unread.** A defect in a ticket's own work is fixed in that ticket; the other findings become tickets in `Triage`, sorted at least when a delivery ends (section 3, Findings).
 9. **Linear's numbers only.** Every issue is named by its Linear identifier (`FOR-12`), every delivery by its project (`P-FOR-3`). No numbering of our own: no prefix, no counter.
 10. **Git holds only code** (NF-45): sources, tests, configuration, scripts and CI, and the files a tool or a forge reads (README, `AGENTS.md`, `CLAUDE.md`, LICENSE, CHANGELOG, CONTRIBUTING, SECURITY, issue and pull request templates), plus the documentation that ships with the product (a guide the program prints, a site built from the repository). Every record of the work (research, studies, analyses, spike and bench reports, decisions, plans, product and architecture descriptions, white papers, notes, telemetry) is a Linear document or issue in the drive of its level, never a file in git: no `docs/` of the work, no reports, no copy, excerpt or index of a Linear document.
 
@@ -140,7 +140,9 @@ A project and an initiative always have both: a summary of one sentence, and a d
 
 A **one-shot fix** is a ticket of kind `Defect` or `Debt` that fixes one problem, has a `Budget` of 30 minutes or less, carries no review label and adds no feature to `Product` (NF-57). It belongs to the active delivery when its team has one and it serves it. When no delivery of its team fits, it is made ready and worked without a project, with everything else of a ready ticket: acceptance, details, due date, `Mode`, and the claim, comments and close of `nf-run`. It counts in no delivery. A small fix in a quiet team then costs its own time, not an initiative and a delivery. A fix over 30 minutes, with a review trigger, or that adds a feature still needs a delivery.
 
-A ticket too large for one pull request is not `Todo`: planning splits it into smaller tickets, its sub-issues; the large one is never worked itself and is `Done` when all its sub-issues are. A ticket found while working another is created in `Triage`, *related to* it. A question that blocks a ticket *blocks* it. When a question closes, its answer goes where it binds future work: a decision, the `Product` or `Architecture` document, or another ticket.
+A ticket too large for one pull request is not `Todo`: planning splits it into smaller tickets, its sub-issues; the large one is never worked itself and is `Done` when all its sub-issues are. A question that blocks a ticket *blocks* it. When a question closes, its answer goes where it binds future work: a decision, the `Product` or `Architecture` document, or another ticket.
+
+**Findings** (NF-59). A **defect in a ticket's own work** breaks its riskiest invariant or one of its acceptance checks, even when no check names it, or lies in code the ticket added or changed. It is fixed in that ticket, never filed as a new one: the coder fixes it while the budget allows and says so in a **Progress** or the **Done** comment (past the budget, the ticket is handed over, section 4); a review classes it as blocking, and the ticket goes back to the coder for a second round on the same branch (`review.md`, What blocks). Only a finding outside the ticket's own work (another module, another repository, a new feature), or a defect the review leaves non-blocking, becomes a ticket: created in `Triage`, *related to* the ticket. A finding in `Triage` does not join the active delivery, and does not block its tickets, unless it serves one of the delivery's exit criteria.
 
 A ticket may take several sessions: each one starts with **Started** or **Resumed** and ends with **Done**, **Handed over** or **Blocked**, so that the next one starts from the last comment. Its telemetry is the last lines of its **Done** comment (section 8).
 
@@ -177,7 +179,7 @@ A ticket in `Triage` or `Backlog` has no due date: it is not planned. A delivery
 2. **Make the next tickets ready** (`nf-next`): in the active delivery, or without a project for a one-shot fix that no delivery fits (section 3), the tickets that come next get their acceptance, budget, scope, labels and due date, are split if they are too large, and are linted with checklist A; then `Todo`.
 3. **Claim** (`nf-run`): push the ticket's branch, then `In Progress`, assignee, comment **Started**. The branch is the lock (section 10). A later session resumes it with **Resumed**.
 4. **Work** (`nf-run`): tests first where there is behaviour, then the acceptance, check by check. A result worth recording is a **Progress** comment. Past the `Budget`, stop: **Handed over**, `Problem`.
-5. **Review, only if a trigger applies** (`nf-review`): `In Review`, one pass by a fresh session, at most one round of fixes; the reviewer also checks the diff against the scope.
+5. **Review, only if a trigger applies** (`nf-review`): `In Review`, one pass by a fresh session, at most one second round on the same branch for the blocking findings; the reviewer also checks the diff against the scope.
 6. **Close** (`nf-run`): checklist B, the pull request, comment **Done**, status `Done`. `nf-audit` on the ticket prints nothing. The merge follows section 10 and is recorded by **Merged**.
 
 A ticket whose scope is only Linear records (views, labels, templates, descriptions: no file of the repository) has no branch and no pull request: its **Started** says `Branch: none, Linear only`, its **Done** says `Pull request: none, Linear only`, and the audit asks neither of it.
@@ -276,7 +278,7 @@ A second, fresh session reviews the ticket only when it carries a review label:
 - `review:contract`: a public API, a format or a schema that others rely on;
 - `review:data`: anything that can lose or corrupt user data.
 
-The procedure is in `review.md`: one pass aimed at the riskiest invariant the ticket names; a finding blocks only with a test that fails on the reviewed commit; one round of fixes; then a human decides. Without a trigger there is no review: CI, the checklist and the audit are enough.
+The procedure is in `review.md`: one pass aimed at the riskiest invariant the ticket names; a finding blocks only with a test that fails on the reviewed commit, and a defect in the ticket's own work blocks as `review.md` says (section 3, Findings); one second round of fixes; then a human decides. Without a trigger there is no review: CI, the checklist and the audit are enough.
 
 ## 8. Telemetry: the end of the Done comment
 
@@ -294,7 +296,7 @@ The last line is always there; the others only when they have something to say (
 - `New tickets`: identifiers of the tickets created while working it.
 - `Deliverables`: documents produced, each `title (drive)`.
 - `Time`: agent time, all sessions together, against the budget, and the number of sessions when there was more than one. Over the budget, the ticket did not close in this comment: it was handed over first.
-- `Cause`: what cost time: `contract`, `infra`, `scope`, `review-loop`, `none`.
+- `Cause`: what cost time: `contract`, `infra`, `scope`, `review-loop` (a second round of review counts in `Time` and has this cause), `none`.
 
 With a review, the comment also names the verdict (`Review: valid (fs)`). When a delivery ends, `nf-plan` reads these lines for every ticket of the delivery. If a cause repeats, it proposes a decision to change the method.
 

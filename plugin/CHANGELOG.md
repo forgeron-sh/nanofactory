@@ -2,6 +2,14 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.14.0
+
+A defect in a ticket's own work is fixed in that ticket, not filed as a new one (Nanofactory NF-59). Nothing to migrate.
+
+- **Findings** (METHOD section 3): a defect in a ticket's own work breaks its riskiest invariant or an acceptance check, or lies in code the ticket added or changed. The coder fixes it in the ticket while the budget allows (`nf-run`, checklist B); only findings outside the ticket's own work go to `Triage`.
+- **Review** (`review.md`, `nf-review`): such a defect is blocking when its fix fits the remaining budget, or when it breaks the riskiest invariant; the ticket goes back for a second round on the same branch, which counts in `Time` with the cause `review-loop`. The `Review` document says what the second round must show.
+- **Triage** (`nf-plan`): a finding joins or blocks the active delivery only when it serves one of its exit criteria.
+
 ## 0.13.0
 
 A one-shot fix is worked without a delivery (Nanofactory NF-57). Nothing to migrate.

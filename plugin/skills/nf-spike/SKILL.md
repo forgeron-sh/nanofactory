@@ -11,7 +11,7 @@ A spike that chooses between options is a bench (`nf-bench`). A question answere
 
 ## 1. Frame
 
-1. Search the team's issues of kind `Spike` and `Bench`, and its `Research:` documents, for the same question; build on what exists rather than repeat it.
+1. Search the team's issues of kind `Spike` and `Bench`, its `Research` index and the `Research:` documents it leads to, for the same question; build on what exists rather than repeat it.
 2. An issue of kind `Spike`, titled with its question and a question mark (`${CLAUDE_PLUGIN_ROOT}/reference/writing.md` section 4), description from `${CLAUDE_PLUGIN_ROOT}/reference/templates/spike.md`: one question, the hypothesis, the baseline, the criteria (gates and measures with thresholds), the protocol, the `Type` and the `Budget`. It belongs to a delivery of the team, usually the `Study` of the initiative it serves; *related to* what it feeds.
 3. Lint it with checklist C of `${CLAUDE_PLUGIN_ROOT}/reference/checklist.md`. In `afk` mode, set `Todo`. In `hitl` mode, set `Human` and ask the owner to approve the criteria; set `Todo` once they have.
 
@@ -24,7 +24,7 @@ A spike that chooses between options is a bench (`nf-bench`). A question answere
 
 ## 3. Close
 
-1. Write the `Research: ...` document of the team, never a report file in the repository (METHOD principle 10): the branch keeps only the harness, the data and the raw outputs, from `${CLAUDE_PLUGIN_ROOT}/reference/templates/research.md`, of kind `spike` (or `concept` for a prototype, mock-up or screens): the verdict first, then what was verified criterion by criterion, the measures with their environment, the findings, what the numbers do not show, and the sources (the branch and commit).
+1. Write the `Research: ...` document in the drive of the spike's project (NF-48), never a report file in the repository (METHOD principle 10): the branch keeps only the harness, the data and the raw outputs, from `${CLAUDE_PLUGIN_ROOT}/reference/templates/research.md`, of kind `spike` (or `concept` for a prototype, mock-up or screens): the verdict first, then what was verified criterion by criterion, the measures with their environment, the findings, what the numbers do not show, and the sources (the branch and commit).
 2. Set its `Verdict` label: `confirmed`, `conditional`, `refuted` or `inconclusive`. For `conditional`, create one ticket in `Triage` or one proposed decision (`nf-decide`) per condition, *related to* the spike. For `inconclusive`, say in the document what would settle it.
 3. Comment **Done** (`${CLAUDE_PLUGIN_ROOT}/reference/templates/comments.md`, the spike's shape): the verdict in the sentence, the criteria as ✓ and ✗ lines, then `Branch`, `Verdict`, `Research` and `Time`. Status `Done`. The branch is never merged.
 4. `nf-audit` on the spike prints nothing.

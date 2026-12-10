@@ -73,10 +73,10 @@ The service stores comments with Markdown escaped (rule 9). Write the plain form
 | Question answered | the answer where it binds; comment **Answered**; status `Done` |
 | Spike framed (`nf-spike`) | issue of kind `Spike`, description from `templates/spike.md` with question, baseline, criteria and budget; project, `Mode`; status `Todo`, or `Human` while the owner approves the criteria of a `hitl` spike |
 | Spike claimed, worked, handed over | as a ticket's claim, progress and hand-over, on the branch `spike/<ID>-slug` |
-| Spike closed (`nf-spike`) | the `Research: ...` document of the team; its `Verdict` label; for a `conditional` verdict, one ticket in `Triage` or one proposed decision per condition, *related to* the spike; comment **Done** with its `Verdict` and `Research` lines; status `Done` |
+| Spike closed (`nf-spike`) | the `Research: ...` document, in the drive of the spike's project; its `Verdict` label; for a `conditional` verdict, one ticket in `Triage` or one proposed decision per condition, *related to* the spike; comment **Done** with its `Verdict` and `Research` lines; status `Done` |
 | Decision proposed (`nf-decide`) | issue of kind `Decision`, description from `templates/decision.md`, status `In Review` |
 | Decision accepted by the owner | planning applies the delta to `Product` / `Architecture`, then comments **Delta applied** on the decision |
-| Delivery or initiative event (`nf-plan`): planned, started, progress, health changed, paused, completed, canceled | the update of the project and, where METHOD section 4 says, of its initiative, from `templates/updates.md`, with its health; the statuses of the same row set in the same step; at the end of a delivery, the `Delivery summary` first |
+| Delivery or initiative event (`nf-plan`): planned, started, progress, health changed, paused, completed, canceled | the update of the project and, where METHOD section 4 says, of its initiative, from `templates/updates.md`, with its health; the statuses of the same row set in the same step; at the end of a delivery, the `Delivery summary` first, then, if the delivery produced research, its line in the team's `Research` index |
 
 A ticket is worked by one session at a time: a session resumes it only when the ticket's last agent comment is **Handed over**, or **Blocked** and the owner has answered.
 
@@ -142,7 +142,8 @@ Each rule has an identifier, used in the **Audit fix** comment and in the audit'
 | T12 | A deliverable cited in a **Done** is not found in the drive named; or a ticket's work edited a project or team document it did not create | report |
 | T13 | A ticket with sub-issues was worked itself, or is `Done` while one of its sub-issues is not | report |
 | S1 | A spike is `Todo` or later without a question, a baseline, criteria and a `Budget`; or its description was edited after it went `In Progress` | report |
-| S2 | A spike is `Done` without exactly one `Verdict` label, or without a **Done** comment whose `Research` line names a document of the team that exists; or its verdict is `conditional` and no ticket or decision is *related to* it | report |
+| S2 | A spike is `Done` without exactly one `Verdict` label, or without a **Done** comment whose `Research` line names a document that exists; or its verdict is `conditional` and no ticket or decision is *related to* it | report |
+| S3 | A `Research: ...` document is in the team's drive while a project produced it; or a project that produced research is `Completed` without its line in the team's `Research` index; or the team has research and no `Research` index | report |
 | Q1 | A ticket has stayed in `Triage` past the end of the delivery during which it was created | report |
 | Q2 | A `Question` that *blocks* a ticket is `Done` without an **Answered** comment | report |
 | D1 | A decision is `Duplicate` without *duplicate of* | report |

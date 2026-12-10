@@ -47,7 +47,7 @@ Everything else is in Linear, in the repository's **team** (one team per reposit
 | Decision | issue of kind `Decision` | `FOR-n` |
 | Bench | issue of kind `Bench`, with documents `Frame` and `Rounds` | `FOR-n` |
 | Spike | issue of kind `Spike`, closed by a `Verdict` label and a `Research: ...` document | `FOR-n` |
-| Research | document of the team, titled `Research: ...` | its title |
+| Research | document of the project that produced it, titled `Research: ...`; listed in the team's `Research` index | its title |
 | Product, architecture | documents of the team, titled `Product` and `Architecture` | — |
 | Plan | the projects `In Progress` (the active delivery, and a study beside it) and the views of section 11 | — |
 
@@ -57,12 +57,12 @@ The documents attached to a level are that level's **drive**: where its delivera
 
 | Drive | What goes there | Who writes |
 | --- | --- | --- |
-| **Team**: the repository as a whole | `Product`, `Architecture`, `Research: ...`, lasting guides | planning; a ticket only through the delta of an accepted decision |
+| **Team**: the repository as a whole | `Product`, `Architecture`, the `Research` index, lasting guides, and research born outside any delivery | planning; a ticket only through the delta of an accepted decision |
 | **Initiative** | pitches, studies, measures | planning |
-| **Project**: the delivery | the delivery's deliverables (specs, release notes, guides), and the `Delivery summary` written when it ends | planning; a ticket may **add** a deliverable, never edit a document it did not create |
+| **Project**: the delivery | the delivery's deliverables (specs, release notes, guides), the `Research: ...` documents of its spikes and benches, and the `Delivery summary` written when it ends | planning; a ticket may **add** a deliverable, never edit a document it did not create |
 | **Ticket** | `Review`, a deliverable proper to that ticket (an analysis, a diagnosis, a comparison), working notes | the agent that works the ticket; the reviewer for `Review` |
 
-A document's title starts with what it is: `Deliverable: ...`, `Spec: ...`, `Note: ...`, `Research: ...`, `Pitch: ...`; `Product`, `Architecture`, `Review`, `Frame`, `Rounds` and `Delivery summary` are fixed titles. A deliverable is cited in the **Done** comment of the ticket that produced it. When a delivery ends, planning moves the deliverables of its tickets that outlive the delivery to the project's or the team's drive; working notes stay with their ticket.
+A document's title starts with what it is: `Deliverable: ...`, `Spec: ...`, `Note: ...`, `Research: ...`, `Pitch: ...`; `Product`, `Architecture`, `Research` (the team's index of research), `Review`, `Frame`, `Rounds` and `Delivery summary` are fixed titles. A deliverable is cited in the **Done** comment of the ticket that produced it. When a delivery ends, planning moves the deliverables of its tickets that outlive the delivery to the project's or the team's drive; working notes stay with their ticket. Linear cannot move a document from one drive to another: to move one, copy it into the new drive, point every link to the copy, then archive the original.
 
 The templates of `templates/` are the bodies to write in those descriptions, documents and comments; the HTML comment that opens each one is guidance, not to be copied. `nf-setup` prepares a team; `nf-audit` checks it.
 
@@ -148,7 +148,7 @@ A ticket may take several sessions: each one starts with **Started** or **Resume
 
 **Spike.** One question answered within a timebox, with criteria fixed before it runs, closed by a verdict (section 5).
 
-**Research.** A document of the team titled `Research: ...`: what was learnt, with sources and dates. Details: `Kind` (`benchmark`, `survey`, `study`, `watch`, `spike`, `concept`), `Checked` (the date the sources were last checked), `Feeds`. Stale when `Checked` is too old for what it feeds.
+**Research.** A document titled `Research: ...`, in the drive of the project that produced it (NF-48): what was learnt, with sources and dates. Research born outside any delivery (a watch, a one-off analysis) stays in the team's drive. Details: `Kind` (`benchmark`, `survey`, `study`, `watch`, `spike`, `concept`), `Checked` (the date the sources were last checked), `Feeds`. Stale when `Checked` is too old for what it feeds.
 
 **Product and architecture.** Two documents of the team: what the product is (identity, glossary, features) and how it is built (components, conventions, pitfalls, libraries and tools). They change only through an accepted decision's delta, or a question's answer.
 
@@ -191,7 +191,7 @@ Research is work like any other: framed before it runs, recorded as it goes, clo
 - a **spike** answers one question: can it be done, how much, what should it look like;
 - a **bench** chooses between options, with measures. A bench often follows a spike that showed the options are feasible.
 
-What is learnt and worth keeping, whatever produced it, is a `Research: ...` document of the team.
+What is learnt and worth keeping, whatever produced it, is a `Research: ...` document in the drive of the project that produced it (NF-48). The project's `Delivery summary` summarises its research. The team's drive keeps one index, the document `Research` (`templates/research-index.md`): one line per project that produced research, with its theme, its verdicts counted and a link to its `Delivery summary`, and one line per research document born outside any delivery. When a delivery that produced research ends, planning adds its line in the same step as its `Delivery summary`. The team's drive holds nothing else of the research.
 
 ### The study
 
@@ -214,7 +214,7 @@ The rules:
 2. **A spike changes no product code.** Its code lives on the branch `spike/<ID>-slug`, linked from the issue and never merged. Files that are not text (screens, recordings) are committed there and linked by commit.
 3. **Every number comes with its environment**: the machine, the system, the versions of what was measured, the number of runs. A judgement (an estimate of effort, a risk) is called a judgement.
 4. **A spike ends with a verdict**, its `Verdict` label: `confirmed` (the hypothesis holds), `conditional` (it holds under conditions, listed; each becomes a ticket in `Triage` or a proposed decision, *related to* the spike), `refuted` (it does not hold), `inconclusive` (the data cannot say; the result names what would settle it).
-5. **Its result is a `Research: ...` document of the team**, of kind `spike` or `concept`, from `templates/research.md`: the verdict first, then what was verified, the measures with their environment, the findings, and what the numbers do not show. The **Done** comment gives the verdict and cites the document.
+5. **Its result is a `Research: ...` document in the drive of the spike's project**, of kind `spike` or `concept`, from `templates/research.md`: the verdict first, then what was verified, the measures with their environment, the findings, and what the numbers do not show. The **Done** comment gives the verdict and cites the document.
 6. **A spike run outside the method may be recorded afterwards.** Its description says `Recorded afterwards`, its criteria are marked as set afterwards, and it never claims they were fixed before the run.
 
 A spike is worked like a ticket (claim by its branch, **Started**, **Progress**, **Done**), by the skill `nf-spike`, with no pull request: its **Done** names the branch and the commit instead.

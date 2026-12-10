@@ -89,14 +89,9 @@ class AllocationTemplate(unittest.TestCase):
             self.assertRegex(self.text, rf"(?m)^- {re.escape(label)}")
         self.assertRegex(self.text, r"(?m)^## Calendar")
 
-    def test_the_shares_table_has_its_six_columns_in_order(self):
-        self.assertRegex(
-            self.text, r"(?m)^\| Week or day \| Project \| Share \| Total \| Set by \| Why \|$")
-        self.assertRegex(self.text, r"(?m)^## Shares")
-
-    def test_the_applied_orders_are_kept_under_their_target_day(self):
-        self.assertRegex(self.text, r"(?m)^## Applied orders")
-        self.assertRegex(self.text, r"(?m)^### YYYY-MM-DD")
+    def test_the_shares_and_applied_orders_are_retired_by_nf_92(self):
+        self.assertNotRegex(self.text, r"(?m)^## Shares")
+        self.assertNotRegex(self.text, r"(?m)^## Applied orders")
 
 
 class MethodText(unittest.TestCase):
@@ -162,7 +157,7 @@ class CommittedDatesText(unittest.TestCase):
         for text in (self.method, self.skill):
             for line in text.splitlines():
                 if "moves only" in line:
-                    self.assertRegex(line, r"nf-pilot|pilot order")
+                    self.assertRegex(line, r"nf-pilot|pilot order|owner's explicit request")
                     self.assertNotRegex(line, r"(?i)\bwhen (a|the) (delivery|project|date).{0,30}(late|slips|slipp)")
 
     def test_the_updates_table_has_the_row_of_a_verdict_change_with_its_health(self):

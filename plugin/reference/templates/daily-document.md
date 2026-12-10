@@ -11,6 +11,11 @@
      the output of `scripts/velocity` and `scripts/schedule`, with its label (`provisional`, `not estimable`), copied
      from the page, never computed by hand. The heading of the decisions is in the page's language: in French
      "Décisions pour le prochain jour ouvré", in English "Decisions for the next working day". -->
+<!-- THE WRAP-UP REPLACES THE DAILY (NF-100, METHOD section 4): this template serves the wrap-up, which keeps its
+     content without the section on the decisions for the next working day, and without the allocation rows and the
+     shares of the position lines, which no longer exist; its milestone lines replace the position lines. Documents
+     are titled `Wrap-up · scope · YYYY-MM-DD`. Until the template is rewritten for `nf-wrapup`, leave those parts
+     out. Existing `Daily · ...` documents stay as they are. -->
 Page: <link to the daily page>
 
 ## Headline

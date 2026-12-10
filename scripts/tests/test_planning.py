@@ -138,5 +138,58 @@ class MethodText(unittest.TestCase):
         self.assertRegex(read(REFERENCE / "templates" / "ticket.md"), r"(?m)^- Points: \d+, like ")
 
 
+class CommittedDatesText(unittest.TestCase):
+    """NF-84: planning dates an undated delivery once, never moves a date for slippage, and reports the position."""
+
+    def setUp(self):
+        self.skill = read(PLUGIN / "skills" / "nf-plan" / "SKILL.md")
+        self.method = read(REFERENCE / "METHOD.md")
+        self.updates = read(REFERENCE / "templates" / "updates.md")
+        self.summary = read(REFERENCE / "templates" / "delivery-summary.md")
+
+    def test_nf_plan_dates_the_undated_once_with_an_update_saying_it_is_a_commitment(self):
+        dates = [line for line in self.skill.splitlines() if line.startswith("7. **Dates**")]
+        self.assertEqual(len(dates), 1)
+        self.assertIn("--date-undated", dates[0])
+        self.assertRegex(dates[0], r"(?i)once")
+        self.assertRegex(dates[0], r"(?i)commitment")
+        self.assertIn("nf-pilot", dates[0])
+
+    def test_no_rule_moves_a_target_date_for_slippage(self):
+        self.assertNotIn("A date that moves is written", self.skill)
+        self.assertNotIn("a date passed or moved", self.method)
+        self.assertNotRegex(self.method, r"(?i)target date moves.{0,40}slippage")
+        for text in (self.method, self.skill):
+            for line in text.splitlines():
+                if "moves only" in line:
+                    self.assertIn("nf-pilot", line)
+                    self.assertNotRegex(line, r"(?i)\bwhen (a|the) (delivery|project|date).{0,30}(late|slips|slipp)")
+
+    def test_the_updates_table_has_the_row_of_a_verdict_change_with_its_health(self):
+        rows = [line for line in self.method.splitlines() if line.startswith("| A project's verdict changes")]
+        self.assertEqual(len(rows), 1)
+        self.assertIn("At risk", rows[0])
+        self.assertIn("Off track", rows[0])
+        self.assertIn("schedule", rows[0])
+
+    def test_nf_plan_writes_the_position_update_when_the_verdict_changes(self):
+        self.assertRegex(self.skill, r"(?i)verdict changes")
+        self.assertIn("`At risk` when behind", self.skill)
+        self.assertIn("`Off track`", self.skill)
+
+    def test_the_update_shape_carries_the_position_line_printed_by_schedule(self):
+        self.assertRegex(self.updates, r"(?m)^### Verdict changed")
+        shape = self.updates.split("### Verdict changed")[1].split("###")[0]
+        self.assertRegex(shape, r"(?m)^Position: .*variance .* pts = .*verdict (BEHIND|AHEAD)")
+        self.assertIn("Off track", self.updates)
+
+    def test_the_completed_update_and_the_summary_give_points_beside_the_dates(self):
+        completed = self.updates.split("## Initiative updates")[0].split("### Completed")[1]
+        self.assertRegex(completed, r"(?m)^Points: planned \d+, measured \d+")
+        self.assertRegex(self.summary, r"(?m)^- Points: planned \d+, measured \d+")
+        self.assertIn("velocity", self.summary)
+        self.assertRegex(self.skill, r"(?s)End a delivery.*velocity")
+
+
 if __name__ == "__main__":
     unittest.main()

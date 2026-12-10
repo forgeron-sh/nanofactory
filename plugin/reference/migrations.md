@@ -7,6 +7,15 @@ claude plugin marketplace add forgeronsh/nanofactory#v0.6.0
 claude plugin install nanofactory@nanofactory
 ```
 
+## From 0.18.0 to 0.19.0
+
+`session-facts` measures the active time of a session (NF-76): the Sessions row gains the column `Active` after `Duration`. Nothing changes in the repository. In Linear, once per team:
+
+1. Update the document template `Sessions` from `templates/sessions.md`.
+2. Change the table of the day's `Sessions · YYYY-MM-DD` document in progress, if there is one: add `Active` after `Duration` in the header and the separator, and `unknown` after the `Duration` cell of each existing row. Do it before the first session of 0.19.0 ends, because rows are appended and a 15-cell row under a 14-column header misreads. The documents of earlier days keep their 14 columns: a row says what it measured by its document's header.
+
+From now on the Session comment's `Time:` line carries the active time and its idle cap. The method section of `AGENTS.md` does not change.
+
 ## From 0.17.0 to 0.18.0
 
 Dailies live in a system project, each as a Markdown document that links its page (NF-69): nothing new at a team's root. Nothing changes in the repository. In Linear, once per team (`nf-setup` does the first two steps, and reads every record back):

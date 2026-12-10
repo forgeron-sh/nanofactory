@@ -2,6 +2,14 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.19.0
+
+`session-facts` measures the active time of a session, without its waits (Nanofactory NF-76, decision NF-75 point 4). One step in Linear: migration in [`reference/migrations.md`](reference/migrations.md).
+
+- **Active time**: the sum of the intervals between consecutive timestamped records of the transcript that are at most the idle cap, 300 s unless `--idle-cap SECONDS` says otherwise; a longer interval is a wait (CI, a person, a pause) and counts zero. The `Time:` line of the Session comment now reads `start to end, duration, active X (idle cap N s), budget B`; the duration is still the whole span, waits included. No timestamp: `active unknown`.
+- **`Active` column** in the Sessions row, after `Duration`: 15 cells, the fingerprint still the comment's. `templates/sessions.md`, `templates/comments.md` and protocol section 3 (The session report) describe it.
+- Points, effort and the formula are not part of this change: the next tickets of NF-75 compute them from this figure.
+
 ## 0.18.0
 
 Dailies live in a system project, each as a Markdown document that links its page; nothing new at a team's root (Nanofactory NF-69). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).

@@ -17,7 +17,7 @@ Read the ticket (`get_issue` with its relations and documents) and its comments,
 
 **First session** (no **Started** on the ticket):
 
-1. Check: a ticket kind (a spike is run by `nf-spike`), status `Todo`, in the active project, no sub-issues, acceptance, `Budget` and `Scope` written in its details, every ticket it is *blocked by* `Done`, every issue in its `Decisions` a `Done` decision. Otherwise stop and say why.
+1. Check: a ticket kind (a spike is run by `nf-spike`), status `Todo`, in the active project or a one-shot fix without a project (`METHOD.md` section 3), no sub-issues, acceptance, `Budget` and `Scope` written in its details, every ticket it is *blocked by* `Done`, every issue in its `Decisions` a `Done` decision. Otherwise stop and say why.
 2. If the scope is only Linear records (views, labels, templates, descriptions: no file of the repository), there is no branch: go to step 3, and write `Branch: none, Linear only` in **Started**. Otherwise create the branch from the default branch, named by the ticket branch pattern (`nf/FOR-12-slug`), and push it at once. If the push is rejected because the branch exists, another agent has the ticket: stop, change nothing, and say so.
 3. Then, on the ticket: status `In Progress`, assignee `me`, a link to the branch, the comment **Started**. Read it back.
 

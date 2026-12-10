@@ -13,7 +13,7 @@ Part of the `nanofactory` Claude Code plugin; the paths in this file are relativ
 3. **Small and fast.** A ticket is one concern: it fits in one pull request that a person reads in a few minutes, and in a budget of an hour or two of agent time. A larger piece of work is split into several tickets, linked by *blocked by* when the order matters. How each level is written and sized, the split test and the ways to split are in `writing.md`.
 4. **One gate: the repository's check, in CI**, plus the checklist at the end of a ticket (`checklist.md`) and `nf-audit`, which compares Linear with git.
 5. **Decisions are the authority.** An accepted decision wins over any other document. A proposed one is not settled. Only the owner accepts, rejects or supersedes a decision.
-6. **The right ticket before the ticket done right.** Every ticket that is worked belongs to the active delivery, and every spike to a delivery of its team, often the study beside it (section 5); every delivery serves an initiative or a need the owner chose.
+6. **The right ticket before the ticket done right.** Every ticket that is worked belongs to the active delivery, except a one-shot fix that no delivery fits (section 3), and every spike to a delivery of its team, often the study beside it (section 5); every delivery serves an initiative or a need the owner chose.
 7. **A ticket writes only its own records**: its issue, its documents, its comments, the tickets it creates, and the code. Projects, initiatives, pitches, product and architecture are written by planning. Two tickets in parallel therefore never write the same record.
 8. **Nothing accumulates unread.** Non-blocking findings become tickets in `Triage`, sorted at least when a delivery ends.
 9. **Linear's numbers only.** Every issue is named by its Linear identifier (`FOR-12`), every delivery by its project (`P-FOR-3`). No numbering of our own: no prefix, no counter.
@@ -138,6 +138,8 @@ A project and an initiative always have both: a summary of one sentence, and a d
 
 **Ticket.** The unit of work: an issue of a ticket kind, with a priority (`High`, `Medium`, `Low`, or none). Its description says what is wrong or wanted, where, and its **acceptance**: checks that are commands or observations runnable today. To be `Todo` it also needs its details: `Budget` (minutes of agent time, all sessions together), `Scope` (the part of the code it may change, in words), `Areas` (paths or modules that locate the scope: landmarks, not a closed list), `Decisions` (accepted decisions it applies), `From` (where it comes from, when it is not a relation); and, natively, its project, its `Mode` and review labels, and *blocked by* (the tickets it waits for). With a review label, the description names the riskiest invariant; in `hitl` mode, the decision a person must take. Nobody edits the description while the ticket is worked: it is the contract.
 
+A **one-shot fix** is a ticket of kind `Defect` or `Debt` that fixes one problem, has a `Budget` of 30 minutes or less, carries no review label and adds no feature to `Product` (NF-57). It belongs to the active delivery when its team has one and it serves it. When no delivery of its team fits, it is made ready and worked without a project, with everything else of a ready ticket: acceptance, details, due date, `Mode`, and the claim, comments and close of `nf-run`. It counts in no delivery. A small fix in a quiet team then costs its own time, not an initiative and a delivery. A fix over 30 minutes, with a review trigger, or that adds a feature still needs a delivery.
+
 A ticket too large for one pull request is not `Todo`: planning splits it into smaller tickets, its sub-issues; the large one is never worked itself and is `Done` when all its sub-issues are. A ticket found while working another is created in `Triage`, *related to* it. A question that blocks a ticket *blocks* it. When a question closes, its answer goes where it binds future work: a decision, the `Product` or `Architecture` document, or another ticket.
 
 A ticket may take several sessions: each one starts with **Started** or **Resumed** and ends with **Done**, **Handed over** or **Blocked**, so that the next one starts from the last comment. Its telemetry is the last lines of its **Done** comment (section 8).
@@ -171,8 +173,8 @@ A ticket in `Triage` or `Backlog` has no due date: it is not planned. A delivery
 
 ## 4. The cycle
 
-1. **Plan** (`nf-plan`): keep the plan true. One `Foundation` or `Feature` project `In Progress` per team, and at most one `Study` beside it. Shape a pitch when a delivery needs one. Sort `Triage`. When a delivery ends, read the **Done** comments of its tickets.
-2. **Make the next tickets ready** (`nf-next`): in the active delivery, the tickets that come next get their acceptance, budget, scope, labels and due date, are split if they are too large, and are linted with checklist A; then `Todo`.
+1. **Plan** (`nf-plan`): keep the plan true. One `Foundation` or `Feature` project `In Progress` per team, and at most one `Study` beside it. Shape a pitch when a delivery needs one. Sort `Triage`. When a delivery ends, read the **Done** comments of its tickets, and of the one-shot fixes closed since the last delivery ended.
+2. **Make the next tickets ready** (`nf-next`): in the active delivery, or without a project for a one-shot fix that no delivery fits (section 3), the tickets that come next get their acceptance, budget, scope, labels and due date, are split if they are too large, and are linted with checklist A; then `Todo`.
 3. **Claim** (`nf-run`): push the ticket's branch, then `In Progress`, assignee, comment **Started**. The branch is the lock (section 10). A later session resumes it with **Resumed**.
 4. **Work** (`nf-run`): tests first where there is behaviour, then the acceptance, check by check. A result worth recording is a **Progress** comment. Past the `Budget`, stop: **Handed over**, `Problem`.
 5. **Review, only if a trigger applies** (`nf-review`): `In Review`, one pass by a fresh session, at most one round of fixes; the reviewer also checks the diff against the scope.
@@ -254,7 +256,7 @@ The agent stops, writes a **Blocked** comment (and a `Question` ticket that *blo
 1. the work would change an accepted decision, or build on a proposed one;
 2. the work would change a public API, a contract's meaning, a data schema or a dependency rule;
 3. the acceptance is ambiguous, or two real options exist (that is a decision);
-4. the ticket does not serve the active delivery;
+4. the ticket does not serve the active delivery, and is not a one-shot fix without a project (section 3);
 5. a targeted review still blocks after one round of fixes;
 6. the change needs a security trade-off, or accepts a risk;
 7. in `hitl` mode, the work reaches the decision the ticket names.

@@ -24,6 +24,8 @@ From now on the Session comment's `Time:` line carries the active time and its i
 
 From now on `nf-next` sets the Estimate of a work ticket and its `Points` line before `Todo`, and `nf-audit` reports T16 (a work ticket `Todo` or later without an estimate, at 21, or without its `Points` line) and C1 (`Planning` without its documents). A ticket made `Todo` before the `Planning` project exists is exempt from T16, and the tickets already done get their points afterwards, with a `Planned afterwards` comment, in the backfill. The method section of `AGENTS.md` does not change.
 
+**Points comment** (NF-82, with NF-75). Nothing to create in Linear. From now on `nf-session` posts a **Points** comment on a ticket when the session that closes it ends, from the `Sessions` rows, the `Review` rounds and the newest `Calibration` version, so a team needs the `Planning` project of the previous step first: without a `Calibration`, no Points comment is posted. A ticket closed before this version has none and the audit does not ask for it; its points are the backfill's. The method section of `AGENTS.md` does not change.
+
 ## From 0.17.0 to 0.18.0
 
 Dailies live in a system project, each as a Markdown document that links its page (NF-69): nothing new at a team's root. Nothing changes in the repository. In Linear, once per team (`nf-setup` does the first two steps, and reads every record back):

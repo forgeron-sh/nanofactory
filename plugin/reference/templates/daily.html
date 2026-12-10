@@ -11,7 +11,7 @@
   - Every figure comes from the fixed formulas of METHOD section 4, computed, never estimated, and gives its source,
     its date and its scope in its <small> line, under its gauge, or in the sources. A figure with no source is left
     out. A gap (a source not read, an empty window) is said in words, never drawn, never filled with a zero.
-  - Sections 1, 2, 3 and 5 are computed. Sections 4 and 6 and "Tomorrow" are free text, written from what was read.
+  - Sections 1, 2, 3, 5 and 5b (the state of the factory, no gauge and no threshold) are computed. Sections 4 and 6 and "Tomorrow" are free text, written from what was read.
   - The numbers in the two script arrays below (G, B) are samples that make the template render: replace them all.
   - No remote image and no remote script: the only remote resources are the two Google Fonts.
   - Check it in Chromium headless at 1280 and 400 px wide before publishing: no console error, no sideways scroll.
@@ -127,6 +127,17 @@ pre.wrapped{white-space:pre-wrap}
 .hl ul{margin:0;padding-left:18px}.hl li{margin-bottom:6px}
 .prog{height:14px;border-radius:7px;background:light-dark(#eef2ef,#0b2017);overflow:hidden;margin:8px 0 4px}
 .prog i{display:block;height:100%;background:var(--em)}
+.sf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.sf div{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
+.sf b{display:block;font:800 26px/1.1 "Schibsted Grotesk",sans-serif;overflow-wrap:anywhere}
+.sf span{display:block;font-size:14px;margin-top:4px}
+.sf small{display:block;color:var(--soft);font-size:12.5px;margin-top:6px}
+.tw{overflow-x:auto;margin-top:16px}
+.tw table{border-collapse:collapse;width:100%;font-size:14px}
+.tw th,.tw td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tw th{font-weight:600;color:var(--soft)}
+@media(max-width:960px){.sf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.sf{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:960px){.gauges{grid-template-columns:repeat(2,minmax(0,1fr))}.feat,.hl{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.gauges{grid-template-columns:minmax(0,1fr)}}
 
@@ -206,6 +217,37 @@ pre.wrapped{white-space:pre-wrap}
   <div><b>[P-FOR-1 · Delivery name]</b><div class="prog"><i style="width:100%"></i></div><span class="src">[n tickets of n closed · completed on date]</span></div>
   <div><b>[P-FOR-2 · Delivery name]</b><div class="prog"><i style="width:50%"></i></div><span class="src">[n tickets of n closed, FOR-n in progress · what is left out of the count]</span></div>
  </div>
+</div></section>
+
+<!-- 5b. The state of the factory: how the agents' sessions went in the window, read from the Sessions documents
+     (METHOD section 4, The state of the factory). Computed, from the columns of the Sessions table only. NO gauge,
+     NO needle, NO zone, NO threshold, NO trend: friction thresholds have no source yet and are set later from
+     measured history; the first paragraph says so and stays. Each card gives its figure and, in <small>, what it is
+     over (the rows and their number). The table is the sessions by role and the median duration by role. A figure
+     with no usable row reads "n/a" and says why; a day with no Sessions document is named as a gap, never a zero.
+     Source line: the Sessions documents read, by day, and the window. -->
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+ <h2>[The state of the factory]</h2>
+ <p>[Measured facts about the agents' sessions of the window. There is no gauge and no threshold here: no source yet says what is too much friction, so thresholds will be set later from the history these figures build up.]</p>
+ <div class="sf">
+  <div><b>[n]</b><span>[sessions]</span><small>[rows of the Sessions documents whose Start is in the window]</small></div>
+  <div><b>[n min s]</b><span>[median duration]</span><small>[over n rows with a Duration]</small></div>
+  <div><b>[n]</b><span>[tool errors per 100 model calls]</span><small>[sum of Errors over sum of Calls, n rows]</small></div>
+  <div><b>[n]</b><span>[tokens generated]</span><small>[sum of Generated, n rows]</small></div>
+  <div><b>[n %]</b><span>[re-read from cache]</span><small>[median of Cache over n rows]</small></div>
+  <div><b>[n]</b><span>[commits with a red CI before green]</span><small>[sum of Red CI, in n sessions of n]</small></div>
+  <div><b>[n]</b><span>[unknown]</span><small>[sum of Unknown, in n sessions of n]</small></div>
+  <div><b>[model]</b><span>[served models]</span><small>[n sessions by model: model n, model n]</small></div>
+ </div>
+ <div class="tw"><table>
+  <thead><tr><th>[Role]</th><th>[Sessions]</th><th>[Median duration]</th><th>[Rows it is over]</th></tr></thead>
+  <tbody>
+   <tr><td>[coder]</td><td>[n]</td><td>[n min s]</td><td>[n]</td></tr>
+   <tr><td>[reviewer]</td><td>[n]</td><td>[n min s]</td><td>[n]</td></tr>
+   <tr><td>[planner]</td><td>[n]</td><td>[n/a, no row]</td><td>[0]</td></tr>
+  </tbody>
+ </table></div>
+ <p class="src" style="margin-top:10px">[Sessions · date documents of the Sessions project, read on date; window from date to date, UTC. Gap: no document for date. Left out: n rows with unknown in the figure's column.]</p>
 </div></section>
 
 <!-- 6. Highlights in three columns: went well, to watch, missing. Two or three short items each, with the ticket

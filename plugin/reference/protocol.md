@@ -181,97 +181,98 @@ The audit prints one line per drift: `RULE identifier: what is wrong → what to
 
 ## 8. The planning snapshot
 
-The scripts of `scripts/` that compute the figures of points, velocity, allocation and schedule (NF-75 point 16) read one JSON file, the planning snapshot. An agent writes it from what it read in Linear; no script reads Linear. The format is defined here, once, for every script. `scripts/velocity` reads the fields marked in the last column; a test of the repository fails when a script reads a field this section does not list. A field a script does not read may be present: it is ignored.
+The scripts of `scripts/` that compute the figures of points, velocity, allocation and schedule (NF-75 point 16) read one JSON file, the planning snapshot. An agent writes it from what it read in Linear; no script reads Linear. The format is defined here, once, for every script. `scripts/velocity` and `scripts/schedule` read the fields marked `reads` in their column (`schedule` reuses the reader of `velocity`, so it reads every field `velocity` reads); a test of the repository fails when a script reads a field this section does not list or marks. A field a script does not read may be present: it is ignored.
 
 Dates are `YYYY-MM-DD`; a time is a UTC timestamp such as `2026-12-10T09:30:00Z`. A value that Linear does not hold is `null`, never invented. Points are on the scale 1, 2, 3, 5, 8, 13, 21.
 
 ### The snapshot
 
-| Field | Type | Meaning | velocity |
-| --- | --- | --- | --- |
-| `version` | number | the format version, `1` | reads |
-| `as_of` | date | the day the snapshot describes, in the calendar's time zone; nothing after it counts | reads |
-| `tickets` | list | the tickets, below | reads |
-| `projects` | list | the projects, below | reads |
-| `initiatives` | list | the initiatives, below | no |
-| `allocation` | object | the allocation, below | reads |
-| `calendar` | object | the working calendar, below | reads |
+| Field | Type | Meaning | velocity | schedule |
+| --- | --- | --- | --- | --- |
+| `version` | number | the format version, `1` | reads | reads |
+| `as_of` | date | the day the snapshot describes, in the calendar's time zone; nothing after it counts | reads | reads |
+| `tickets` | list | the tickets, below | reads | reads |
+| `projects` | list | the projects, below | reads | reads |
+| `initiatives` | list | the initiatives, below | no | reads |
+| `allocation` | object | the allocation, below | reads | reads |
+| `calendar` | object | the working calendar, below | reads | reads |
 
 ### tickets
 
-| Field | Type | Meaning | velocity |
-| --- | --- | --- | --- |
-| `identifier` | string | the ticket's identifier, `NF-79` | reads |
-| `team` | string | the team's key | reads |
-| `kind` | string | the Kind label; only `Task`, `Defect` and `Debt` are work | reads |
-| `project` | string or null | the project's identifier, `P-NF-20` | reads |
-| `status` | string | the ticket's status; only `Done` counts as done | reads |
-| `planned_points` | number or null | the Estimate field | reads |
-| `planned_afterwards` | boolean | true when a `Planned afterwards` comment is on the ticket | reads |
-| `measured_points` | number or null | the points of its **Points** comment | reads |
-| `completed_at` | timestamp or null | when the ticket was completed | reads |
+| Field | Type | Meaning | velocity | schedule |
+| --- | --- | --- | --- | --- |
+| `identifier` | string | the ticket's identifier, `NF-79` | reads | reads |
+| `team` | string | the team's key | reads | reads |
+| `kind` | string | the Kind label; only `Task`, `Defect` and `Debt` are work | reads | reads |
+| `project` | string or null | the project's identifier, `P-NF-20` | reads | reads |
+| `status` | string | the ticket's status; only `Done` counts as done | reads | reads |
+| `planned_points` | number or null | the Estimate field | reads | reads |
+| `planned_afterwards` | boolean | true when a `Planned afterwards` comment is on the ticket | reads | reads |
+| `measured_points` | number or null | the points of its **Points** comment | reads | reads |
+| `completed_at` | timestamp or null | when the ticket was completed | reads | reads |
 
 ### projects
 
-| Field | Type | Meaning | velocity |
-| --- | --- | --- | --- |
-| `identifier` | string | the project's identifier | reads |
-| `team` | string | the team's key | reads |
-| `status` | string | the project's status; `In Progress` is active | reads |
-| `priority` | number | Linear's priority, 0 to 4 | no |
-| `start_date` | date or null | the project's start date | no |
-| `target_date` | date or null | the project's target date | no |
-| `initiative` | string or null | the identifier of its initiative | no |
+| Field | Type | Meaning | velocity | schedule |
+| --- | --- | --- | --- | --- |
+| `identifier` | string | the project's identifier | reads | reads |
+| `team` | string | the team's key | reads | reads |
+| `status` | string | the project's status; `In Progress` is active | reads | reads |
+| `priority` | number | Linear's priority, 0 to 4 | no | reads |
+| `start_date` | date or null | the project's start date | no | reads |
+| `target_date` | date or null | the project's target date | no | reads |
+| `initiative` | string or null | the identifier of its initiative | no | reads |
 
 ### initiatives
 
-| Field | Type | Meaning | velocity |
-| --- | --- | --- | --- |
-| `identifier` | string | the initiative's identifier | no |
-| `target_date` | date or null | the initiative's target date | no |
+| Field | Type | Meaning | velocity | schedule |
+| --- | --- | --- | --- | --- |
+| `identifier` | string | the initiative's identifier | no | reads |
+| `start_date` | date or null | the initiative's start date; `null` is the earliest start of its projects | no | reads |
+| `target_date` | date or null | the initiative's target date | no | reads |
 
 ### allocation
 
-| Field | Type | Meaning | velocity |
-| --- | --- | --- | --- |
-| `weeks` | list | one entry per week with a row in the `Allocation` document, below | reads |
-| `days` | list | one entry per day set by a pilot order, below; it holds for that day only | reads |
+| Field | Type | Meaning | velocity | schedule |
+| --- | --- | --- | --- | --- |
+| `weeks` | list | one entry per week with a row in the `Allocation` document, below | reads | reads |
+| `days` | list | one entry per day set by a pilot order, below; it holds for that day only | reads | reads |
 
 ### allocation.weeks
 
 A week with no entry keeps the latest earlier entry; before the first, the total is 1 and no project has a share.
 
-| Field | Type | Meaning | velocity |
-| --- | --- | --- | --- |
-| `week` | date | the Monday of the week | reads |
-| `total` | number or null | the total allocation, 0 to 1; `null` is 1 | reads |
-| `shares` | list | the shares set, below; their sum is at most the total | reads |
+| Field | Type | Meaning | velocity | schedule |
+| --- | --- | --- | --- | --- |
+| `week` | date | the Monday of the week | reads | reads |
+| `total` | number or null | the total allocation, 0 to 1; `null` is 1 | reads | reads |
+| `shares` | list | the shares set, below; their sum is at most the total | reads | reads |
 
 ### allocation.days
 
-| Field | Type | Meaning | velocity |
-| --- | --- | --- | --- |
-| `day` | date | the day the order holds for | reads |
-| `total` | number or null | the total allocation of that day; `null` is 1 | reads |
-| `shares` | list | the shares set for that day, below | reads |
+| Field | Type | Meaning | velocity | schedule |
+| --- | --- | --- | --- | --- |
+| `day` | date | the day the order holds for | reads | reads |
+| `total` | number or null | the total allocation of that day; `null` is 1 | reads | reads |
+| `shares` | list | the shares set for that day, below | reads | reads |
 
 ### allocation.shares
 
 A project with no share gets an equal part of what the set shares leave of the total.
 
-| Field | Type | Meaning | velocity |
-| --- | --- | --- | --- |
-| `project` | string | the project's identifier | reads |
-| `share` | number | its share, 0 to 1 | reads |
+| Field | Type | Meaning | velocity | schedule |
+| --- | --- | --- | --- | --- |
+| `project` | string | the project's identifier | reads | reads |
+| `share` | number | its share, 0 to 1 | reads | reads |
 
 ### calendar
 
-| Field | Type | Meaning | velocity |
-| --- | --- | --- | --- |
-| `working_weekdays` | list | the weekdays worked, 1 (Monday) to 7 (Sunday) | reads |
-| `days_off` | list | dates that are not worked | reads |
-| `skipped_days` | list | dates skipped by an order | reads |
-| `time_zone` | string | the IANA time zone in which a completion is a day | reads |
+| Field | Type | Meaning | velocity | schedule |
+| --- | --- | --- | --- | --- |
+| `working_weekdays` | list | the weekdays worked, 1 (Monday) to 7 (Sunday) | reads | reads |
+| `days_off` | list | dates that are not worked | reads | reads |
+| `skipped_days` | list | dates skipped by an order | reads | reads |
+| `time_zone` | string | the IANA time zone in which a completion is a day | reads | reads |
 
 ### What `scripts/velocity` computes from it
 
@@ -279,3 +280,16 @@ A project with no share gets an equal part of what the set shares leave of the t
 - **Vmax and the provisional value**: NF-75 point 11 over the factory's active days whose total allocation (the day's entry, else the latest week's) is at least 0.5: the 75th percentile (linear interpolation) of the day's planned points over its total allocation, over the last 10 such days, measured from 5; with fewer, `not estimable` and the mean as the `provisional` value.
 - **Share and expected throughput** of an active project on `as_of`: its set share, else an equal part of what the set shares leave of the total; times Vmax, or the provisional value with its label.
 - **Estimation bias** (NF-75 point 14): the median of the natural log of planned over measured points, the share exact and the share within one scale step, over `Done` work tickets with both values on the scale, not planned afterwards; from 10 tickets, otherwise `not enough data`.
+
+### What `scripts/schedule` computes from it
+
+All working days below are those of the calendar (a working weekday, neither a day off nor skipped), and today is counted as elapsed. The tickets of a project are its work tickets (`Task`, `Defect`, `Debt`) other than `Canceled`; those without planned points are counted aside and left out. An initiative covers the tickets of all its projects other than `Canceled`.
+
+- **Lines**: one per project `In Progress`, and one per initiative with a project `In Progress`. The start of an initiative without a `start_date` is the earliest start of its projects; its share is the sum of the shares of its active projects.
+- **Planned-to-date**: the total planned points times the working days from the start to today (at most the target), over the working days from the start to the target.
+- **Done-to-date**: the planned points of the tickets `Done` on or before `as_of`; the measured points of the same tickets are shown beside.
+- **Variance** in points: done-to-date minus planned-to-date; in days: over the expected throughput (the share times Vmax, or the provisional value).
+- **Required rate**: the remaining points (a ticket `In Progress` counts three quarters of its points) over the working days after today up to the target. With none left and points remaining, it is infinite and said so in words; with nothing remaining, zero.
+- **Needed allocation**: the required rate over Vmax (or the provisional value), compared with the share.
+- **Verdict**: `behind` when the delay exceeds half a working day, or the needed allocation is above the share (and then it names the allocation needed); `ahead` when the advance exceeds half a working day and the needed allocation is below the share (it names the share it could free); `on track` otherwise; `not estimable` when there is no throughput figure to compare with. Exactly half a day, or a needed allocation equal to the share, is not a threshold crossed. When the needed allocation is above 1, the points to cut are the remaining points minus what full allocation delivers by the target.
+- **`--date-undated`**: for each open project (not `Completed` or `Canceled`) and each initiative without a target date, a first start and target date. Per team, in the priority order (Linear's 1 urgent to 4 low, then 0, then the identifier), the start is the first working day after the target of the project before it (today or the next working day for the first, and its own `start_date` when it has one), and the target is the start plus the remaining points over the team's expected throughput, rounded up to whole working days. The team's throughput is the sum of the shares of its active projects times Vmax (or the provisional value); a team with no active project has an equal part of the total. An initiative gets the earliest start and the latest target of its projects. With no throughput figure, no date is given and the line says why.

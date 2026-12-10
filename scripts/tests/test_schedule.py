@@ -122,8 +122,8 @@ class Verdicts(unittest.TestCase):
         self.assertIsNone(pos["needs_allocation"])
 
     def test_an_advance_is_not_ahead_when_the_needed_allocation_is_not_below_the_share(self):
-        # +2 points (1 day at 2 a day) but the needed allocation 8/6/4 = 33 % is above a share of 30 %
-        pos = position(make(ten(6), share=0.3))
+        # +2 points, but 4 points left over 6 days is 1/6 of Vmax: above a share of 0.1
+        pos = position(make(ten(6), share=0.1))
         self.assertGreater(pos["variance_days"], 0.5)
         self.assertEqual(pos["verdict"], "behind")  # the needed allocation is above its share
         # at exactly the share it is neither ahead nor behind
@@ -260,12 +260,12 @@ class Provisional(unittest.TestCase):
         self.assertNotIn("provisional", subprocess_text(make(ten(3))))
 
     def test_without_any_active_day_there_is_no_throughput_and_nothing_is_invented(self):
-        pos = position(make(ten(3), with_history=False))
+        pos = position(make(ten(0), with_history=False))
         self.assertIsNone(pos["expected_throughput"]["value"])
         self.assertIsNone(pos["variance_days"])
         self.assertIsNone(pos["needed_allocation"]["value"])
         self.assertEqual(pos["verdict"], "not estimable")
-        self.assertIn("not estimable", subprocess_text(make(ten(3), with_history=False)))
+        self.assertIn("not estimable", subprocess_text(make(ten(0), with_history=False)))
 
 
 def initiative_snap(initiative_target="2026-12-24", initiative_start="2026-12-07"):
@@ -384,7 +384,7 @@ class DateUndated(unittest.TestCase):
 
     def test_no_throughput_figure_gives_no_date_and_says_why(self):
         snap = self.snap()
-        snap["tickets"] = [t for t in snap["tickets"] if t["team"] != "ZZZ"]
+        snap["tickets"] = [t for t in snap["tickets"] if t["status"] != "Done"]
         result = load().compute_dates(snap)
         self.assertEqual([d["target_date"] for d in result["dates"]], [None, None])
         self.assertIn("no throughput", result["dates"][0]["note"])

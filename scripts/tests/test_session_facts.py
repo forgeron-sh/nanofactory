@@ -258,6 +258,16 @@ class Facts(unittest.TestCase):
         self.assertEqual(several.returncode, 2)
         self.assertNotIn("PROMPT-MARKER", several.stdout + several.stderr)
 
+    def test_a_transcript_naming_the_ticket_as_a_dependency_is_set_aside(self):
+        projects = self.dir / "projects"
+        write(projects / "p" / "own.jsonl", rich_session("NF-99"), mtime=1000)
+        dependent = rich_session("NF-100")
+        dependent[0] = user("Run ticket NF-100, which depends on NF-99.", stamp(0))
+        write(projects / "p" / "dep.jsonl", dependent, mtime=2000)
+        proc = run("--ticket", "NF-99", env={"SESSION_FACTS_PROJECTS": str(projects)})
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("NF-99", proc.stdout)
+
     def test_ticket_number_is_not_a_prefix_match(self):
         projects = self.dir / "projects"
         write(projects / "p" / "a.jsonl", rich_session("NF-990"))

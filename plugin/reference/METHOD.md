@@ -31,7 +31,7 @@ The work of this repository lives in Linear with the Nanofactory method, from th
 - Use the plugin's skills: `nf-run` to work a ticket, `nf-next`, `nf-plan`, `nf-decide`, `nf-bench`, `nf-review`, `nf-orchestrate`, `nf-audit`, `nf-setup`. Without the plugin, read `plugin/reference/METHOD.md` of `forgeronsh/nanofactory` before any work.
 ```
 
-The repository's check is the one its `AGENTS.md` names before a push. A ticket's branch is `nf/<ID>-<slug>` and a bench's `bench/<ID>-<slug>`, `<ID>` being the issue's identifier (`nf/FOR-12-login-form`). A repository that needs something else says so in a document of its team titled `Configuration`, in plain text, one fact per line; skills read it when it exists. Nothing else of the method is in the repository: no `.nanofactory/`, no copy of the skills, no script.
+The repository's check is the one its `AGENTS.md` names before a push. A ticket's branch is `nf/<ID>-<slug>` and a bench's `bench/<ID>-<slug>`, `<ID>` being the issue's identifier (`nf/FOR-12-login-form`). A repository that needs something else says so in a document of its team titled `Configuration`, in plain text, one fact per line; skills read it when it exists. Nothing else of the method is in the repository: no copy of the skills or the reference, no script.
 
 Everything else is in Linear, in the repository's **team** (one team per repository):
 
@@ -134,7 +134,7 @@ A ticket may take several sessions: each one starts with **Started** or **Resume
 1. **Plan** (`nf-plan`): keep the plan true. One project `In Progress` per team. Shape a pitch when a delivery needs one. Sort `Triage`. When a delivery ends, read the **Done** comments of its tickets.
 2. **Make the next tickets ready** (`nf-next`): in the active delivery, the tickets that come next get their acceptance, budget, scope and labels, are split if they are too large, and are linted with checklist A; then `Todo`.
 3. **Claim** (`nf-run`): push the ticket's branch, then `In Progress`, assignee, comment **Started**. The branch is the lock (section 10). A later session resumes it with **Resumed**.
-4. **Work** (`nf-run`): tests first where there is behaviour, then the acceptance, check by check. A result worth recording is a **Progress** comment. Past the `budget`, stop: **Handed over**, `Problem`.
+4. **Work** (`nf-run`): tests first where there is behaviour, then the acceptance, check by check. A result worth recording is a **Progress** comment. Past the `Budget`, stop: **Handed over**, `Problem`.
 5. **Review, only if a trigger applies** (`nf-review`): `In Review`, one pass by a fresh session, at most one round of fixes; the reviewer also checks the diff against the scope.
 6. **Close** (`nf-run`): checklist B, the pull request, comment **Done**, status `Done`. `nf-audit` on the ticket prints nothing. The merge follows section 10 and is recorded by **Merged**.
 
@@ -183,9 +183,9 @@ The agent stops, writes a **Blocked** comment (and a `Question` ticket that *blo
 6. the change needs a security trade-off, or accepts a risk;
 7. in `hitl` mode, the work reaches the decision the ticket names.
 
-It also stops, with `Problem`, when the `budget` is exceeded (section 4), and stops altogether when Linear cannot be written (`protocol.md` section 5).
+It also stops, with `Problem`, when the `Budget` is exceeded (section 4), and stops altogether when Linear cannot be written (`protocol.md` section 5).
 
-Going outside the `scope` is not a reason to stop. If the work needs it, do it, and name it with its reason in the **Done** comment. Whoever checks the ticket before the merge compares the diff with the scope (section 10).
+Going outside the `Scope` is not a reason to stop. If the work needs it, do it, and name it with its reason in the **Done** comment. Whoever checks the ticket before the merge compares the diff with the scope (section 10).
 
 ## 7. The targeted review
 
@@ -222,7 +222,7 @@ With a review, the comment also names the verdict (`Review: valid (fs)`). When a
 
 ## 9. The checks
 
-- There is no script. `nf-setup` writes and checks the section of `AGENTS.md` and the team; `nf-audit` reports a missing section or a copy of the method left by an earlier version (rule A2).
+- There is no script. `nf-setup` writes and checks the section of `AGENTS.md` and the team; `nf-audit` reports a missing section, or a part of the method found in the repository (rule A2).
 - **`nf-audit`** compares Linear with git and GitHub: every rule of `protocol.md` section 7. It cannot run in CI (it needs the agent's connector); it runs at each orchestrator cycle, at the end of each ticket and of each delivery.
 
 ## 10. Orchestration and merging
@@ -272,8 +272,8 @@ A ticket *At risk* is not a drift: it says where to look. A session that died le
 ## 12. What Nanofactory leaves out, on purpose
 
 - **A second record.** Nothing of the work is mirrored in files: Linear is the record, git holds the code.
-- **Missions.** Until 0.4, a mission grouped several tickets under one brief, one branch and one report. Rounds were long and tickets closed late; since 0.5.0 the ticket carries its own brief, and the delivery is the grouping.
-- **Numbers of our own.** Linear numbers every issue and project; old identifiers (`MIS-0008`, `DEC-0081`) survive only in the `was` field of what was imported.
+- **A grouping above the ticket.** The ticket carries its own brief, and the delivery is the grouping: rounds stay short and tickets close as soon as their acceptance holds.
+- **Numbers of our own.** Linear numbers every issue and project; we number nothing ourselves.
 - **Portability.** Nanofactory is a framework of its own; it no longer follows the Minifactory model.
 - **A server or a CLI.** The agent's connector and the skills are enough; a check that needs Linear is a skill (`nf-audit`), not a CI job.
 - **Sessions, leases, timers, health scores, cost optimisation, releases**: the branch claim, the budget, the telemetry lines and a changelog stand in for them.

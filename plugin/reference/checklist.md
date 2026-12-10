@@ -10,10 +10,10 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] It is in the project `In Progress` of the team.
 - [ ] Its acceptance is written, and every check is a command or an observation that exists today in this repository (no command to be invented, no check that only works after the merge).
 - [ ] It fits in one pull request that a person reads in a few minutes; otherwise it is split into sub-issues, and those are the tickets made ready.
-- [ ] `budget` is set, in minutes, and fits the work; more than two hours means two tickets.
-- [ ] `scope` says, in words, the part of the code the ticket may change; `areas` locate it.
+- [ ] `Budget` is set, in minutes, and fits the work; more than two hours means two tickets.
+- [ ] `Scope` says, in words, the part of the code the ticket may change; `Areas` locate it.
 - [ ] Out of scope is written when a reasonable agent might do more than asked.
-- [ ] Every issue in `decided` is a `Done` decision. None is `In Review`, `Canceled` or `Duplicate`.
+- [ ] Every issue in `Decisions` is a `Done` decision. None is `In Review`, `Canceled` or `Duplicate`.
 - [ ] The tickets it is *blocked by* are `Done`, or will be before it starts.
 - [ ] Its review labels name the triggers that apply (`METHOD.md` section 7), or there are none; with one, the riskiest invariant is written in one sentence.
 - [ ] `Mode` is `afk`, or `hitl` with the decision a person must take named.

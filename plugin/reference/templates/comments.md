@@ -136,7 +136,7 @@ Rule: T7
 
 Session: coder on FOR-12, round 1
 Model: served claude-example (212 calls); requested claude-example
-Time: 2026-12-10T09:00:00Z to 2026-12-10T09:42:10Z, 42 min 10 s, budget 60 min
+Time: 2026-12-10T09:00:00Z to 2026-12-10T09:42:10Z, 42 min 10 s, active 31 min 05 s (idle cap 300 s), budget 60 min
 Activity: 212 model calls, 301 tool calls (140 Bash, 90 Read, 40 Edit)
 Tokens: generated 52000, cache read 9100000 (96% re-read from cache), cache creation 410000, new input 12000
 Friction: tool errors 7, identical retries 1, refusals 0, compactions 0
@@ -146,4 +146,4 @@ Checks: unknown
 Fingerprint: 3f2a9c1d7b0e
 Brief: Added the config includes; the parser is tested before the code. The review found nothing blocking.
 
-The lines under the kind are those `session-facts --format comment` prints, in its order and unchanged; the values above only show the shape. The agent adds the kind line and writes the text after `Brief:`, two or three lines, and nothing else: no figure, no sentence of its own, no judgement of its own work.
+The lines under the kind are those `session-facts --format comment` prints, in its order and unchanged; the values above only show the shape. In `Time:`, the duration runs from the first record to the last, waits included; the active time leaves out every interval longer than the idle cap. The agent adds the kind line and writes the text after `Brief:`, two or three lines, and nothing else: no figure, no sentence of its own, no judgement of its own work.

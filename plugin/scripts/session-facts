@@ -19,6 +19,8 @@ import sys
 from pathlib import Path
 
 UNKNOWN = "unknown"
+# A longer interval between two records is a wait (CI, a person, a pause), not work (NF-75 point 4).
+IDLE_CAP_SECONDS = 300
 DOC_SUFFIXES = (".md", ".txt", ".json", ".yml", ".yaml", ".toml")
 TEMPLATE_BY_TYPE = {"feat": "feature.md", "fix": "fix.md", "docs": "docs.md", "chore": "chore.md",
                     "refactor": "refactor.md"}
@@ -82,7 +84,20 @@ def parse_time(text):
     return datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
-def measure(path):
+def active_seconds(times, idle_cap):
+    """Sum of the intervals between consecutive records that are at most idle_cap seconds."""
+    if not times:
+        return None
+    ordered = sorted(times)
+    total = 0.0
+    for before, after in zip(ordered, ordered[1:]):
+        gap = (after - before).total_seconds()
+        if gap <= idle_cap:
+            total += gap
+    return int(total)
+
+
+def measure(path, idle_cap=IDLE_CAP_SECONDS):
     times, requests, served, requested = [], set(), collections.Counter(), set()
     tokens = collections.Counter()
     tools, uses_seen, errors, refusals = collections.Counter(), set(), set(), 0
@@ -142,6 +157,7 @@ def measure(path):
     return {
         "start": min(times) if times else None,
         "end": max(times) if times else None,
+        "active": active_seconds(times, idle_cap),
         "served": served,
         "requested": sorted(requested),
         "calls": len(requests),
@@ -254,11 +270,16 @@ def pull_facts(repo, number, areas):
 
 # Output ----------------------------------------------------------------------------------
 
+def minutes(seconds):
+    if seconds is None:
+        return None
+    return f"{seconds // 60} min {seconds % 60:02d} s"
+
+
 def duration(start, end):
     if start is None:
         return None
-    seconds = int((end - start).total_seconds())
-    return f"{seconds // 60} min {seconds % 60:02d} s"
+    return minutes(int((end - start).total_seconds()))
 
 
 def build(args, facts, pr):
@@ -271,11 +292,13 @@ def build(args, facts, pr):
     start, end = facts["start"], facts["end"]
     when = f"{start:%Y-%m-%dT%H:%M:%SZ} to {end:%Y-%m-%dT%H:%M:%SZ}" if start else UNKNOWN
     outcome, ci_line, checks, red = pr if pr else (UNKNOWN, UNKNOWN, UNKNOWN, None)
+    active = shown(minutes(facts["active"]))
+    time_line = f"Time: {when}, {shown(duration(start, end))}, active {active} (idle cap {args.idle_cap:g} s), budget "
+    time_line += f"{args.budget} min" if args.budget else UNKNOWN
     lines = [
         f"Session: {shown(args.role)} on {shown(args.ticket)}, round {shown(args.round)}",
         f"Model: served {served}; requested {requested}",
-        f"Time: {when}, {shown(duration(start, end))}, budget {shown(args.budget)} min" if args.budget
-        else f"Time: {when}, {shown(duration(start, end))}, budget {UNKNOWN}",
+        time_line,
         f"Activity: {facts['calls']} model calls, {sum(facts['tools'].values())} tool calls ({tools})",
         f"Tokens: generated {tokens['output_tokens']}, cache read {tokens['cache_read_input_tokens']} "
         f"({shown(share)} re-read from cache), cache creation {tokens['cache_creation_input_tokens']}, "
@@ -291,7 +314,7 @@ def build(args, facts, pr):
     if args.format == "row":
         cells = [f"{start:%Y-%m-%d %H:%M}" if start else UNKNOWN, shown(args.role), shown(args.ticket),
                  ", ".join(shown(m) for m in facts["served"]) or UNKNOWN, shown(duration(start, end)),
-                 facts["calls"], tokens["output_tokens"], shown(share), facts["errors"],
+                 active, facts["calls"], tokens["output_tokens"], shown(share), facts["errors"],
                  shown(facts["refusals"]), shown(facts["compactions"]), shown(red), unknown, fingerprint]
         return "| " + " | ".join(str(c) for c in cells) + " |\n"
     return "\n".join(lines + [f"Fingerprint: {fingerprint}", "Brief:"]) + "\n"
@@ -307,6 +330,9 @@ def main():
     parser.add_argument("--role")
     parser.add_argument("--round")
     parser.add_argument("--budget", help="minutes")
+    parser.add_argument("--idle-cap", type=float, default=IDLE_CAP_SECONDS, metavar="SECONDS",
+                        help="an interval between two records longer than this is a wait, not active time "
+                             f"(default {IDLE_CAP_SECONDS})")
     parser.add_argument("--format", choices=("comment", "row"), default="comment")
     args = parser.parse_args()
     if args.transcript:
@@ -317,7 +343,9 @@ def main():
         path = find_transcript(args.ticket)
     else:
         fail("give --transcript or --ticket", 2)
-    facts = measure(path)
+    if args.idle_cap < 0:
+        fail("--idle-cap must not be negative", 2)
+    facts = measure(path, args.idle_cap)
     pr = None
     if args.pr:
         repo = args.repo or default_repo()

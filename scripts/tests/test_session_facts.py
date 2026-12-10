@@ -85,6 +85,16 @@ def bare_session(ticket="NF-99"):
     ]
 
 
+def gap_session(ticket="NF-99"):
+    """Two active minutes, a 20 minute wait (CI, a person), then one more active minute, 22 minutes in all."""
+    return [
+        user(f"Run ticket {ticket}.", stamp(0)),
+        assistant("r1", stamp(1), [{"type": "text", "text": "a"}], usage(10, 0, 0, 1)),
+        assistant("r2", stamp(21), [{"type": "text", "text": "b"}], usage(10, 0, 0, 1)),
+        assistant("r3", stamp(22), [{"type": "text", "text": "c"}], usage(10, 0, 0, 1)),
+    ]
+
+
 def write(path: Path, records, mtime=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(json.dumps(r) + "\n" for r in records))
@@ -111,6 +121,7 @@ class Facts(unittest.TestCase):
         self.dir = Path(self.tmp.name)
         self.rich = write(self.dir / "rich.jsonl", rich_session())
         self.bare = write(self.dir / "bare.jsonl", bare_session())
+        self.gap = write(self.dir / "gap.jsonl", gap_session())
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -182,12 +193,50 @@ class Facts(unittest.TestCase):
         row = run("--transcript", str(self.rich), "--ticket", "NF-99", "--role", "coder", "--format", "row").stdout
         self.assertEqual(len(row.strip().splitlines()), 1)
         cells = [c.strip() for c in row.strip().strip("|").split("|")]
-        self.assertEqual(len(cells), 14)
+        self.assertEqual(len(cells), 15)
         self.assertEqual(cells[0], "2026-12-10 10:00")
         self.assertEqual(cells[1:3], ["coder", "NF-99"])
-        self.assertEqual(cells[5], "5")
-        self.assertEqual(cells[6], "210")
-        self.assertEqual(cells[7], "97%")
+        self.assertEqual(cells[4:6], ["10 min 00 s", "10 min 00 s"])
+        self.assertEqual(cells[6], "5")
+        self.assertEqual(cells[7], "210")
+        self.assertEqual(cells[8], "97%")
+
+    def test_active_time_excludes_a_wait_longer_than_the_cap(self):
+        time = line(self.comment(self.gap), "Time")
+        self.assertIn("22 min 00 s", time)
+        self.assertIn("active 2 min 00 s", time)
+        self.assertNotIn("active 22 min", time)
+
+    def test_active_time_counts_all_of_a_session_without_a_wait(self):
+        self.assertIn("active 10 min 00 s", line(self.comment(self.rich), "Time"))
+
+    def test_idle_cap_changes_the_active_time(self):
+        # an interval equal to the cap is counted: "at most the idle cap"
+        self.assertIn("active 22 min 00 s", line(self.comment(self.gap, "--idle-cap", "1200"), "Time"))
+        self.assertIn("active 2 min 00 s", line(self.comment(self.gap, "--idle-cap", "1199"), "Time"))
+        self.assertIn("active 0 min 00 s", line(self.comment(self.gap, "--idle-cap", "59"), "Time"))
+        self.assertIn("idle cap 59 s", line(self.comment(self.gap, "--idle-cap", "59"), "Time"))
+        self.assertIn("idle cap 300 s", line(self.comment(self.gap), "Time"))
+
+    def test_idle_cap_must_not_be_negative(self):
+        proc = run("--transcript", str(self.gap), "--idle-cap", "-1")
+        self.assertNotEqual(proc.returncode, 0)
+
+    def test_active_time_is_unknown_without_timestamps(self):
+        path = write(self.dir / "untimed.jsonl", [{"type": "user", "message": {"role": "user", "content": "x"}}])
+        out = self.comment(path)
+        self.assertIn("active unknown", line(out, "Time"))
+        row = run("--transcript", str(path), "--format", "row").stdout
+        self.assertEqual(len(row.strip().strip("|").split("|")), 15)
+
+    def test_row_carries_the_active_time_and_the_comment_fingerprint(self):
+        args = ("--transcript", str(self.gap), "--ticket", "NF-99", "--role", "coder", "--round", "1")
+        cells = [c.strip() for c in run(*args, "--format", "row").stdout.strip().strip("|").split("|")]
+        self.assertEqual(cells[4:6], ["22 min 00 s", "2 min 00 s"])
+        self.assertEqual(cells[-1], line(run(*args).stdout, "Fingerprint").split(":")[1].strip())
+        capped = [c.strip() for c in run(*args, "--idle-cap", "1200", "--format", "row").stdout.strip().strip("|").split("|")]
+        self.assertEqual(capped[5], "22 min 00 s")
+        self.assertNotEqual(capped[-1], cells[-1])
 
     def test_find_transcript_by_ticket(self):
         projects = self.dir / "projects"

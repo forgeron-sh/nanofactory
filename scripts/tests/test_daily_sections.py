@@ -34,7 +34,7 @@ def section(text, start, end):
 
 def method_daily():
     text = read(METHOD)
-    return section(text, "### Cycles", "\n## 5. ")
+    return section(text, "### Milestones, productivity, the wrap-up and Health", "\n## 5. ")
 
 
 class PageTemplate(unittest.TestCase):
@@ -130,7 +130,7 @@ class SkillText(unittest.TestCase):
 
 
 class MethodSection(unittest.TestCase):
-    """The daily is retired by NF-92: its content moved to the wrap-up of METHOD section 4, Cycles."""
+    """The daily is retired by NF-92: its content moved to the wrap-up of METHOD section 4."""
 
     def setUp(self):
         self.daily = method_daily()
@@ -138,7 +138,7 @@ class MethodSection(unittest.TestCase):
     def test_the_wrap_up_lists_its_sections_in_their_place(self):
         self.assertRegex(
             self.daily,
-            r"the deliveries; the state of the factory.*; the highlights.*; what the next kick-off will find")
+            r"the deliveries; the milestones.*; the state of the factory.*; what blocks; the highlights")
 
     def test_the_decisions_of_the_next_working_day_are_gone_from_the_wrap_up(self):
         for word in ("Decisions for the next working day", "decided against done"):

@@ -1,0 +1,22 @@
+---
+name: nf-next
+description: Make the next tickets of the active delivery ready to be worked (Nanofactory method): acceptance, budget, scope, labels, split when too large, linted, then Todo. Use when the owner or an orchestrator asks what comes next, to prepare or write the next tickets, or when no ticket is ready, in a repository whose AGENTS.md has a Nanofactory section.
+---
+
+# Make the next tickets ready
+
+Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md`, `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` and `${CLAUDE_PLUGIN_ROOT}/reference/checklist.md` first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team.
+
+1. **Find the active delivery**: the team's project `In Progress` (`list_projects` with the team and state). None, or more than one: stop and use `nf-plan`.
+2. **Check what exists** (`list_issues` on the project). A `Todo` ticket whose *blocked by* are all `Done` and that has no branch yet is the next one: say so and do not prepare more than the orchestrator or the owner asked. Tickets `In Progress`, `In Review`, `Human` or `Problem` come first.
+3. **Choose** the tickets of the project, in `Backlog`, that move the delivery towards an exit criterion, the highest priority first. If none serves the active delivery, stop and ask the owner.
+4. **Make each one ready**, editing its description from `${CLAUDE_PLUGIN_ROOT}/reference/templates/ticket.md`:
+   - its acceptance: checks runnable today. If the answer is not known (a choice between options, an unclear need), it stays `Backlog`, and you say what would settle it: a decision, a bench, the owner;
+   - its details, the last section `## Details`: `Budget` (minutes; more than two hours means a split), `Scope` in words (the orchestrator schedules on it, the merge checks against it), `Areas`, `Decisions` (accepted decisions only);
+   - its labels: `Mode` `afk`, or `hitl` only when a person must take a named decision, written in the description; the review labels of `METHOD.md` section 7 that apply, with the riskiest invariant;
+   - *blocked by*: the tickets it waits for.
+5. **Split** a ticket that does not fit one pull request: write the smaller tickets as its sub-issues, in the same project, each ready on its own; the large one stays as their parent and is never worked itself.
+6. **Lint** each ticket with checklist A, line by line, until every line holds. Read it back and check that its details survived the write.
+7. **Set** `Todo`.
+
+Tell the owner, or the orchestrator, the tickets made ready, with their mode, budget and review triggers, and those left in `Backlog` with what they wait for, in a few lines.

@@ -1,0 +1,31 @@
+---
+name: nf-decide
+description: Write a decision or a research entry in Linear (Nanofactory method). Use when two real options exist, when the owner asks to decide or record something, when a choice would change an accepted decision, or when something learnt must be kept with its sources. For a choice that needs measuring, use nf-bench first.
+---
+
+# Decide, or learn first
+
+Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` section 3 and `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team.
+
+## Is the answer known?
+
+- The options are clear and the evidence is in hand: write a decision.
+- The choice depends on options to measure: `nf-bench`.
+- Something learnt must outlive the session: write a research entry.
+
+## A research entry
+
+1. Search the team's documents for an existing entry on the same question; update it rather than write a second one.
+2. A document of the team titled `Research: ...`, from `${CLAUDE_PLUGIN_ROOT}/reference/templates/research.md`.
+3. Facts with their sources and dates; never a figure without its source. Set `checked` and `feeds`.
+
+## A decision
+
+1. Search the team's issues of kind `Decision` for one on the same subject.
+2. An issue of kind `Decision`, status `In Review`, description from `${CLAUDE_PLUGIN_ROOT}/reference/templates/decision.md`: context, decision, options set aside with their reason, consequences; and its details `Kind`, `Gain`, `Risk`, `Size` (with what it means here), `Review if`, `From`.
+3. Write the `## Delta`: the entries of the `Product` and `Architecture` documents it adds, changes or removes. Planning applies it once the decision is accepted.
+4. When it comes from a bench, a question or a ticket, relate it to that issue.
+5. When it replaces or amends an accepted decision, say so in the context and relate it to that decision. The owner marks the old one `Duplicate` of the new one when it is superseded; an amended one gets an **Amended** comment from planning.
+6. Leave it `In Review`. Only the owner accepts (`Done`), rejects (`Canceled`) or supersedes it. You may edit it while it is `In Review`; never once it is accepted.
+
+Tell the owner, in a few lines, the decision's identifier, what is proposed and what they must decide.

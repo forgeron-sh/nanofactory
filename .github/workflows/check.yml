@@ -1,5 +1,4 @@
-# The check of this repository: the layer renders with Codebase and the result is conform.
-# The second job reads the layer at the tag that is pushed, as a repository would.
+# The check of this repository: Claude Code validates the marketplace and the plugin.
 name: check
 
 on:
@@ -12,45 +11,19 @@ permissions:
   contents: read
 
 env:
-  CODEBASE_VERSION: v0.2.0
+  CLAUDE_CODE_VERSION: 2.1.340
 
 jobs:
-  layer:
+  plugin:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Install codebase
+        with:
+          persist-credentials: false
+      # Node and npm come with the runner image.
+      - name: Validate the marketplace and the plugin
         run: |
           set -euo pipefail
-          asset=codebase-x86_64-unknown-linux-musl
-          url="https://github.com/forgeron-sh/codebase/releases/download/$CODEBASE_VERSION"
-          dir="$RUNNER_TEMP/codebase"
-          mkdir -p "$dir/bin"
-          for file in "$asset" "$asset.sha256"; do
-            curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --retry 3 --output "$dir/$file" "$url/$file"
-          done
-          (cd "$dir" && sha256sum -c "$asset.sha256")
-          install -m 0755 "$dir/$asset" "$dir/bin/codebase"
-          echo "$dir/bin" >> "$GITHUB_PATH"
-      - name: Render the layer from this tree and check the result
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          codebase new demo --policy "gh:forgeron-sh/codebase@$CODEBASE_VERSION" --shape simple --layer "path:$GITHUB_WORKSPACE/layer" --defaults
-          cd demo && git init -q && git add -A && codebase check
-          # The seeded nanofactory.toml is not set up: the check must say so, then pass once filled.
-          if python3 .nanofactory/check.py; then echo "the seeded nanofactory.toml should not pass" >&2; exit 1; fi
-          sed -i -e 's/^workspace = ""/workspace = "demo"/' -e 's/^team = ""/team = "DEMO"/' -e 's/^command = ""/command = "true"/' nanofactory.toml
-          python3 .nanofactory/check.py
-      - name: Test the check and run it on this repository (its work lives in Linear, team NF)
-        run: |
-          set -euo pipefail
-          python3 -m unittest tests/test_check.py
-          python3 layer/files/.nanofactory/check.py
-      - name: Render the layer from the pushed tag and check the result
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          codebase new tagged --policy "gh:forgeron-sh/codebase@$CODEBASE_VERSION" --shape simple --layer "gh:forgeron-sh/nanofactory//layer@$GITHUB_REF_NAME" --defaults
-          cd tagged && git init -q && git add -A && codebase check
+          npm install --global --no-fund --no-audit "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
+          claude plugin validate .
+          claude plugin validate ./plugin

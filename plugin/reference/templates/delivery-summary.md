@@ -1,7 +1,30 @@
-<!-- Template of the "Delivery summary" document of a project, written by planning when the delivery ends. -->
+<!-- Template of the "Delivery summary" document of a project, written by planning when the delivery ends (NF-61).
+     It is the record, for agents; its proof page (templates/proof.html) shows it to people, and carries nothing
+     that this document lacks. The first line links the proof page, published where the team's Configuration says.
+     Proofs are rerun on the default branch at a named commit, and pasted as they came: never edited. -->
+Proof page: <link to the proof page>
+
 ## Outcome
 
-Each exit criterion, met or not, with its evidence.
+The outcome in one sentence, then each exit criterion, met or not, with its evidence.
+
+## Proofs
+
+Each proof shown on the page, in the same order: the claim, then the command, the commit and the output.
+
+**The claim, in one sentence.** Commit abc1234 of the default branch, OS, toolchain, date.
+
+```text
+$ the command
+its output, as it came
+exit 0
+```
+
+What cannot be shown, and why: said here as on the page.
+
+## Figures
+
+Each figure of the page: the value, its source, its date and its scope.
 
 ## Questions answered
 
@@ -25,3 +48,4 @@ Tickets moved to the backlog, risks still open, the next delivery proposed. For 
 - Target: planned YYYY-MM-DD, done YYYY-MM-DD
 - Tickets: FOR-7, FOR-8 (closed Done)
 - Time: 0 of 0 min (agent time against budgets, summed)
+- Commit: abc1234, the commit of the default branch the proofs were rerun at

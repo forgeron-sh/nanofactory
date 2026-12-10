@@ -33,7 +33,7 @@ The work of this repository lives in Linear with the Nanofactory method, from th
 - Use the plugin's skills: `nf-run` to work a ticket, `nf-next`, `nf-plan`, `nf-decide`, `nf-bench`, `nf-review`, `nf-orchestrate`, `nf-audit`, `nf-setup`. Without the plugin, read `plugin/reference/METHOD.md` of `forgeronsh/nanofactory` before any work.
 ```
 
-The repository's check is the one its `AGENTS.md` names before a push. A ticket's branch is `nf/<ID>-<slug>`, a bench's `bench/<ID>-<slug>` and a spike's `spike/<ID>-<slug>`, `<ID>` being the issue's identifier (`nf/FOR-12-login-form`). A repository that needs something else says so in a document of its team titled `Configuration`, in plain text, one fact per line; skills read it when it exists. Nothing else of the method is in the repository: no copy of the skills or the reference, no script.
+The repository's check is the one its `AGENTS.md` names before a push. A ticket's branch is `nf/<ID>-<slug>`, a bench's `bench/<ID>-<slug>` and a spike's `spike/<ID>-<slug>`, `<ID>` being the issue's identifier (`nf/FOR-12-login-form`). A repository that needs something else says so in a document of its team titled `Configuration`, in plain text, one fact per line; skills read it when it exists. `Configuration` also says where proof pages are published and in which language they are written (section 4, The proof), in two lines: `Proof pages: <where, and who shares them>` and `Proof pages language: <the owner's language>`. Nothing else of the method is in the repository: no copy of the skills or the reference, no script.
 
 Everything else is in Linear, in the repository's **team** (one team per repository):
 
@@ -48,6 +48,7 @@ Everything else is in Linear, in the repository's **team** (one team per reposit
 | Bench | issue of kind `Bench`, with documents `Frame` and `Rounds` | `FOR-n` |
 | Spike | issue of kind `Spike`, closed by a `Verdict` label and a `Research: ...` document | `FOR-n` |
 | Research | document of the project that produced it, titled `Research: ...`; listed in the team's `Research` index | its title |
+| Proof of a delivery or an initiative | its `Delivery summary` or `Initiative summary`, whose first line links its proof page, published where `Configuration` says; listed in the team's `Deliveries` index | its title |
 | Product, architecture | documents of the team, titled `Product` and `Architecture` | — |
 | Plan | the projects `In Progress` (the active delivery, and a study beside it) and the views of section 11 | — |
 
@@ -57,12 +58,12 @@ The documents attached to a level are that level's **drive**: where its delivera
 
 | Drive | What goes there | Who writes |
 | --- | --- | --- |
-| **Team**: the repository as a whole | `Product`, `Architecture`, the `Research` index, lasting guides, and research born outside any delivery | planning; a ticket only through the delta of an accepted decision |
-| **Initiative** | pitches, studies, measures | planning |
+| **Team**: the repository as a whole | `Product`, `Architecture`, the `Research` index, the `Deliveries` index, lasting guides, and research born outside any delivery | planning; a ticket only through the delta of an accepted decision |
+| **Initiative** | pitches, studies, measures, and the `Initiative summary` written when it is completed | planning |
 | **Project**: the delivery | the delivery's deliverables (specs, release notes, guides), the `Research: ...` documents of its spikes and benches, and the `Delivery summary` written when it ends | planning; a ticket may **add** a deliverable, never edit a document it did not create |
 | **Ticket** | `Review`, a deliverable proper to that ticket (an analysis, a diagnosis, a comparison), working notes | the agent that works the ticket; the reviewer for `Review` |
 
-A document's title starts with what it is: `Deliverable: ...`, `Spec: ...`, `Note: ...`, `Research: ...`, `Pitch: ...`; `Product`, `Architecture`, `Research` (the team's index of research), `Review`, `Frame`, `Rounds` and `Delivery summary` are fixed titles. A deliverable is cited in the **Done** comment of the ticket that produced it. When a delivery ends, planning moves the deliverables of its tickets that outlive the delivery to the project's or the team's drive; working notes stay with their ticket. Linear cannot move a document from one drive to another: to move one, copy it into the new drive, point every link to the copy, then archive the original.
+A document's title starts with what it is: `Deliverable: ...`, `Spec: ...`, `Note: ...`, `Research: ...`, `Pitch: ...`; `Product`, `Architecture`, `Research` (the team's index of research), `Deliveries` (the team's index of what was delivered), `Review`, `Frame`, `Rounds`, `Delivery summary` and `Initiative summary` are fixed titles. A deliverable is cited in the **Done** comment of the ticket that produced it. When a delivery ends, planning moves the deliverables of its tickets that outlive the delivery to the project's or the team's drive; working notes stay with their ticket. Linear cannot move a document from one drive to another: to move one, copy it into the new drive, point every link to the copy, then archive the original.
 
 The templates of `templates/` are the bodies to write in those descriptions, documents and comments; the HTML comment that opens each one is guidance, not to be copied. `nf-setup` prepares a team; `nf-audit` checks it.
 
@@ -197,12 +198,27 @@ A project and an initiative tell their life in Linear's updates (the activity of
 | A run of tickets closed, or a week passed while tickets closed | **Progress** | none | the tickets' own |
 | The health changes (budget overrun, a date passed or moved, exit criterion in doubt, blocked on the owner) | **At risk** or **Off track** | **At risk** if the outcome is in doubt | none |
 | A delivery is paused | **Paused**, with the reason | none | project `Planned` |
-| A delivery ends | **Completed**, with its outcome, the `Delivery summary`, and its planned against its actual date | **Delivery completed**, with `Current` if the measure moved, and what comes next | project `Completed`; its tickets all closed |
+| A delivery ends | **Completed**, with its outcome, the `Delivery summary` and its proof page, and its planned against its actual date | **Delivery completed**, with `Current` if the measure moved, and what comes next | project `Completed`; its tickets all closed |
 | A delivery is abandoned | **Canceled**, with the reason | **Delivery canceled** | project `Canceled` |
 | The measure moves without a delivery ending | none | **Progress**, with `Current` | none |
-| The initiative is achieved or dropped | none | **Completed** or **Canceled**, with the last `Current` | initiative `Completed` or `Canceled`, its projects closed |
+| The initiative is achieved or dropped | none | **Completed** or **Canceled**, with the last `Current`; when achieved, the `Initiative summary` and its proof page | initiative `Completed` or `Canceled`, its projects closed |
 
 A status that no longer says the truth is a drift, whatever caused it: after each event above, planning reads back the statuses of the ticket's project and of its initiative, and sets them or asks the owner for the moves that are theirs.
+
+### The proof: the end of a delivery or an initiative
+
+A delivery ends with two versions of one proof (NF-61): its `Delivery summary`, the record, written for agents; and a **proof page**, a visual page for people and management, built from `templates/proof.html`. The summary's first line links the page. The page shows the summary and carries nothing that Linear lacks; it is not deep technical, and it is not a slide deck. An initiative that is completed ends the same way: an `Initiative summary` in its drive (`templates/initiative-summary.md`), whose first line links its proof page, at the level of the outcome: its measure, its deliveries, one proof for each.
+
+The page keeps the art direction of the template: white ground, emerald for what is proved, pale pink for what fails safely, black ink, Schibsted Grotesk for the text, a monospace face for terminals. Its sections, in order: the outcome in one sentence and up to four key figures; one diagram of what was delivered; two to four proofs, each a claim with its evidence beside it; how the work went, as a timeline of the tickets; what comes next, including what is not delivered; the sources. It is written in the language `Configuration` names, and published where `Configuration` says (section 2).
+
+The evidence follows four rules:
+
+- **A capture is real**: made from the default branch, after the merge, at a named commit, and never edited. It is a terminal output rerun with its colours (converted by `ansi2html.py`, never retyped), a screenshot of an interface, or a rendered output. An excerpt is cut at whole lines and says so.
+- **Every figure gives its source, its date and its scope.** A figure without them is left out.
+- **What cannot be shown is said, never drawn**: on the page and in the summary.
+- **The summary keeps the same proofs as text**: the claim, the command, the commit, and the output in a code block.
+
+The team's drive keeps the `Deliveries` index (`templates/deliveries-index.md`): one line per completed delivery and initiative, newest first, with its date, its name, its outcome in one sentence, and links to its summary and its proof page. Planning adds the line in the same step as the summary.
 
 ## 5. Research: studies, spikes and benches
 

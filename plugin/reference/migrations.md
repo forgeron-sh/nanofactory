@@ -14,6 +14,8 @@ Work is dated from agent time and owner waits (NF-53). Nothing changes in the re
 1. Give each open ticket in `Todo` or later of the active or a planned delivery a due date (METHOD section 3, Dates): today plus one working day per open ticket it is *blocked by*, in chain; for a ticket that waits on the owner, the day the owner is asked to act by. Tickets in `Triage` and `Backlog` get none.
 2. Give the delivery in progress its start date (the day it went `In Progress`) and its target date (the latest due date of its tickets, within three working days); give each planned delivery a target date, and each initiative `Planned` or `Active` the target date of its last planned delivery. A date that changes is written in an update: the old date, the new one and why.
 3. Update the document templates `Delivery summary` and `Pitch`, and the description of the project template if the team has one.
+4. Rewrite the views *Today*, *This week* and *At risk* as METHOD section 11 says, filters and descriptions: an `and` root, the open status types, due dates, display `completed: none`. Give *Up next* and *Waiting on a human* the display `completed: none`. Read each back with `list_issues` and its `customView`: no closed issue.
+5. Rename the view *Roadmap* after the product (*Nanofactory roadmap*), with its new description, and add it to the owner's favourites.
 
 From now on, `nf-audit` reports T14 for an open planned ticket without a due date or past it without a word, and P7 for a delivery or an initiative without its dates.
 

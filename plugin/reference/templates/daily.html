@@ -11,7 +11,8 @@
   - Every figure comes from the fixed formulas of METHOD section 4, computed, never estimated, and gives its source,
     its date and its scope in its <small> line, under its gauge, or in the sources. A figure with no source is left
     out. A gap (a source not read, an empty window) is said in words, never drawn, never filled with a zero.
-  - Sections 1, 2, 3, 5 and 5b (the state of the factory, no gauge and no threshold) are computed. Sections 4 and 6 and "Tomorrow" are free text, written from what was read.
+  - Sections 1, 2, 3, 5, 5a (points and position), 5b (the state of the factory, no gauge and no threshold) and 5c
+    (the decisions for the next working day) are computed. Sections 4 and 6 and "Tomorrow" are free text, written from what was read.
   - The numbers in the two script arrays below (G, B) are samples that make the template render: replace them all.
   - No remote image and no remote script: the only remote resources are the two Google Fonts.
   - Check it in Chromium headless at 1280 and 400 px wide before publishing: no console error, no sideways scroll.
@@ -136,6 +137,15 @@ pre.wrapped{white-space:pre-wrap}
 .tw table{border-collapse:collapse;width:100%;font-size:14px}
 .tw th,.tw td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .tw th{font-weight:600;color:var(--soft)}
+.lab{display:inline-block;font:700 11px/1 "JetBrains Mono",monospace;padding:4px 7px;border-radius:4px;background:light-dark(#fff3cf,#3a2c00);color:#b58100;vertical-align:1px;margin-left:6px}
+.lab.gapl{background:transparent;border:1px dashed var(--line);color:var(--soft)}
+.pos td.v{font-weight:800}
+.pos td.v.behind{color:var(--pki)}.pos td.v.ahead{color:var(--em)}.pos td.v.ne{color:var(--soft)}
+.pos tr.behind td:first-child{box-shadow:inset 4px 0 0 #e0567a}.pos tr.ahead td:first-child{box-shadow:inset 4px 0 0 var(--em)}
+.pos th,.pos td{white-space:normal;vertical-align:top}
+.pos small{display:block;color:var(--soft);font-size:12.5px;font-weight:400;margin-top:2px}
+.sub{margin:22px 0 4px;font-size:18px}
+.done td.ok{color:var(--em);font-weight:700}.done td.ko{color:var(--pki);font-weight:700}
 @media(max-width:960px){.sf{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.sf{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:960px){.gauges{grid-template-columns:repeat(2,minmax(0,1fr))}.feat,.hl{grid-template-columns:minmax(0,1fr)}}
@@ -211,12 +221,62 @@ pre.wrapped{white-space:pre-wrap}
 <!-- 5. Deliveries: one line per active delivery (and per delivery completed in the window): its name, a bar whose
      width is closed tickets over all tickets of the delivery, and the count in words. Computed from Linear.
      Write what is left out of the bar (a ticket that is outside the exit criteria). -->
-<section class="band"><div class="wrap">
+<section class="band" id="deliveries"><div class="wrap">
  <h2>[Where the deliveries stand]</h2>
  <div class="two">
   <div><b>[P-FOR-1 · Delivery name]</b><div class="prog"><i style="width:100%"></i></div><span class="src">[n tickets of n closed · completed on date]</span></div>
   <div><b>[P-FOR-2 · Delivery name]</b><div class="prog"><i style="width:50%"></i></div><span class="src">[n tickets of n closed, FOR-n in progress · what is left out of the count]</span></div>
  </div>
+</div></section>
+
+<!-- 5a. Points and position (NF-75 point 17, NF-78 points 1 and 2): the velocity of the window in planned and
+     measured points against the expected throughput, the allocation, Vmax, and one position line per active
+     project. Every figure is printed by `scripts/velocity` and `scripts/schedule` (the JSON output of the
+     snapshot nf-daily writes, protocol section 8): copy it, never compute it by hand, never round it differently.
+     Labels, always beside the figure they qualify, as the scripts print them: `provisional` (a mean of fewer than
+     5 active days, shown while Vmax is `not estimable`; the throughput that uses it says so) and `not estimable`
+     (no value at all: the cell says so in words and no zero is drawn). The estimation bias is not part of the daily.
+     Cards: planned and measured points per active day (`factory.velocity`, with its label and the days it is over),
+     Vmax or `not estimable` with the provisional value beside, the allocation of the day (`allocation.total`, and
+     each share with its `share_source`). First table: the days of the window, one row per entry of
+     `teams.<team>.velocity.daily` whose day is in the window (planned, measured, tickets); a day not worked or with
+     no ticket done has no row, and the sentence says so. Under it, the team's expected throughput with its label.
+     Second table, class "pos": one row per project `In Progress` of the scope, from `schedule` (an initiative's
+     line is left to the cockpit): target date, planned-to-date, done-to-date with the measured points beside, the
+     variance in points and in days, the required rate (its `text`, in words when infinite), the needed allocation
+     against the project's share, the verdict (class "v behind", "v ahead", no class for `on track`, "v ne" for
+     `not estimable`) and, in the small line, the allocation a `behind` project needs, the share an `ahead` one could
+     free, or the points to cut when the needed allocation is above 100 %. A project with no target date has no line:
+     say it. A project daily shows that project's row only. A snapshot that could not be written is a gap said in a
+     `class="gap"` box instead of the section's figures. -->
+<section class="band" id="points" style="border-top:1px solid var(--line)"><div class="wrap">
+ <h2>[Points and position]</h2>
+ <p>[Planned points are the plan's unit and measured points the effort. Each figure is printed by a script from a snapshot of Linear, with its label, the days it is over and its source; nothing here is estimated by hand.]</p>
+ <div class="sf">
+  <div><b>[4.7 pts/day]</b><span>[planned points per active day]</span><small>[velocity, factory, measured, over 3 active days, 5 tickets]</small></div>
+  <div><b>[6.3 pts/day]</b><span>[measured points per active day]</span><small>[velocity, factory, same 3 days and 5 tickets]</small></div>
+  <div><b>[not estimable]</b><span>[maximum sustainable velocity (Vmax)]<i class="lab">[provisional]</i></span><small>[velocity: needs 5 active days with a total allocation of at least 0.5; provisional value 4.7 pts/day, the mean of 3 days]</small></div>
+  <div><b>[100 %]</b><span>[allocation of the day]</span><small>[Allocation document, day date; P-FOR-2 share 1 (equal part)]</small></div>
+ </div>
+ <h3 class="sub">[Planned against measured, day by day]</h3>
+ <div class="tw"><table>
+  <thead><tr><th>[Day]</th><th>[Planned]</th><th>[Measured]</th><th>[Tickets]</th></tr></thead>
+  <tbody>
+   <tr><td>[2026-12-09]</td><td>[7]</td><td>[10]</td><td>[2]</td></tr>
+   <tr><td>[2026-12-10]</td><td>[4]</td><td>[6]</td><td>[2]</td></tr>
+  </tbody>
+ </table></div>
+ <p class="src" style="margin-top:10px">[Expected throughput of team FOR: 4.7 pts/day, provisional. Days of the window with no ticket done, or not worked, have no row. Source: velocity on the snapshot of date, time zone.]</p>
+ <h3 class="sub">[Where each project stands against its committed date]</h3>
+ <div class="tw"><table class="pos">
+  <thead><tr><th>[Project]</th><th>[Target]</th><th>[Planned to date]</th><th>[Done to date (measured)]</th><th>[Variance]</th><th>[Required rate]</th><th>[Needed allocation / share]</th><th>[Verdict]</th></tr></thead>
+  <tbody>
+   <tr class="ahead"><td>[P-FOR-2 · name]</td><td>[2026-12-18]</td><td>[7.3 pts]</td><td>[14 pts (19)]</td><td>[+6.7 pts, +1.4 days]</td><td>[1.33 pts/day over 6 working days]</td><td>[29 % / 100 %]</td><td class="v ahead">[ahead]<small>[Could free a share of 71 %. Throughput provisional.]</small></td></tr>
+   <tr class="behind"><td>[P-FOR-3 · name]</td><td>[2026-12-22]</td><td>[10 pts]</td><td>[4 pts (6)]</td><td>[-6 pts, -1.3 days]</td><td>[2.4 pts/day over 5 working days]</td><td>[51 % / 30 %]</td><td class="v behind">[behind]<small>[Needs an allocation of 51 %.]</small></td></tr>
+   <tr><td>[P-FOR-4 · name]</td><td>[2026-12-30]</td><td>[n/a]</td><td>[n/a]</td><td>[n/a]</td><td>[n/a]</td><td>[n/a]</td><td class="v ne">[not estimable]<small>[No throughput figure to compare with.]</small></td></tr>
+  </tbody>
+ </table></div>
+ <p class="src" style="margin-top:10px">[Source: schedule on the same snapshot; the dates are commitments, a delay is measured and never absorbed by moving a date. Tickets without planned points are left out: n. Projects without a target date have no line: n.]</p>
 </div></section>
 
 <!-- 5b. The state of the factory: how the agents' sessions went in the window, read from the Sessions documents
@@ -226,7 +286,7 @@ pre.wrapped{white-space:pre-wrap}
      over (the rows and their number). The table is the sessions by role and the median duration by role. A figure
      with no usable row reads "n/a" and says why; a day with no Sessions document is named as a gap, never a zero.
      Source line: the Sessions documents read, by day, and the window. -->
-<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+<section class="band" id="factory" style="border-top:1px solid var(--line)"><div class="wrap">
  <h2>[The state of the factory]</h2>
  <p>[Measured facts about the agents' sessions of the window. There is no gauge and no threshold here: no source yet says what is too much friction, so thresholds will be set later from the history these figures build up.]</p>
  <div class="sf">
@@ -250,9 +310,61 @@ pre.wrapped{white-space:pre-wrap}
  <p class="src" style="margin-top:10px">[Sessions · date documents of the Sessions project, read on date; window from date to date, UTC. Gap: no document for date. Left out: n rows with unknown in the figure's column.]</p>
 </div></section>
 
+<!-- 5c. The decisions for the next working day (NF-78 point 7): the last applied pilot order, read by nf-daily from the
+     `Applied orders` of the `Allocation` document (written by nf-pilot), and the order of the day the daily covers,
+     decided against done. Title in the page's language: in French
+     "Décisions pour le prochain jour ouvré", in English "Decisions for the next working day"; in another language,
+     translate it the same way. The same title heads the section of the Markdown document.
+     Shown: the target day (the first worked day after today in the calendar of the `Allocation` document), when the
+     order was applied, the allocation (the day's total and each project's share), the priorities in the order
+     given, and the tickets to run with their planned points, each as the order states them; the order's own total
+     of planned points when it states one (never added up by hand). If the last applied order does not target the next
+     working day, it is not shown as its decisions: the section says that no order was applied for that day and names
+     the last one's target day.
+     Decided against done: the order whose target day is the day this daily covers (the day of the end of the window,
+     in the team's time zone): its tickets with their planned points, each marked done (with its completion time) or
+     not done from the snapshot, and the planned and measured points of those done that day, which `scripts/velocity`
+     prints (`daily` entry of that day) on a copy of the snapshot that keeps only the order's tickets. No order for
+     that day: the line says so, and the day's total from `velocity` stays in the section above.
+     No order at all: replace the whole content below the title by one box, and keep the title:
+       <div class="gap"><b>[No order for the next working day.]</b> [The last order applied targeted date, or: no order has been applied yet. The next working day is date.]</div>
+     The figures of this section are read, counted in rows at most; a points total that the order does not state is not given. -->
+<section class="band" id="decisions" style="border-top:1px solid var(--line)"><div class="wrap">
+ <h2>[Decisions for the next working day]</h2>
+ <p>[One sentence: the order applied on date for target day, what it gives priority to, how many tickets it asks to run.]</p>
+ <div class="sf">
+  <div><b>[Friday 2026-12-11]</b><span>[target day]</span><small>[next working day, calendar of the Allocation document; order applied on 2026-12-10]</small></div>
+  <div><b>[100 %]</b><span>[total allocation]</span><small>[order of date: P-FOR-2 60 %, P-FOR-3 40 %]</small></div>
+  <div><b>[3]</b><span>[tickets to run]</span><small>[rows of the order]</small></div>
+  <div><b>[8 pts]</b><span>[planned points to run]</span><small>[total stated by the order; planned points of each ticket below]</small></div>
+ </div>
+ <div class="two">
+  <div><h3 class="sub">[Priorities]</h3><ol><li>[P-FOR-2 · name]</li><li>[P-FOR-3 · name]</li></ol></div>
+  <div><h3 class="sub">[Allocation]</h3><div class="tw"><table><thead><tr><th>[Project]</th><th>[Share]</th></tr></thead><tbody><tr><td>[P-FOR-2]</td><td>[60 %]</td></tr><tr><td>[P-FOR-3]</td><td>[40 %]</td></tr></tbody></table></div></div>
+ </div>
+ <h3 class="sub">[Tickets to run]</h3>
+ <div class="tw"><table>
+  <thead><tr><th>[Ticket]</th><th>[Project]</th><th>[Planned points]</th></tr></thead>
+  <tbody>
+   <tr><td>[FOR-12 · title]</td><td>[P-FOR-2]</td><td>[3]</td></tr>
+   <tr><td>[FOR-13 · title]</td><td>[P-FOR-2]</td><td>[5]</td></tr>
+  </tbody>
+ </table></div>
+ <h3 class="sub">[Decided for today, against done]</h3>
+ <p>[The order whose target day was date: n tickets decided, n done that day, with the planned and measured points of those done as velocity prints them.]</p>
+ <div class="tw"><table class="done">
+  <thead><tr><th>[Ticket]</th><th>[Planned points]</th><th>[State]</th></tr></thead>
+  <tbody>
+   <tr><td>[FOR-10 · title]</td><td>[3]</td><td class="ok">[done at 15:20]</td></tr>
+   <tr><td>[FOR-11 · title]</td><td>[2]</td><td class="ko">[not done]</td></tr>
+  </tbody>
+ </table></div>
+ <p class="src" style="margin-top:10px">[Source: the Allocation document, Applied orders, order of date; ticket states from the snapshot of date; planned and measured points done from velocity on the snapshot kept to the order's tickets. Gap, if any.]</p>
+</div></section>
+
 <!-- 6. Highlights in three columns: went well, to watch, missing. Two or three short items each, with the ticket
      or document that proves them. Free content, but never a claim without its evidence. -->
-<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+<section class="band" id="remember" style="border-top:1px solid var(--line)"><div class="wrap">
  <h2>[To remember]</h2>
  <div class="hl">
   <div class="good"><h3>[What went well]</h3><ul><li>[A fact, with its ticket or document.]</li><li>[A fact.]</li></ul></div>

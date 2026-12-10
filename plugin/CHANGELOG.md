@@ -4,6 +4,8 @@ Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of t
 
 ## 0.19.0
 
+Work is measured in points and planned by milestones that are objectives; a wrap-up closes each working day and Health reports on the factory on request (decisions NF-75, NF-78, NF-92 and NF-100, which replaced NF-92's cycles, kick-off and Pulse and NF-78's pilot and allocation before release). The past tickets of CB and NF were given points afterwards in Linear (NF-89), with nothing to change in a repository.
+
 `session-facts` measures the active time of a session, without its waits (Nanofactory NF-76, decision NF-75 point 4). One step in Linear: migration in [`reference/migrations.md`](reference/migrations.md).
 
 - **Active time**: the sum of the intervals between consecutive timestamped records of the transcript that are at most the idle cap, 300 s unless `--idle-cap SECONDS` says otherwise; a longer interval is a wait (CI, a person, a pause) and counts zero. The `Time:` line of the Session comment now reads `start to end, duration, active X (idle cap N s), budget B`; the duration is still the whole span, waits included. No timestamp: `active unknown`.

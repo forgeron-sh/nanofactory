@@ -2,7 +2,7 @@
 
 Part of the `nanofactory` Claude Code plugin; the paths in this file are relative to its folder, the plugin's `reference/`.
 
-How each level of work is written and how big it is (decision NF-41 of the Nanofactory team). `METHOD.md` says what the entities are; this file says how to write them well. Read it before writing a ticket (`nf-next`), a decision (`nf-decide`), a spike (`nf-spike`), a delivery or an initiative (`nf-plan`). The checklists of `checklist.md` hold its rules as lines to tick.
+How each level of work is written and how big it is (decision NF-41 of the Nanofactory team). `METHOD.md` says what the entities are; this file says how to write them well. Read it before writing a ticket (`nf-next`), a decision (`nf-decide`), a spike (`nf-spike`), a delivery or an initiative (`nf-plan`). Decisions NF-41 and NF-44 settle it. The checklists of `checklist.md` hold its rules as lines to tick.
 
 The rules come from the owner's own repositories and from public methods, named in [Sources](#sources). Where a number is a heuristic or a judgement, the text says so. A number here is a signal to look again, never a limit an audit enforces.
 
@@ -87,6 +87,38 @@ The defects that blocked work most often in the owner's repositories were defect
 ## 3. The decision
 
 A decision settles one choice. Its title says what is decided, as a sentence that stays true once accepted ("Every delivery has a type"), not the question ("Should deliveries have a type?"). Its points are numbered so that the tickets that apply it can name them, and a point that needs no other is a ticket of its own (section 2, How to split). It never holds the work that applies it: that work is written in tickets of a delivery, which name the decision in `Decisions`.
+
+## 4. The spike
+
+A spike answers one question (METHOD section 5). Its title is that question, ending with a question mark: "Can a snapshot of the target rebuild a worktree in under five seconds?", not "Target snapshot" or "Spike: caching". A second question is a second spike. Its timebox is its `Budget`, and its criteria are fixed before it runs (checklist C): a criterion that proves wrong is a finding, never a silent edit.
+
+## 5. The delivery
+
+**One outcome a person can see.** A delivery ends when something observable is true: a feature works, a guide exists, a question is answered (Linear, Shape Up). Two outcomes, or work with different dependencies, make two deliveries: codebase DEC-0053 split an initiative that bundled two kinds of work for that reason.
+
+**Its name states the outcome and carries no version** (NF-44): "Research has a structure", not "Nanofactory 0.8: research". The version is chosen when the delivery is released, from what was merged (Conventional Commits), and is written in its `Delivery summary` and its **Completed** update, never in its name. A ticket's title and an initiative's name carry none either.
+
+**Its order is its priority.** Deliveries are ordered by their project priority in Linear (`Urgent`, `High`, `Medium`, `Low`). The owner moves it when the order changes; planning proposes the next delivery to start by priority, then by start date, and renames or renumbers nothing when the order moves (NF-44).
+
+**Exit criteria.** Two to five, each an observation someone else can check (BMAD asks for observable completion checks; Linear for a project scoped to what can be shipped). An optional criterion says `(optional)`: it is the first scope cut. A `Study` has one criterion per question, each carried by a spike or a bench.
+
+**Appetite.** The target date says how much time the outcome is worth, not an estimate of the work: one week by default, three at most (Linear scopes projects to one to three weeks; Shape Up fixes the time and varies the scope). In the owner's repositories, deliveries had appetites of one to four weeks.
+
+**Size.** Usually three to ten tickets. Past about twelve, cut the delivery into stages, each a delivery with its own outcome (Linear: break a long project into stages). This is a judgement from the owner's repositories, whose deliveries held 1 to 21 missions; the largest were the hardest to close.
+
+**Scope varies within the appetite.** When the work grows, cut scope against the baseline, what exists today, not against an ideal (Shape Up chapter 14). Past its target date, a delivery is not extended silently: planning writes **At risk**, and the owner chooses to cut, to re-shape or to extend, in an update (Shape Up's circuit breaker).
+
+**It lists no implementation steps.** Its tickets are found and written as the work goes (principle 7); only the next ones are ready.
+
+## 6. The initiative
+
+**One aspect of the product, named by the outcome it aims at**: "Research is framed before it runs and feeds decisions", not a topic ("Caching") and not a version. Its measure says what is measured and the value that means achieved; the current value is the `Current` line of its updates, never its description.
+
+**Period.** One to three months, its target date. This is a judgement: the sources give no figure for an outcome over several deliveries.
+
+**Size.** One to five deliveries, a judgement too. More means two outcomes, or a period too long to steer.
+
+**It names no tickets.** Its deliveries are its projects; when the solution is not known, the first is a `Study` (METHOD section 3).
 
 ## Sources
 

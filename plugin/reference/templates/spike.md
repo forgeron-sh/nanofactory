@@ -2,7 +2,8 @@
      Status: Backlog (asked), Todo (framed: question, baseline, criteria and budget written; in hitl mode, approved by the owner),
      In Progress (running), Human, Problem, Done (reported, with its Verdict label), Canceled (dropped).
      Native: project (often a Study), Mode label, "related to" what it feeds. The code lives on the branch spike/<ID>-slug,
-     never merged. Nobody edits this description once the spike is In Progress: a criterion that proves wrong is a finding. -->
+     never merged. Nobody edits this description once the spike is In Progress: a criterion that proves wrong is a finding.
+     Its title is its question, ending with a question mark (writing.md section 4). -->
 ## Question
 
 The one question this spike answers, in one sentence.

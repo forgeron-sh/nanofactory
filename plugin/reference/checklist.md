@@ -49,3 +49,21 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] It belongs to a delivery of the team, usually a `Study`, and is *related to* what it feeds.
 - [ ] In `hitl` mode, the owner approved the criteria in a comment.
 - [ ] No other spike, bench or `Research:` document already answers the question.
+
+## D. Before a delivery is `Planned`
+
+- [ ] Its name states one outcome a person can see, in a short sentence, and carries no version number: the version is chosen at release (`writing.md` section 5).
+- [ ] Its summary says the goal in one sentence, and its description follows `templates/delivery.md`.
+- [ ] It has two to five exit criteria, each an observation someone else can check; optional ones say `(optional)`. A `Study` has one per question.
+- [ ] Its target date is its appetite: one week by default, three at most.
+- [ ] It holds one outcome: work with another outcome, or with different dependencies, is another delivery.
+- [ ] It lists no implementation steps, and its likely size is three to ten tickets; past about twelve, it is cut into stages.
+- [ ] It has its `Delivery` label, its initiative, and a priority that places it among the team's deliveries.
+- [ ] Its risks and what is out of scope are written.
+
+## E. Before an initiative is `Proposed`
+
+- [ ] Its name states the outcome it aims at, not a topic and not a version (`writing.md` section 6).
+- [ ] Its description follows `templates/initiative.md`: the outcome, why now, and a measure with the value that means achieved.
+- [ ] Its target date ends a period of one to three months.
+- [ ] It names no tickets, and is likely to hold one to five deliveries; when its solution is not known, its first delivery is a `Study`.

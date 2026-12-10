@@ -1,7 +1,9 @@
 <!-- Template of an initiative's description (Linear initiative). Status: Proposed, then Planned; Active is the owner's go.
      Native: the summary says the outcome in one sentence; the period is the target date; the deliveries are its projects.
      The current value of the measure is not written here: it is the "Current" line of the initiative's updates
-     (templates/updates.md), whose health says whether the trend is on track. -->
+     (templates/updates.md), whose health says whether the trend is on track.
+     Its name states the outcome, not a topic or a version. How it is written and sized: writing.md section 6;
+     checklist E before Proposed. -->
 ## Outcome
 
 What will be true, for whom.

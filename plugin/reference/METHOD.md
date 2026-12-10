@@ -114,6 +114,8 @@ Issue statuses of a team: the standard `Backlog`, `Todo`, `In Progress`, `Done`,
 
 **Initiative > Pitch > Delivery > Ticket.** Pitches are optional.
 
+How each level is named, written and sized is in `writing.md`; checklists D and E of `checklist.md` lint a delivery and an initiative. A delivery's name carries no version, and deliveries are ordered by their project priority, which the owner moves (NF-44).
+
 **Initiative.** An outcome over a period, with a measure: its summary says the outcome, its target date ends the period, its description says why now and what value of the measure means achieved; `Decided by` names the decision that plans it, if any. The current value of the measure is never written in the description: it is the `Current` line of its updates (section 4), whose health says whether the trend is on track.
 
 **Pitch.** A Shape Up proposal, as a document of its initiative: problem, appetite, solution, rabbit holes, no-gos, the delta it would bring to `Product`. Its `State` (`idea`, `exploring`, `shaped`, `bet`, `dropped`) and `Appetite` are in its details. A bet creates the delivery's project, which links the pitch.

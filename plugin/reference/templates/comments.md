@@ -147,3 +147,11 @@ Fingerprint: 3f2a9c1d7b0e
 Brief: Added the config includes; the parser is tested before the code. The review found nothing blocking.
 
 The lines under the kind are those `session-facts --format comment` prints, in its order and unchanged; the values above only show the shape. In `Time:`, the duration runs from the first record to the last, waits included; the active time leaves out every interval longer than the idle cap. The agent adds the kind line and writes the text after `Brief:`, two or three lines, and nothing else: no figure, no sentence of its own, no judgement of its own work.
+
+## Points
+
+**Points**
+
+Points: planned 3, measured 3, formula v1, effort 13.4 min (13.4 active, 0 rounds, 0 red CI, 0 errors, 1 sessions)
+
+The line is the one `ticket-points` prints, unchanged; the values above only show the shape. It is posted by `nf-session` once, when a session closed the ticket and it is `Done`, after the row of that session. The agent adds the kind line and nothing else: no figure, no sentence. A ticket with a row whose `Active` is `unknown` has no **Points** comment, and its **Session** comment says why in its Brief.

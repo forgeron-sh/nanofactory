@@ -26,6 +26,8 @@ From now on `nf-next` sets the Estimate of a work ticket and its `Points` line b
 
 **The daily's points and decisions sections** (NF-83, with NF-75 and NF-78). In Linear, once per team: update the document template `Daily` from `templates/daily-document.md` (it gains the sections Points and position and Decisions for the next working day). Nothing else changes: `nf-daily` reads the `Allocation` document of the `Planning` system project and writes the planning snapshot itself, so a workspace without `Planning` gets a daily whose two sections say so as a gap. Dailies already made keep their sections. The method section of `AGENTS.md` does not change.
 
+**Points comment** (NF-82, with NF-75). Nothing to create in Linear. From now on `nf-session` posts a **Points** comment on a ticket when the session that closes it ends, from the `Sessions` rows, the `Review` rounds and the newest `Calibration` version, so a team needs the `Planning` project of the previous step first: without a `Calibration`, no Points comment is posted. A ticket closed before this version has none and the audit does not ask for it; its points are the backfill's. The method section of `AGENTS.md` does not change.
+
 ## From 0.17.0 to 0.18.0
 
 Dailies live in a system project, each as a Markdown document that links its page (NF-69): nothing new at a team's root. Nothing changes in the repository. In Linear, once per team (`nf-setup` does the first two steps, and reads every record back):

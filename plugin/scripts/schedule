@@ -19,6 +19,7 @@ import importlib.util
 import json
 import math
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -53,7 +54,7 @@ MAX_SPAN_DAYS = 3660
 # through it: a test compares the two.
 READS = {
     "snapshot": ("initiatives",),
-    "projects": ("priority", "start_date", "target_date", "initiative"),
+    "projects": ("priority", "start_date", "target_date", "initiative", "depends_on"),
     "initiatives": ("identifier", "start_date", "target_date"),
 }
 ACCESSED = set()
@@ -98,6 +99,12 @@ def read_projects(snapshot):
         if initiative is not None and (not isinstance(initiative, str) or not initiative):
             raise Invalid(f"{where}.initiative: expected an initiative identifier or null")
         project["initiative"] = initiative
+        depends = get(item, "projects", "depends_on")
+        if depends is None:
+            depends = []
+        if not isinstance(depends, list) or any(not isinstance(d, str) or not d for d in depends):
+            raise Invalid(f"{where}.depends_on: expected a list of project identifiers")
+        project["depends_on"] = depends
     return projects
 
 
@@ -330,8 +337,27 @@ def compute(snapshot):
 # First dates -------------------------------------------------------------------------------
 
 def priority_key(project):
-    """Linear's 1 (urgent) to 4 (low) first, 0 (none) last, then the identifier."""
-    return (project["priority"] or 5, project["identifier"])
+    """Linear's 1 (urgent) to 4 (low) first, 0 (none) last, then the identifier: its number as a number."""
+    match = re.match(r"^(.*?)(\d+)$", project["identifier"])
+    prefix, number = (match.group(1), int(match.group(2))) if match else (project["identifier"], 0)
+    return (project["priority"] or 5, prefix, number)
+
+
+def dating_order(open_projects):
+    """Priority order, except that a project comes after every open project it depends on."""
+    by_id = {p["identifier"]: p for p in open_projects}
+    waiting = {i: {d for d in p["depends_on"] if d in by_id and d != i} for i, p in by_id.items()}
+    order = []
+    while waiting:
+        ready = [by_id[i] for i, deps in waiting.items() if not deps]
+        if not ready:
+            raise Invalid("projects.depends_on: a cycle among " + ", ".join(sorted(waiting)))
+        chosen = min(ready, key=priority_key)
+        order.append(chosen)
+        del waiting[chosen["identifier"]]
+        for deps in waiting.values():
+            deps.discard(chosen["identifier"])
+    return order
 
 
 def team_throughput(team, state, teams_open):
@@ -349,29 +375,42 @@ def dates_of_projects(state):
     calendar, as_of = state["calendar"], state["as_of"]
     open_projects = [p for p in state["projects"] if p["status"] not in OPEN_PROJECT]
     teams = sorted({p["team"] for p in open_projects})
+    ids = {p["identifier"]: p for p in open_projects}
     found = {}
-    for team in teams:
-        speed = team_throughput(team, state, len(teams))
-        cursor = first_worked(as_of, calendar)
-        for project in sorted((p for p in open_projects if p["team"] == team), key=priority_key):
-            if project["target_date"]:
-                cursor = max(cursor, first_worked(project["target_date"] + datetime.timedelta(days=1), calendar))
-                continue
-            points = tally(state["tickets"], {project["identifier"]}, as_of, calendar)
-            entry = {"kind": "project", "identifier": project["identifier"], "team": team,
-                     "start_date": None, "target_date": None, "remaining_points": points["remaining"],
-                     "working_days": None, "expected_throughput": speed, "note": None}
-            found[project["identifier"]] = entry
-            if speed["value"] is None or speed["value"] <= 0:
-                entry["note"] = ("no throughput figure (no active day yet): no date"
-                                 if speed["value"] is None else "no throughput: the team's allocation is 0")
-                continue
-            days = max(1, math.ceil(round(points["remaining"] / speed["value"], 9)))
-            begin = max(cursor, first_worked(project["start_date"], calendar)) if project["start_date"] else cursor
-            target = nth_worked(begin, days, calendar)
-            entry.update({"start_date": (project["start_date"] or begin).isoformat(),
-                          "target_date": target.isoformat(), "working_days": days})
-            cursor = first_worked(target + datetime.timedelta(days=1), calendar)
+    speeds = {team: team_throughput(team, state, len(teams)) for team in teams}
+    cursors = {team: first_worked(as_of, calendar) for team in teams}
+    for project in dating_order(open_projects):
+        team = project["team"]
+        speed, cursor = speeds[team], cursors[team]
+        if project["target_date"]:
+            cursors[team] = max(cursor, first_worked(project["target_date"] + datetime.timedelta(days=1), calendar))
+            continue
+        points = tally(state["tickets"], {project["identifier"]}, as_of, calendar)
+        entry = {"kind": "project", "identifier": project["identifier"], "team": team,
+                 "start_date": None, "target_date": None, "remaining_points": points["remaining"],
+                 "working_days": None, "expected_throughput": speed, "note": None}
+        found[project["identifier"]] = entry
+        # A project starts after the end of every open project it waits for, whatever its team.
+        ends = {d: ids[d]["target_date"] or (found[d]["target_date"] and
+                                             datetime.date.fromisoformat(found[d]["target_date"]))
+                for d in project["depends_on"] if d in ids and d != project["identifier"]}
+        undated = sorted(d for d, end in ends.items() if end is None)
+        if undated:
+            entry["note"] = f"waits for {', '.join(undated)}, which has no date: no date"
+            continue
+        if speed["value"] is None or speed["value"] <= 0:
+            entry["note"] = ("no throughput figure (no active day yet): no date"
+                             if speed["value"] is None else "no throughput: the team's allocation is 0")
+            continue
+        days = max(1, math.ceil(round(points["remaining"] / speed["value"], 9)))
+        begin = max(cursor, first_worked(project["start_date"], calendar)) if project["start_date"] else cursor
+        for end in ends.values():
+            begin = max(begin, first_worked(end + datetime.timedelta(days=1), calendar))
+        target = nth_worked(begin, days, calendar)
+        own = project["start_date"]
+        entry.update({"start_date": (own if own and begin <= first_worked(own, calendar) else begin).isoformat(),
+                      "target_date": target.isoformat(), "working_days": days})
+        cursors[team] = first_worked(target + datetime.timedelta(days=1), calendar)
     return found
 
 

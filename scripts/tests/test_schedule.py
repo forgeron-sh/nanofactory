@@ -395,6 +395,42 @@ class DateUndated(unittest.TestCase):
         self.assertEqual(sorted(self.dates(snap)), ["P-AAA-1"])
 
 
+class Ordering(unittest.TestCase):
+    """Equal priorities by the number of the identifier, and never before a project it depends on."""
+
+    def snap(self, identifiers, **depends):
+        projects = [dated(i, start=None, target=None, priority=2) for i in identifiers]
+        for project in projects:
+            project["depends_on"] = depends.get(project["identifier"].replace("-", "_"), [])
+        tickets = [ticket(f"AAA-{n}", "Todo", 4, project=i) for n, i in enumerate(identifiers, 1)]
+        return make(tickets, project=projects[0], extra_projects=projects[1:], weeks=[])
+
+    def starts(self, snap):
+        return {d["identifier"]: d["start_date"] for d in load().compute_dates(snap)["dates"]}
+
+    def test_equal_priorities_are_ordered_by_the_number_not_the_text(self):
+        starts = self.starts(self.snap(["P-AAA-10", "P-AAA-11", "P-AAA-3"]))
+        self.assertLess(starts["P-AAA-3"], starts["P-AAA-10"])
+        self.assertLess(starts["P-AAA-10"], starts["P-AAA-11"])
+
+    def test_a_project_is_not_dated_before_one_it_depends_on(self):
+        starts = self.starts(self.snap(["P-AAA-1", "P-AAA-2"], P_AAA_1=["P-AAA-2"]))
+        self.assertLess(starts["P-AAA-2"], starts["P-AAA-1"])
+
+    def test_a_dependency_of_another_team_is_waited_for(self):
+        snap = self.snap(["P-AAA-1", "P-BBB-1"], P_AAA_1=["P-BBB-1"])
+        snap["projects"][1]["team"] = "BBB"
+        snap["tickets"][1]["team"] = "BBB"
+        dates = {d["identifier"]: d for d in load().compute_dates(snap)["dates"]}
+        self.assertGreater(dates["P-AAA-1"]["start_date"], dates["P-BBB-1"]["target_date"])
+
+    def test_a_dependency_cycle_is_refused(self):
+        snap = self.snap(["P-AAA-1", "P-AAA-2"], P_AAA_1=["P-AAA-2"], P_AAA_2=["P-AAA-1"])
+        schedule = load()
+        with self.assertRaises(schedule.Invalid):
+            schedule.compute_dates(snap)
+
+
 def run_script(snap, *args):
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "snapshot.json"

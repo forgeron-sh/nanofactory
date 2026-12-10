@@ -2,6 +2,15 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.16.0
+
+A finished feature has a proof page, and Product and Architecture are updated when the work changes them (Nanofactory NF-66). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).
+
+- **The feature proof** (METHOD section 4): for each finished feature of the Features table of `Product`, a page built from the new `templates/feature-proof.html`, made when the feature is finished and remade when a change to it is finished, never otherwise. One schema: identity card, in 30 seconds, demonstration, guarantees, history, sources. The demonstration holds one to four modules (terminal, states, contract, configuration, screen, measure, flow), chosen by the feature's kind. The Features table has a new `Proof` column with the link, the commit and the date, or `owed`.
+- **The delta of a ticket** (METHOD section 3): the one existing mechanism, the delta of a decision, now also carries the updates of a ticket's own work. A ticket that changes what `Product` or `Architecture` says applies its entries at close with `patch`, comments **Delta applied** on itself, and names them in a new `Updates` line of its **Done**. A feature proof is taken after the merge, so the ticket sets `owed`; planning makes the page at the latest when the delivery ends.
+- **Deliveries** end with an **Updates** line among their exit criteria, written by `nf-plan`, checked by a new `Updates` section of the `Delivery summary`; a delivery does not close with an update left undone.
+- **Audit**: T15 (a delta not applied), P8 (a completed delivery's Updates not applied), F1 (a finished feature with no proof), F2 (a proof older than the last merge that changed its feature).
+
 ## 0.15.1
 
 A ticket's pull request body follows the repository's pull request template (Nanofactory NF-65). Nothing to migrate.

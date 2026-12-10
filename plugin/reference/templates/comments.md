@@ -11,9 +11,10 @@
 I'm taking this ticket on the branch nf/FOR-12-parse-config.
 
 Branch: nf/FOR-12-parse-config, from 3f2a9c1
+Pull request: <https://github.com/forgeronsh/example/pull/42>, draft
 Budget: 60 min
 
-A ticket that changes only Linear records writes `Branch: none, Linear only`, and later `Pull request: none, Linear only` in its **Done**.
+A ticket that changes only Linear records writes `Branch: none, Linear only` and no `Pull request` line, and later `Pull request: none, Linear only` in its **Done**.
 
 ## Resumed
 

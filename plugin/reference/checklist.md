@@ -11,7 +11,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] It is one concern: no reviewer could accept one part of its pull request and refuse another (the split test, `writing.md` section 2), and it is not smaller than what a reviewer can judge alone.
 - [ ] It holds no open question: each one is a `Question` ticket that *blocks* it, or a decision.
 - [ ] It says what and why, not a step-by-step plan.
-- [ ] It is in the team's active delivery, the `Foundation` or `Feature` project `In Progress`; or it is a one-shot fix (METHOD section 3) that no delivery of its team fits, and has no project.
+- [ ] It is in the team's active delivery, the `Foundation` or `Feature` project `In Progress`, and in the milestone it serves; or it is a one-shot fix (METHOD section 3) that no delivery of its team fits, and has no project.
 - [ ] Its acceptance has one to six checks, each passing or failing, and every check is a command or an observation that exists today in this repository (no command to be invented, no check that only works after the merge).
 - [ ] It fits in one pull request that a person reads in a few minutes; otherwise it is split into sub-issues, and those are the tickets made ready.
 - [ ] `Budget` is set, in minutes (60 by default), and fits the work; more than two hours means two tickets.
@@ -65,6 +65,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] It has its `Delivery` label, its initiative, and a priority that places it among the team's deliveries.
 - [ ] Its last exit criterion is its **Updates** line, naming the features of `Product` and their proofs, the glossary terms and the sections of `Architecture` it will update, or `none` (METHOD section 3).
 - [ ] Its risks and what is out of scope are written.
+- [ ] It holds milestones, each checked by checklist F, and its project dependencies are set without a cycle.
 
 ## E. Before an initiative is `Proposed`
 
@@ -72,3 +73,15 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] Its description follows `templates/initiative.md`: the outcome, why now, and a measure with the value that means achieved.
 - [ ] Its target date is that of its last planned delivery, at most four weeks away.
 - [ ] It names no tickets, and is likely to hold one to five deliveries; when its solution is not known, its first delivery is a `Study`.
+
+## F. Before a milestone is planned
+
+A milestone is an objective (METHOD section 4). It may have no ticket yet; its tickets are created as the work goes. Each line says the audit rule that finds the drift.
+
+- [ ] Its description has an `- Outcome:` line: one sentence saying what will be true. Without it, audit Y1: `Y1 milestone: no Outcome line → write it in one sentence`.
+- [ ] Its description has a `- Done when:` line: a criterion someone else can check. Without it, audit Y1: `Y1 milestone: no Done when line → write the criterion`.
+- [ ] It has a target date, in the order of the project's milestones. Without it, audit Y1: `Y1 milestone: no target date → set it with nf-plan`.
+- [ ] Its tickets are estimated: each work ticket is estimated when it is created, before work on it starts, by analogy (item of checklist A on planned points). Without it, audit Y3 (and T16): `Y3 milestone: work ticket Todo or later without an estimate → plan its points by analogy`.
+- [ ] Its known tickets add up to 20 planned points at most; above that it is split in two, each with its own outcome, done criterion and target date. Without it, audit Y3: `Y3 milestone: more than 20 planned points → split it`.
+- [ ] Where it waits on another milestone, a ticket of it is *blocked by* a ticket of the other; where its project waits on another project, a Linear project dependency says so, and no chain of dependencies returns to its start. Without it, audit Y4: `Y4 project dependencies: cycle → remove the dependency that closes it`.
+- [ ] No ticket is required: a milestone without tickets is not a finding.

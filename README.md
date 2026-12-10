@@ -31,7 +31,7 @@ Nanofactory is a work method for a repository built by an owner and agents. The 
 - **Checklists**: [ticket lint, end of ticket, spike lint](plugin/reference/checklist.md).
 - **Targeted review**: [when and how](plugin/reference/review.md), only for risky changes.
 - **Templates**: [the bodies of Linear descriptions and documents](plugin/reference/templates/): initiative, pitch, delivery, ticket, decision, bench, spike, research, product, architecture, deliverable, delivery summary, proof pages, the daily and its index, comments and updates.
-- **Skills**: `nf-setup`, `nf-plan`, `nf-next`, `nf-run`, `nf-review`, `nf-decide`, `nf-bench`, `nf-spike`, `nf-orchestrate`, `nf-audit`, `nf-daily`, in [`plugin/skills/`](plugin/skills/).
+- **Skills**: `nf-setup`, `nf-plan`, `nf-next`, `nf-run`, `nf-review`, `nf-decide`, `nf-bench`, `nf-spike`, `nf-orchestrate`, `nf-audit`, `nf-wrapup`, in [`plugin/skills/`](plugin/skills/).
 - **The plugin**: [`plugin/`](plugin/), a Claude Code plugin that holds all of the above; this repository is its marketplace. [Changelog](plugin/CHANGELOG.md), [migrations](plugin/reference/migrations.md).
 
 Why it looks like this: the Linear document "Research: How Codebase, Minifactory and Stackforge were built" of team `NF`, a study of how those repositories were actually built. This repository holds no documents of the work: product, architecture, research, decisions and plans are in Linear (principle 10 of the method).

@@ -44,6 +44,17 @@ The parser change needs a decision on the include syntax, and the owner has not 
 
 Waiting on: FOR-25
 
+### Verdict changed
+
+<!-- Health: At risk when behind, Off track when the date cannot be met without a cut (the Position line then names the points to cut), On track otherwise. The Position line is copied from scripts/schedule, never retyped or computed by hand. -->
+
+**Verdict changed**
+
+The project is now behind its committed date: two tickets closed later than the straight line to the target asked. The date stays; the position says what it takes to reach it.
+
+Position: FOR-9 (FOR) 2026-12-14 to 2026-12-18 (3 of 5 working days): planned-to-date 9.00 pts, done-to-date 5.00 pts (measured 8 pts beside, 2 of 2 tickets), variance -4.00 pts = -1.60 day(s) at 2.50 pts/day, required rate 4.00 pts/day over 2 working days, needed allocation 160% against share 100%, verdict BEHIND: no allocation reaches the date as it stands; to cut 3.00 points to reach the date at full allocation
+Date: unchanged, 2026-12-18
+
 ### Paused
 
 **Paused**
@@ -61,6 +72,7 @@ Every exit criterion is met: configurations can include other files, and the sam
 Summary: the Delivery summary document of this project
 Proof page: its link, the first line of the Delivery summary
 Target: planned 2026-12-16, done 2026-12-15
+Points: planned 21, measured 24 (velocity, tickets Done of this delivery)
 Time: 410 of 480 min
 Next: the pilot on another repository
 

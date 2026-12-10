@@ -28,6 +28,15 @@ From now on `nf-next` sets the Estimate of a work ticket and its `Points` line b
 
 **Points comment** (NF-82, with NF-75). Nothing to create in Linear. From now on `nf-session` posts a **Points** comment on a ticket when the session that closes it ends, from the `Sessions` rows, the `Review` rounds and the newest `Calibration` version, so a team needs the `Planning` project of the previous step first: without a `Calibration`, no Points comment is posted. A ticket closed before this version has none and the audit does not ask for it; its points are the backfill's. The method section of `AGENTS.md` does not change.
 
+**Milestones, the wrap-up and Health** (NF-93, decision NF-100; it replaces the pilot, the allocation shares and the daily decisions that NF-78 and NF-83 added earlier in this same version, so a team that never applied those steps skips them). Nothing changes in the repository. In Linear, once per team (`nf-setup` does it, and reads every record back):
+
+1. Give every milestone of a delivery that is `Planned` or `In Progress` an outcome and a done criterion in its description (`- Outcome:` and `- Done when:`, one line each) and a target date; create the milestones that a delivery lacks. A milestone may have no ticket yet: tickets are created as the work goes, each estimated when created. Where a milestone's tickets exceed 20 planned points, `nf-plan` splits it. Set the project dependencies between projects, and the *blocked by* relations between tickets of different milestones: the order of work is read from them.
+2. Stop writing allocation shares. In the `Allocation` document of the `Planning` project keep the `Calendar` section; leave the `Shares` and `Applied orders` sections as they are, as history, and write nothing in them. Update the document template `Allocation` from `templates/allocation.md`. Stop applying pilot orders: `nf-pilot` and the cockpit simulator are retired.
+3. Add the `Price per model` table of `templates/calibration.md` to the document `Calibration` (it is empty: the owner fills it, and `nf-health` says `not measured` for a model without a price).
+4. The `Dailies` project, its index and its documents stay. From now on the wrap-up writes the same records with the title `Wrap-up · scope · YYYY-MM-DD`, without the decisions section; existing `Daily · ...` documents are left as they are, and the first wrap-up of a scope reads the last daily's row for its trend.
+
+From now on a wrap-up is made every working day (`nf-wrapup`) and decides nothing, and `nf-health` reports on the factory on request. There are no cycles, no kick-off and no Pulse. The skills that carry this change come in later tickets of the same version; until they do, METHOD section 4 (Milestones, productivity, the wrap-up and Health) is the reference.
+
 ## From 0.17.0 to 0.18.0
 
 Dailies live in a system project, each as a Markdown document that links its page (NF-69): nothing new at a team's root. Nothing changes in the repository. In Linear, once per team (`nf-setup` does the first two steps, and reads every record back):

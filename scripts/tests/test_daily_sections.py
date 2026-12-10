@@ -34,7 +34,7 @@ def section(text, start, end):
 
 def method_daily():
     text = read(METHOD)
-    return section(text, "### The daily", "\n## 5. ")
+    return section(text, "### Milestones, productivity, the wrap-up and Health", "\n## 5. ")
 
 
 class PageTemplate(unittest.TestCase):
@@ -130,23 +130,24 @@ class SkillText(unittest.TestCase):
 
 
 class MethodSection(unittest.TestCase):
+    """The daily is retired by NF-92: its content moved to the wrap-up of METHOD section 4."""
+
     def setUp(self):
         self.daily = method_daily()
 
-    def test_the_section_lists_the_new_sections_in_their_place(self):
+    def test_the_wrap_up_lists_its_sections_in_their_place(self):
         self.assertRegex(
             self.daily,
-            r"the deliveries; points and position.*; the state of the factory.*; the decisions for the next working day"
-            r".*; the highlights")
+            r"the deliveries; the milestones.*; the state of the factory.*; what blocks; the highlights")
 
-    def test_the_new_figures_and_labels_are_listed(self):
-        for word in ("Points and position", "provisional", "not estimable", "NF-75", "NF-78", "expected throughput",
-                     "Vmax", "decided against done", "No order"):
-            self.assertIn(word, self.daily)
+    def test_the_decisions_of_the_next_working_day_are_gone_from_the_wrap_up(self):
+        for word in ("Decisions for the next working day", "decided against done"):
+            self.assertNotIn(word, self.daily)
+        self.assertIn("decides nothing", self.daily)
 
     def test_the_figures_come_from_the_scripts(self):
         self.assertIn("scripts/velocity", self.daily)
-        self.assertIn("scripts/schedule", self.daily)
+        self.assertIn("never computed by hand", self.daily)
 
 
 class Changelog(unittest.TestCase):

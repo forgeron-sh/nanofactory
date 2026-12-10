@@ -9,6 +9,11 @@
      Values as the page shows them: Health `72`, Speed `4.4/h`, Quality `67 %`, Debt `45 %`.
      Page: a link, in the form `[Daily 2026-12-10](url)`. Nothing else: the record is the daily's document, whose
      first line links the same page. -->
+<!-- THE WRAP-UP REPLACES THE DAILY (NF-100, METHOD section 4): this template serves the wrap-up, which keeps its
+     content without the section on the decisions for the next working day, and without the allocation rows and the
+     shares of the position lines, which no longer exist; its milestone lines replace the position lines. Documents
+     are titled `Wrap-up · scope · YYYY-MM-DD`. Until the template is rewritten for `nf-wrapup`, leave those parts
+     out. Existing `Daily · ...` documents stay as they are. -->
 ## Dailies
 
 | Date | Scope | Window | Health | Speed | Quality | Debt | Headline | Page |

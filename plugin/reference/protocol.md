@@ -241,7 +241,7 @@ Since 0.19.0 (NF-92, NF-100) the allocation of shares per project and the pilot 
 | `start_date` | date or null | the project's start date | no | reads |
 | `target_date` | date or null | the project's target date | no | reads |
 | `initiative` | string or null | the identifier of its initiative | no | reads |
-| `depends_on` | list | the identifiers of the projects it waits for (Linear project dependencies); empty when none | no | no |
+| `depends_on` | list | the identifiers of the projects it waits for (Linear project dependencies); empty when none | no | reads |
 | `milestones` | list | the project's milestones, below; empty when it has none | no | no |
 
 ### projects.milestones

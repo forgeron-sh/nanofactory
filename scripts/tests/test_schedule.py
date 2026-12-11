@@ -530,7 +530,7 @@ class Command(unittest.TestCase):
 class ProtocolSection(unittest.TestCase):
     def listed(self, column):
         text = tv.PROTOCOL.read_text(encoding="utf-8")
-        match = re.search(r"^## 8\. The planning snapshot\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+        match = re.search(r"^## The planning snapshot\n(.*?)(?=^## |\Z)", text, re.S | re.M)
         self.assertIsNotNone(match)
         kind, fields, header = None, set(), []
         for line in match.group(1).splitlines():

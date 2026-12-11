@@ -96,16 +96,16 @@ class AllocationTemplate(unittest.TestCase):
 
 class MethodText(unittest.TestCase):
     def test_the_planned_points_rule_is_in_method_nf_next_and_the_checklist(self):
-        for path in (REFERENCE / "METHOD.md", PLUGIN / "skills" / "nf-next" / "SKILL.md", REFERENCE / "checklist.md"):
+        for path in (REFERENCE / "ticket.md", PLUGIN / "skills" / "nf-next" / "SKILL.md"):
             text = read(path)
             self.assertIn("planned points", text, path.name)
             self.assertRegex(text, r"(?i)by analogy", path.name)
             self.assertRegex(text, r"(?i)anchor", path.name)
             self.assertIn("21", text, path.name)
-        self.assertRegex(read(REFERENCE / "METHOD.md"), r"never the (agent|coder)")
+        self.assertRegex(read(REFERENCE / "ticket.md"), r"never the (agent|coder)")
 
     def test_method_names_the_planning_system_project_and_its_two_documents(self):
-        text = read(REFERENCE / "METHOD.md")
+        text = read(REFERENCE / "records.md")
         for word in ("`Planning`", "`Calibration`", "`Allocation`"):
             self.assertIn(word, text)
 
@@ -119,8 +119,8 @@ class MethodText(unittest.TestCase):
         self.assertIn("calibration.md", setup)
 
     def test_protocol_section_7_audits_planning_and_a_missing_estimate(self):
-        protocol = read(REFERENCE / "protocol.md")
-        section = protocol.split("## 7. What `nf-audit` checks")[1].split("## 8.")[0]
+        audit = read(REFERENCE / "audit.md")
+        section = audit.split("## What `nf-audit` checks")[1].split("\n## ")[0]
         p9 = [line for line in section.splitlines() if line.startswith("| P9 ")]
         self.assertEqual(len(p9), 1)
         self.assertIn("Planning", p9[0])
@@ -138,7 +138,7 @@ class CommittedDatesText(unittest.TestCase):
 
     def setUp(self):
         self.skill = read(PLUGIN / "skills" / "nf-plan" / "SKILL.md")
-        self.method = read(REFERENCE / "METHOD.md")
+        self.method = read(REFERENCE / "dates-updates.md")
         self.updates = read(REFERENCE / "templates" / "updates.md")
         self.summary = read(REFERENCE / "templates" / "delivery-summary.md")
 

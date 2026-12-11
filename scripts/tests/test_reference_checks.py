@@ -15,6 +15,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 INVENTORY = ROOT / "scripts" / "reference-inventory"
 LINKS = ROOT / "scripts" / "reference-links"
+MAP = ROOT / "scripts" / "reference-map.json"
+# The last commit with the reference in its five old files, before the move into core.md and topic files.
+BEFORE_MOVE = "aa2fbfed731dbd80addd67f4cd43b5bfec2a4368"
 
 OLD = """# The method
 
@@ -78,8 +81,13 @@ class Inventory(unittest.TestCase):
         map_path.write_text(json.dumps(mapping), encoding="utf-8")
         return run(INVENTORY, "--old-dir", str(self.old), "--new-dir", str(self.new), "--map", str(map_path))
 
-    def test_the_current_tree_passes_with_the_identity_mapping(self):
-        done = run(INVENTORY)
+    def test_the_current_tree_passes_with_the_mapping_of_the_move(self):
+        # The old files as they were before the move (NF-123), read from git; a shallow clone may not have them.
+        found = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", f"{BEFORE_MOVE}^{{commit}}"],
+                               capture_output=True, check=False)
+        if found.returncode:
+            self.skipTest(f"commit {BEFORE_MOVE} is not in this clone")
+        done = run(INVENTORY, "--old-ref", BEFORE_MOVE, "--map", str(MAP))
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         for name in ("METHOD.md", "protocol.md", "writing.md", "checklist.md", "review.md"):
             self.assertRegex(done.stdout, rf"(?m)^{name}: [1-9]\d* units$")

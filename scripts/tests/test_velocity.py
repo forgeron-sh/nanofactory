@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "plugin" / "scripts" / "velocity"
-PROTOCOL = ROOT / "plugin" / "reference" / "protocol.md"
+PROTOCOL = ROOT / "plugin" / "reference" / "snapshot.md"
 
 AS_OF = "2026-12-10"
 
@@ -354,11 +354,11 @@ class Command(unittest.TestCase):
 
 
 def listed_fields():
-    """The fields the section The planning snapshot of protocol.md lists, as kind.field."""
+    """The fields the section The planning snapshot of snapshot.md lists, as kind.field."""
     text = PROTOCOL.read_text(encoding="utf-8")
-    match = re.search(r"^## 8\. The planning snapshot\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    match = re.search(r"^## The planning snapshot\n(.*?)(?=^## |\Z)", text, re.S | re.M)
     if match is None:
-        raise AssertionError("protocol.md has no section 8, The planning snapshot")
+        raise AssertionError("snapshot.md has no section The planning snapshot")
     kind, fields = None, set()
     for line in match.group(1).splitlines():
         heading = re.match(r"^### (.+)$", line)
@@ -378,7 +378,7 @@ class ProtocolSection(unittest.TestCase):
         read = set(out.stdout.split())
         self.assertTrue(read)
         self.assertEqual(sorted(read - listed_fields()), [],
-                         "the script reads fields that protocol.md section 8 does not list")
+                         "the script reads fields that snapshot.md does not list")
 
     def test_every_field_actually_read_is_listed(self):
         velocity = load()

@@ -1,5 +1,11 @@
 # The targeted review
 
+## The targeted review
+
+A second, fresh session reviews the ticket only when it carries a review label:
+
+The procedure is in `review.md`: one pass aimed at the riskiest invariant the ticket names; a finding blocks only with a test that fails on the reviewed commit, and a defect in the ticket's own work blocks as `review.md` says (section 3, Findings); one second round of fixes; then a human decides. Without a trigger there is no review: CI, the checklist and the audit are enough.
+
 Part of the `nanofactory` Claude Code plugin; the paths in this file are relative to its folder, the plugin's `reference/`.
 
 A targeted review exists because, in the repositories this method comes from, an independent reviewer found defects that the author's own tests did not: a path that escaped its directory, a token printed in a diagnostic, a wrong cache key, files deleted before a cache miss. It also exists in a narrow form because open-ended adversarial reviews, without a stopping rule, cost more session time than the code itself: in Minifactory, four of eight blocking findings did not deserve a round of their own and cost four of the five extra rounds, each one a new crafted variant of a finding already made.

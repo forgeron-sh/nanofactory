@@ -25,7 +25,7 @@ import test_velocity as tv
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "plugin" / "scripts" / "factory-data"
 SCHEDULE = ROOT / "plugin" / "scripts" / "schedule"
-PROTOCOL = ROOT / "plugin" / "reference" / "protocol.md"
+PROTOCOL = ROOT / "plugin" / "reference" / "snapshot.md"
 
 REPO = "o/r"
 P1, P2 = "P-AAA-1", "P-AAA-2"

@@ -2,6 +2,15 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.23.0
+
+Each skill step reads only the topics it needs (Nanofactory P-NF-28: NF-126, NF-127, NF-128; decision NF-121). No rule changes. Nothing to migrate.
+
+- **Routing per step**: `nf-run`, `nf-next`, `nf-plan`, `nf-land`, `nf-orchestrate`, `nf-decide`, `nf-spike`, `nf-bench`, `nf-audit` and `nf-setup` read `core.md` once at the start (`nf-audit` only its Fields and Owner-only moves); every step then names the topic files and sections it reads, at that step, or says it reads nothing new. No skill reads `METHOD.md` or a list of whole files up front.
+- **Topic only**: `nf-review`, `nf-session`, `nf-health` and `nf-wrapup` read their topic without the core.
+- **Measured** (NF-128, `Research: Real load of the skills on the split reference`, NF-118's protocol rerun on the routed skills, one run per skill): the tokens loaded before the first step fall from 62.8k to 14.9k for `nf-next`, from 59.8k to 13.3k for `nf-run` and from 47.7k to 17.0k for `nf-plan`.
+- **Fix** (NF-119): `nf-next` step 8 sends a change of planned points through planning (`nf-plan`, re-estimate) with a comment, as `ticket.md`, Planned points says, instead of the retired `nf-pilot`.
+
 ## 0.22.0
 
 The reference is a short core and topic files, with no rule lost (Nanofactory P-NF-27: NF-122, NF-123, NF-124; decision NF-121). No rule changes and no sentence is reworded. Repositories and teams that cite the old files act once: migration in [`reference/migrations.md`](reference/migrations.md).

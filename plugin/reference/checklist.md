@@ -28,7 +28,9 @@ Most blocked work in the repositories this method comes from was blocked by a de
 ## B. Before a ticket is `Done`
 
 - [ ] Every acceptance check holds, and the **Done** comment says how each passed.
-- [ ] Tests came before the code where there is behaviour; a test changed after its commit is named in the **Done** comment.
+- [ ] Tests came before the code where there is behaviour, in a commit of their own that builds alone, and each new test was seen failing for the reason its check gives; a test changed after its commit is named in the **Done** comment.
+- [ ] Each acceptance check names, on its ✓ line, the test or command that proves it, read again: it would fail if the check were false. A check that says every, each, any or never is tested on each member it ranges over that the ticket puts in scope, not on one.
+- [ ] A test that guards a fix was run on the code before the fix and fails there; the **Done** comment says so. No assertion was weakened, loosened or removed to get green; a test fixed because it was wrong is named, with why.
 - [ ] The repository's check, the one its `AGENTS.md` names, passes locally.
 - [ ] No secret, no real personal data, in code, fixtures, logs, comments or documents.
 - [ ] Every change outside the scope is named with why in the **Done** comment.

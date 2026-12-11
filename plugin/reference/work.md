@@ -71,14 +71,14 @@ Git and Linear cannot be written together; this order makes every gap visible to
 - [ ] No assertion was weakened, loosened or removed to get green; a test fixed because it was wrong is named, with why.
 - [ ] The repository's check, the one its `AGENTS.md` names, passes locally.
 - [ ] No secret and no real personal data in code, fixtures, logs, comments or documents.
-- [ ] Every change outside the scope is named with why in the **Done** comment.
+- [ ] Every change outside the scope is named with why in the **Done** comment (When to stop and ask).
 - [ ] Documentation that the change makes false is updated in the same pull request.
 - [ ] The pull request adds no record of the work to git (`core.md`, Principles, 10).
-- [ ] Defects in this ticket's own work are fixed in it; only findings outside it, or left non-blocking by the review, are tickets in `Triage`, *related to* this one (Findings).
-- [ ] The targeted review, if any, is `valid`, or a person accepted the remaining findings.
-- [ ] Every deliverable is a document in the drive it belongs to, with its title prefix, and is cited in the **Done** comment; a file that is not text stays on its spike or bench branch, or where it was made, and is linked by commit (`records.md`, Drives).
-- [ ] The comments follow `templates/comments.md`: **Started**, a **Resumed** per later session, the **Progress** that matter, and **Done** with its checks and its telemetry.
-- [ ] The work wrote no project, initiative or pitch, and edited no project or team document it did not create.
-- [ ] The work wrote nothing in `Product` or `Architecture`: if it finished or changed a feature, a term, the status line or a component, the **Done** has its `Updates` line, and `Proof owed` for a feature; otherwise it has no `Updates` line (`delta.md`, At close).
+- [ ] Each finding is handled as Findings says.
+- [ ] The targeted review, if any, is `valid`, or a person accepted the remaining findings (`review.md`, Rounds).
+- [ ] Every deliverable is in its drive, with its title prefix, and cited in the **Done** comment (`records.md`, Drives).
+- [ ] The comments follow `templates/comments.md`: **Started**, a **Resumed** per later session, the **Progress** that matter, and **Done** with its checks and its telemetry (Sessions; `telemetry.md`, Telemetry: the end of the Done comment).
+- [ ] The work wrote no project, initiative or pitch, and edited no project or team document it did not create (`core.md`, The write protocol; `records.md`, Drives).
+- [ ] The work wrote nothing in `Product` or `Architecture`, and the **Done** has its `Updates` line, or none, as `delta.md`, At close, says.
 - [ ] `nf-audit` on this ticket prints nothing.
-- [ ] The pull request's title is in Conventional Commits and ends with the ticket's identifier in parentheses (`feat: configurations can include files (FOR-12)`); its body says what was verified and what was not.
+- [ ] The pull request's title is in Conventional Commits and ends with the ticket's identifier in parentheses (`feat: configurations can include files (FOR-12)`); its body follows The pull request body.

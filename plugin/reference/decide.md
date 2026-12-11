@@ -115,11 +115,13 @@ The bench is `Done` when the owner accepts it.
 
 ## C. Before a spike is `Todo`
 
+Each line checks a part of Research: studies, spikes and benches, The spike.
+
 - [ ] It asks one question, in one sentence, and says the hypothesis it tests.
-- [ ] Its baseline is named: the status quo or an alternative, so that "change nothing" can be the answer.
-- [ ] Every criterion is a gate that passes or fails, or a measure with a metric and a threshold, and says how it is measured.
-- [ ] The protocol says what is built, on which data, how many runs, on which machine.
+- [ ] Its baseline is named.
+- [ ] Every criterion is a gate or a measure, and says how it is measured.
+- [ ] Its protocol is written.
 - [ ] `Type` is `feasibility`, `measure` or `concept`, and `Budget` is set in minutes.
 - [ ] It belongs to a delivery of the team, usually a `Study`, and is *related to* what it feeds.
-- [ ] In `hitl` mode, the owner approved the criteria in a comment.
+- [ ] In `hitl` mode, the owner approved the criteria in a comment (rule 1).
 - [ ] No other spike, bench or `Research:` document already answers the question.

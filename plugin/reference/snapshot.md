@@ -2,11 +2,14 @@
 
 ## The planning snapshot
 
-The scripts of `scripts/` that compute the figures of points, velocity, allocation and schedule read one JSON file, the planning snapshot. An agent writes it from what it read in Linear; no script reads Linear. The format is defined here, once, for every script. `scripts/velocity` and `scripts/schedule` read the fields marked `reads` in their column (`schedule` reuses the reader of `velocity`, so it reads every field `velocity` reads); a test of the repository fails when a script reads a field this section does not list or marks. A field a script does not read may be present: it is ignored.
-
-Dates are `YYYY-MM-DD`; a time is a UTC timestamp such as `2026-12-10T09:30:00Z`. A value that Linear does not hold is `null`, never invented. Points are on the scale 1, 2, 3, 5, 8, 13, 21.
-
-No skill writes `allocation`. A snapshot without it has an empty `weeks` and `days`, which every script reads as the total 1 and no share. The fields stay listed here because scripts still read them, and no script reads a field this section does not list. The working calendar is the only part of the `Allocation` document that is written.
+- The scripts of `scripts/` that compute points, velocity, allocation and schedule read one JSON file, the planning snapshot. An agent writes it from what it read in Linear; no script reads Linear.
+- Its format is defined here, once, for every script.
+- `scripts/velocity` and `scripts/schedule` read the fields marked `reads` in their column; `schedule` reuses the reader of `velocity`, so it reads every field `velocity` reads.
+- A test of the repository fails when a script reads a field this section does not list or mark. A field a script does not read may be present: it is ignored.
+- Dates are `YYYY-MM-DD`; a time is a UTC timestamp such as `2026-12-10T09:30:00Z`. A value that Linear does not hold is `null`, never invented.
+- Points are on the scale 1, 2, 3, 5, 8, 13, 21.
+- No skill writes `allocation`. A snapshot without it has an empty `weeks` and `days`, which every script reads as the total 1 and no share. Its fields stay listed because scripts read them.
+- The working calendar is the only part of the `Allocation` document that is written.
 
 ### The snapshot
 
@@ -156,13 +159,24 @@ One entry per row of the `Sessions` documents.
 
 ### What `scripts/factory-data` does with it
 
-`scripts/factory-data` reads the same snapshot through `velocity` and `schedule`, and the fields it adds (those marked `no | no` above), and prints one JSON document. Each section carries its source and date in `sources`; the `version` holds the build time and the first 12 hex digits of the SHA-256 of the document without its `version`, serialised with sorted keys. No figure of a report is computed anywhere else.
-
+- `scripts/factory-data` reads the same snapshot through `velocity` and `schedule`, and the fields marked `no | no` above, and prints one JSON document.
+- Each section of it carries its source and date in `sources`.
+- Its `version` holds the build time and the first 12 hex digits of the SHA-256 of the document without its `version`, serialised with sorted keys.
+- No figure of a report is computed anywhere else.
 - **`productivity`**: per working day (a day not worked is left out), the planned points of the work tickets closed (`Landing` or `Done`) that day, the agent hours (the `active_seconds` of the sessions that started that day) and their ratio. `planning` is the median of the last 15 working days with both points and hours, with the first and third quartiles; `provisional` under 3 days, `not estimable` with none.
-- **`milestones`**: per project not `Completed` or `Canceled`, its milestones in order, each with its outcome and done criterion (the `- Outcome:` and `- Done when:` lines of its description), its target date, the planned points (a ticket with no estimate counts 0), `to_estimate` when a ticket has none, `over_cap` above 20 points, `waits_for`, and against its target date the points left, the working days left, the agent hours needed at the planning productivity and per working day, and `overdue`. A milestone with no ticket is valid and is never done. It waits for the milestone that owns a ticket blocking one of its tickets (`relation`); a project dependency is a wait on that project being `Completed` (`dependency`, on every milestone of the project). When no relation joins two milestones of a project, each waits for the one before it (`order`). `available`: not done and every wait met. A milestone is completed when it has tickets and all are Done, on the day of the latest of their completions.
+- **`milestones`**: per project not `Completed` or `Canceled`, its milestones in order, each with its outcome and done criterion (the `- Outcome:` and `- Done when:` lines of its description), its target date, the planned points (a ticket with no estimate counts 0), `to_estimate` when a ticket has none, `over_cap` above 20 points, `waits_for`, and against its target date the points left, the working days left, the agent hours needed at the planning productivity and per working day, and `overdue`.
+  - A milestone with no ticket is valid and is never done.
+  - It waits for the milestone that owns a ticket blocking one of its tickets (`relation`); a project dependency is a wait on that project being `Completed` (`dependency`, on every milestone of the project).
+  - When no relation joins two milestones of a project, each waits for the one before it (`order`).
+  - `available`: not done and every wait met.
+  - A milestone is completed when it has tickets and all are Done, on the day of the latest of their completions.
 - **`projects`**: dependencies, dates, the planned points left, and for a dated project the agent hours needed at the planning productivity and per working day from `as_of` to the target date (the calendar's working days).
-- **`health`**: over the 15 days ending on `as_of`, the vital signs with their daily series and trend, four gauges in 0..1 with their formula, and the bill: tokens per model of the window, priced with `calibration.prices`, `not measured` for a model without a price. `objectives_held` is the share, among the milestones completed in the window and those whose target date fell in it without being completed, of those completed on or before their target date (a milestone completed without a target date is in the first group and not held); missing when there is none. `pace` is the window's productivity over the planning median, at most 1. `health` is the mean of `objectives_held`, `pace`, `debt` and the CI success rate on main; a part with no value is left out and named.
-- **`positions`**: those `schedule --format json` prints. **`github`**: the pull requests merged and the completed workflow runs on main per day, from GitHub, or a gap with `--no-github`.
+- **`health`**: over the 15 days ending on `as_of`, the vital signs with their daily series and trend, four gauges in 0..1 with their formula, and the bill: tokens per model of the window, priced with `calibration.prices`, `not measured` for a model without a price.
+  - `objectives_held` is the share, among the milestones completed in the window and those whose target date fell in it without being completed, of those completed on or before their target date (a milestone completed without a target date is in the first group and not held); missing when there is none.
+  - `pace` is the window's productivity over the planning median, at most 1.
+  - `health` is the mean of `objectives_held`, `pace`, `debt` and the CI success rate on main; a part with no value is left out and named.
+- **`positions`**: those `schedule --format json` prints.
+- **`github`**: the pull requests merged and the completed workflow runs on main per day, from GitHub, or a gap with `--no-github`.
 
 ### What `scripts/velocity` computes from it
 

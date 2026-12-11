@@ -126,35 +126,39 @@ Milestones are the objectives of a delivery: Linear project milestones (The mile
 
 ## D. Before a delivery is `Planned`
 
-- [ ] Its name states one outcome a person can see, in a short sentence, and carries no version number (`delivery.md`, The delivery).
+Each line checks a rule of The delivery unless it names another section.
+
+- [ ] Its name states one outcome a person can see, and carries no version.
 - [ ] Its summary says the goal in one sentence, and its description follows `templates/delivery.md`.
-- [ ] It has two to five exit criteria, each an observation someone else can check; optional ones say `(optional)`. A `Study` has one per question.
-- [ ] Its appetite is in working days, one by default, three at most; once its tickets are dated, its target date is the latest of their due dates.
-- [ ] It holds one outcome: work with another outcome, or with different dependencies, is another delivery.
-- [ ] It lists no implementation steps, and its likely size is three to ten tickets; past about twelve, it is cut into stages.
+- [ ] It has its exit criteria.
+- [ ] Its appetite is set; once its tickets are dated, its target date is the latest of their due dates (`dates-updates.md`, Dates).
+- [ ] It holds one outcome.
+- [ ] It lists no implementation steps, and its likely size fits.
 - [ ] It has its `Delivery` label, its initiative, and a priority that places it among the team's deliveries.
-- [ ] Its last exit criterion is its **Updates** line, naming the features of `Product` and their proofs, the glossary terms and the sections of `Architecture` it will update, or `none` (delta.md, Product, architecture and the delta).
+- [ ] Its last exit criterion is its **Updates** line, or `none` (`delta.md`, Product, architecture and the delta).
 - [ ] Its risks and what is out of scope are written.
-- [ ] It holds milestones, each checked by checklist F, and its project dependencies are set without a cycle.
+- [ ] It holds milestones, each checked by checklist F, and its project dependencies are set without a cycle (Milestones, productivity, the wrap-up and Health).
 - [ ] A `Feature` has its `Design:` line in its details, as `design-gate.md`, The Design line says. A `Foundation` with a design question has the same.
 - [ ] A `Foundation` or `Feature` delivery has its landing ticket (kind `Task`, label `delivery-landing`) in its last milestone, *blocked by* its other tickets (landing.md, The landing).
 
 ## E. Before an initiative is `Proposed`
 
-- [ ] Its name states the outcome it aims at, not a topic and not a version (`delivery.md`, The initiative).
-- [ ] Its description follows `templates/initiative.md`: the outcome, why now, and a measure with the value that means achieved.
-- [ ] Its target date is that of its last planned delivery, at most four weeks away.
-- [ ] It names no tickets, and is likely to hold one to five deliveries; when its solution is not known, its first delivery is a `Study`.
+Each line checks a rule of The initiative unless it names another section.
+
+- [ ] Its name states the outcome it aims at, not a topic and not a version.
+- [ ] Its description follows `templates/initiative.md`: the outcome, why now, and its measure.
+- [ ] Its target date is that of its last planned delivery, within its period (`dates-updates.md`, Dates).
+- [ ] It names no tickets, and its likely size fits; when its solution is not known, its first delivery is a `Study`.
 
 ## F. Before a milestone is planned
 
-A milestone may have no ticket yet: a milestone without tickets is not a finding. Each line names the audit rule that finds the drift.
+A milestone may have no ticket yet: a milestone without tickets is not a finding. Each line names the rule it checks and the audit finding when it fails.
 
 | Check | Audit finding when it fails |
 | --- | --- |
-| Its description has an `- Outcome:` line, one sentence saying what will be true. | `Y1 milestone: no Outcome line → write it in one sentence` |
-| Its description has a `- Done when:` line, a criterion someone else can check. | `Y1 milestone: no Done when line → write the criterion` |
-| It has a target date, in the order of the project's milestones. | `Y1 milestone: no target date → set it with nf-plan` |
-| Each work ticket is estimated when it is created, before work on it starts, by analogy (checklist A, planned points). | `Y3 milestone: work ticket Todo or later without an estimate → plan its points by analogy` (and T16) |
-| Its known tickets add up to 20 planned points at most; above that it is split in two, each with its own outcome, done criterion and target date. | `Y3 milestone: more than 20 planned points → split it` |
-| Where it waits on another milestone, a ticket of it is *blocked by* a ticket of the other; where its project waits on another project, a Linear project dependency says so, and no chain of dependencies returns to its start. | `Y4 project dependencies: cycle → remove the dependency that closes it` |
+| Its `- Outcome:` line (The milestone). | `Y1 milestone: no Outcome line → write it in one sentence` |
+| Its `- Done when:` line (The milestone). | `Y1 milestone: no Done when line → write the criterion` |
+| Its target date, in the order of the project's milestones (The milestone). | `Y1 milestone: no target date → set it with nf-plan` |
+| Each work ticket estimated when it is created (`ticket.md`, Planned points). | `Y3 milestone: work ticket Todo or later without an estimate → plan its points by analogy` (and T16) |
+| At most 20 planned points, else split (The milestone). | `Y3 milestone: more than 20 planned points → split it` |
+| Its waits written as relations and project dependencies, with no cycle (Milestones, productivity, the wrap-up and Health, Order and dependencies). | `Y4 project dependencies: cycle → remove the dependency that closes it` |

@@ -30,7 +30,7 @@ The documents attached to a level are that level's **drive**: where its delivera
 
 | System project | Its drive holds |
 | --- | --- |
-| `Wrap-ups` | its index and one document per wrap-up (`reports.md`, Milestones, productivity, the wrap-up and Health) |
+| `Wrap-ups` | its index and one document per wrap-up (`reports.md`, The wrap-up) |
 | `Sessions` | one document per day (`telemetry.md`, The session report) |
 | `Planning`, of team NF only, serving every team of the workspace | `Calibration`, from `templates/calibration.md`: the versions of the formula of points with their coefficients as JSON, the anchor tickets, the estimation quality; and `Allocation`, from `templates/allocation.md`: the working calendar only |
 

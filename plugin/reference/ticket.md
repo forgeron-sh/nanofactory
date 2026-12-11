@@ -96,24 +96,24 @@ Check that the contract has none of these defects, which blocked work more often
 
 ## A. Before a ticket is `Todo`
 
-Check each line; fix the ticket before it is worked.
+Check each line against the section it names; fix the ticket before it is worked.
 
-- [ ] Its title states what will be true, in a short sentence, with no "and" and no colon followed by a list (`core.md`, Principles for every level).
-- [ ] It says what is wrong or wanted so that someone else could tell whether it is done, and how it serves the delivery when it has one.
-- [ ] It is one concern (One concern: the split test), and it is not smaller than what a reviewer can judge alone.
-- [ ] It holds no open question: each one is a `Question` ticket that *blocks* it, or a decision.
-- [ ] It says what and why, not a step-by-step plan.
-- [ ] It is in a delivery of the team `In Progress` (a `Foundation` or `Feature` project, with its branch) and in the milestone it serves; or it is a one-shot fix that no delivery of its team fits, and has no project.
-- [ ] Its acceptance has one to six checks, each passing or failing, and every check is a command or an observation that exists today in this repository (no command to be invented, no check that only works after the merge).
-- [ ] It fits in one pull request that a person reads in a few minutes; otherwise it is split into sub-issues, and those are the tickets made ready.
-- [ ] `Budget` is set, in minutes (60 by default), and fits the work; more than two hours means two tickets.
-- [ ] Its due date is set: the day it is made ready plus one working day per open ticket it is *blocked by*, in chain, or the day the owner is asked to act by (`dates-updates.md`, Dates).
-- [ ] On a work ticket (`Task`, `Defect`, `Debt`), its planned points are set as Planned points says: an Estimate of 1, 2, 3, 5, 8 or 13 set by planning by analogy, never by the coder, and a `Points` line naming the anchor (`Points: 3, like NF-69`); never 21.
-- [ ] `Scope` says, in words, the part of the code the ticket may change; `Areas` locate it, including the lockfile, golden files, schemas and documentation the change makes false.
+- [ ] Its title states what will be true, with no "and" and no colon followed by a list (Writing it; `core.md`, Principles for every level, 5).
+- [ ] Its What lets someone else tell whether it is done, and says how it serves its delivery when it has one (Writing it).
+- [ ] It is one concern, and not below a reviewable unit (One concern: the split test; Never below a reviewable unit).
+- [ ] It holds no open question (`core.md`, Principles for every level, 4).
+- [ ] It says what and why, not a step-by-step plan (`core.md`, Principles for every level, 3).
+- [ ] It is in a delivery of the team `In Progress` (a `Foundation` or `Feature` project, with its branch) and in the milestone it serves; or it is a one-shot fix that no delivery of its team fits, and has no project (Ticket, points and sub-issues; `delivery.md`, Initiative, pitch and delivery).
+- [ ] Its acceptance has one to six checks, each passing or failing, and each a command or an observation that exists today in this repository: no command to be invented, no check that only works after the merge (Writing it).
+- [ ] It fits in one pull request that a person reads in a few minutes; otherwise it is split into sub-issues, and those are the tickets made ready (`core.md`, Principles, 3; Ticket, points and sub-issues).
+- [ ] Its `Budget` is set in minutes and fits the work (One concern: the split test).
+- [ ] Its due date is set (`dates-updates.md`, Dates).
+- [ ] On a work ticket, its planned points and `Points` line are set (Planned points).
+- [ ] `Scope` and `Areas` are written (Ticket, points and sub-issues), and `Areas` misses none of the files of Writing it.
 - [ ] Out of scope is written when a reasonable agent might do more than asked.
 - [ ] Every issue in `Decisions` is a `Done` decision; none is `In Review`, `Canceled` or `Duplicate`.
-- [ ] In a `Feature` delivery, its design gate holds: every issue of its `Design` milestone is closed with an answer, or its `Design:` line says `none` or `settled by` (`design-gate.md`, The design gate). Without it, audit G1.
+- [ ] In a `Feature` delivery, its design gate holds: every issue of `Design` is closed with an answer, or its `Design:` line says `none` or `settled by` (`design-gate.md`, The Design line and The gate; audit G1).
 - [ ] The tickets it is *blocked by* are closed (`Landing` or `Done`), or will be before it starts.
-- [ ] Its review labels name the triggers that apply (Review triggers), or there are none; with one, the riskiest invariant is written in one sentence.
-- [ ] `Mode` is `afk`, or `hitl` with the decision a person must take named.
-- [ ] The `## Details` list is the last section and gives at least `Budget` (in minutes) and `Scope`, and `Points` for a work ticket.
+- [ ] Its review labels name the triggers that apply, or there are none (Review triggers); with one, the riskiest invariant is written in one sentence (Ticket, points and sub-issues).
+- [ ] `Mode` is `afk`, or `hitl` with the decision a person must take named (Ticket, points and sub-issues).
+- [ ] `## Details` is the last section, with at least `Budget` (in minutes) and `Scope`, and `Points` on a work ticket (Ticket, points and sub-issues; `core.md`, Fields).

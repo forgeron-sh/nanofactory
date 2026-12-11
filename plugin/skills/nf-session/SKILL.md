@@ -5,11 +5,13 @@ description: End an agent session with its measured report (Nanofactory method) 
 
 # Report the session
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/telemetry.md` (The session report) and `${CLAUDE_PLUGIN_ROOT}/reference/records.md` (the **Session** comment, and the Sessions document) first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team. Every Linear call names that workspace.
+This skill reads no core: each step below names the files and sections of the reference it reads, at that step; read no other part of the reference. A file named without a path is in `${CLAUDE_PLUGIN_ROOT}/reference/`; a name in parentheses inside a rule says where that rule is written, and is not a reading instruction. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team. Every Linear call names that workspace.
 
 The figures of the report are measured by `${CLAUDE_PLUGIN_ROOT}/scripts/session-facts`, from the transcript and GitHub. You write none of them, correct none, and add none: the only text of yours is the Brief line. The report is the last thing you do, after the final status of the ticket is set: it never changes a status, a ticket or a pull request.
 
 ## 1. Measure
+
+Read the two parts of `telemetry.md` titled The session report: the one inside Telemetry: the end of the Done comment, and the section.
 
 Run the script twice with the same arguments, once per format, and keep both outputs (they carry the same fingerprint):
 
@@ -25,13 +27,19 @@ Run the script twice with the same arguments, once per format, and keep both out
 
 ## 2. Brief
 
+Reads nothing new.
+
 Write two or three lines after `Brief:` in the comment output: what the session did and what it left, in plain sentences, with no figure and no judgement of its quality. Nothing else in the output is changed.
 
 ## 3. Post the comment
 
+Read `records.md`, What the service keeps (how a comment comes back when you read it back).
+
 On the ticket (the one named by `--ticket`), a comment whose first line is the kind `**Session**`, alone in bold, then an empty line, then the script's lines unchanged, ending with your Brief. Read it back: the lines and the fingerprint must be those of the script. A reviewer posts on the ticket it reviewed. A planner with no ticket (the transcript passed by `--transcript`) posts no comment: only the row is written.
 
 ## 4. Append the row
+
+Reads nothing new, except `records.md`, System projects, when the `Sessions` project or the day's document is missing.
 
 1. The project: in `list_projects` for the team, the project `Sessions` (label `system`). If it is missing, create it: name `Sessions`, label `system`, no start date, no target date, no issue, a one-line summary (records.md, System projects). Never a second one. If the label `system` does not exist, stop and say so: that is `nf-setup`.
 2. The document: in the project's drive (`list_documents` with the project), the one titled `Sessions · YYYY-MM-DD`, the day of the session's start in UTC, the first cell of the row. If it is missing, create it from `${CLAUDE_PLUGIN_ROOT}/reference/templates/sessions.md` (without its opening HTML comment, the date filled in).
@@ -40,6 +48,8 @@ On the ticket (the one named by `--ticket`), a comment whose first line is the k
 The row is the script's `--format row` output, unchanged: it holds no free text.
 
 ## 5. Post the Points comment
+
+Read `telemetry.md`, Planned and measured points and The points comment, only when this step runs.
 
 Only when this session closed its ticket: the ticket is `Landing` or `Done` (read it back, do not assume), the role is `coder` or `reviewer` and the ticket is a work ticket (`Task`, `Defect`, `Debt`). Otherwise skip this step. It comes after the row of step 4, because the row is one of its inputs. At most one **Points** comment per ticket: if the ticket already has one, post nothing.
 

@@ -7,6 +7,25 @@ claude plugin marketplace add forgeronsh/nanofactory#v0.6.0
 claude plugin install nanofactory@nanofactory
 ```
 
+## From 0.20.0 to the next version: delivery branches and landing
+
+<!-- Draft of NF-108, decision NF-111, proposed. The version number is set when the pull request is merged, after the other proposals of P-NF-25. -->
+
+**A delivery lands on the default branch whole, from its own branch, through a landing ticket** (NF-111). Each repository and each team acts once, between deliveries if it can.
+
+In the repository:
+
+1. Name a light check in the `AGENTS.md` sentence that names the repository's check, when the repository has one that is faster than the full check (as `forgeronsh/linear` names `check:push` beside `check`). A repository that names only one runs it in both tiers; nothing else changes.
+2. Optional until the template offers it (a TPL ticket): a ruleset on `refs/heads/delivery/*` like the one of the default branch, and a CI that runs the heavy jobs only on a pull request into the default branch that is not a draft. Without it, every pull request runs everything, which is slower and never weaker.
+
+In Linear, once per workspace and once per team (`nf-setup` does the labels, `nf-plan` the rest, and each record is read back):
+
+1. Create the workspace labels `landing` (plain) and `review:merge` (beside the other review triggers).
+2. For each `Foundation` or `Feature` project `In Progress`: if its tickets have all been merged into the default branch, finish it as before (its end, now made by `nf-land` without a merge). Otherwise give it its branch and its landing ticket: `delivery/P-FOR-3-<slug>` from the head of the default branch with the empty commit `chore: start P-FOR-3`, its draft delivery pull request into the default branch, and the landing ticket (kind `Task`, label `landing`, in its last milestone, *blocked by* its open tickets). Its open tickets are rebased on the delivery branch: a ticket `Todo` simply branches from it; a ticket in progress changes the base of its pull request to the delivery branch (`gh api -X PATCH repos/{owner}/{repo}/pulls/{n} -f base=delivery/...`) and merges it in.
+3. The deltas already applied by tickets merged before the migration stay as they are; only the tickets closed after it leave their delta owed to the landing.
+
+From now on several `Foundation` or `Feature` projects may be `In Progress` (`nf-audit` P1 only counts studies), tickets of a delivery target its branch, the owner starts a landing by taking the delivery pull request out of draft, and `nf-audit` reports L1 to L4. The method section of `AGENTS.md` does not change.
+
 ## From 0.19.1 to 0.20.0
 
 **`Dailies` is renamed `Wrap-ups`** (NF-103): the system project that holds a team's wrap-ups, and its index document, take the name of what they hold. Nothing changes in the repository, and no script looks a project up by its name. In Linear, once per team, renaming and never creating a new project or document beside the old one (`nf-setup` does it, and reads every record back):

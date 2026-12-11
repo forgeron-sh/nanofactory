@@ -183,7 +183,9 @@ class CommittedDatesText(unittest.TestCase):
         self.assertRegex(completed, r"(?m)^Points: planned \d+, measured \d+")
         self.assertRegex(self.summary, r"(?m)^- Points: planned \d+, measured \d+")
         self.assertIn("velocity", self.summary)
-        self.assertRegex(self.skill, r"(?s)End a delivery.*velocity")
+        # The end of a delivery moved from nf-plan to nf-land (decision NF-111).
+        landing = read(PLUGIN / "skills" / "nf-land" / "SKILL.md")
+        self.assertRegex(landing, r"(?s)Close the delivery.*velocity")
 
 
 if __name__ == "__main__":

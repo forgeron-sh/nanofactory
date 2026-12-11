@@ -65,4 +65,4 @@ Exit 1 (an input is unusable): retry once with inputs read again; then post noth
 
 ## Output
 
-One line: the **Session** comment posted and the row's document, then the **Points** comment posted or why it was not (ticket not closed, one already there, a row with `Active` unknown), or what was unknown and why.
+One line: the **Session** comment posted and the row's document, then the **Points** comment posted or why it was not (ticket neither `Landing` nor `Done`, one already there, a row with `Active` unknown), or what was unknown and why.

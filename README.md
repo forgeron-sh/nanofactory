@@ -31,7 +31,7 @@ Nanofactory is a work method for a repository built by an owner and agents. The 
 - **Checklists**: [ticket lint, end of ticket, spike lint](plugin/reference/checklist.md).
 - **Targeted review**: [when and how](plugin/reference/review.md), only for risky changes.
 - **Templates**: [the bodies of Linear descriptions and documents](plugin/reference/templates/): initiative, pitch, delivery, ticket, decision, bench, spike, research, product, architecture, deliverable, delivery summary, proof pages, the daily and its index, comments and updates.
-- **Skills**: `nf-setup`, `nf-plan`, `nf-next`, `nf-run`, `nf-review`, `nf-decide`, `nf-bench`, `nf-spike`, `nf-orchestrate`, `nf-audit`, `nf-session`, `nf-wrapup`, `nf-health`, in [`plugin/skills/`](plugin/skills/).
+- **Skills**: `nf-setup`, `nf-plan`, `nf-next`, `nf-run`, `nf-review`, `nf-decide`, `nf-bench`, `nf-spike`, `nf-orchestrate`, `nf-land`, `nf-audit`, `nf-session`, `nf-wrapup`, `nf-health`, in [`plugin/skills/`](plugin/skills/).
 - **The plugin**: [`plugin/`](plugin/), a Claude Code plugin that holds all of the above; this repository is its marketplace. [Changelog](plugin/CHANGELOG.md), [migrations](plugin/reference/migrations.md).
 
 Why it looks like this: the Linear document "Research: How Codebase, Minifactory and Stackforge were built" of team `NF`, a study of how those repositories were actually built. This repository holds no documents of the work: product, architecture, research, decisions and plans are in Linear (principle 10 of the method).
@@ -45,7 +45,7 @@ claude plugin marketplace add forgeronsh/nanofactory
 claude plugin install nanofactory@nanofactory
 ```
 
-Then ask an agent "help me set up Nanofactory" (the skill `/nanofactory:nf-setup`): it looks at the repository and the workspace, asks only what it cannot find, shows its plan, and once you agree creates in Linear what is missing (the team, its statuses, the labels, nine views, the templates, the documents `Product` and `Architecture`) and writes the Nanofactory section of `AGENTS.md`. Nothing else of the method goes into the repository. A repository set up by a version older than 0.6.0 migrates first with the plugin at tag `v0.6.0` ([`plugin/reference/migrations.md`](plugin/reference/migrations.md)).
+Then ask an agent "help me set up Nanofactory" (the skill `/nanofactory:nf-setup`): it looks at the repository and the workspace, asks only what it cannot find, shows its plan, and once you agree creates in Linear what is missing (the team, its statuses, the labels, ten views, the templates, the documents `Product` and `Architecture`) and writes the Nanofactory section of `AGENTS.md`. Nothing else of the method goes into the repository. A repository set up by a version older than 0.6.0 migrates first with the plugin at tag `v0.6.0` ([`plugin/reference/migrations.md`](plugin/reference/migrations.md)).
 
 ## Work on this repository
 

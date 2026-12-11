@@ -11,7 +11,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] It is one concern: no reviewer could accept one part of its pull request and refuse another (the split test, `writing.md` section 2), and it is not smaller than what a reviewer can judge alone.
 - [ ] It holds no open question: each one is a `Question` ticket that *blocks* it, or a decision.
 - [ ] It says what and why, not a step-by-step plan.
-- [ ] It is in the team's active delivery, the `Foundation` or `Feature` project `In Progress`, and in the milestone it serves; or it is a one-shot fix (METHOD section 3) that no delivery of its team fits, and has no project.
+- [ ] It is in a delivery of the team `In Progress` (a `Foundation` or `Feature` project, with its branch) and in the milestone it serves; or it is a one-shot fix (METHOD section 3) that no delivery of its team fits, and has no project.
 - [ ] Its acceptance has one to six checks, each passing or failing, and every check is a command or an observation that exists today in this repository (no command to be invented, no check that only works after the merge).
 - [ ] It fits in one pull request that a person reads in a few minutes; otherwise it is split into sub-issues, and those are the tickets made ready.
 - [ ] `Budget` is set, in minutes (60 by default), and fits the work; more than two hours means two tickets.
@@ -20,6 +20,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] `Scope` says, in words, the part of the code the ticket may change; `Areas` locate it, including the lockfile, golden files, schemas and documentation the change makes false.
 - [ ] Out of scope is written when a reasonable agent might do more than asked.
 - [ ] Every issue in `Decisions` is a `Done` decision. None is `In Review`, `Canceled` or `Duplicate`.
+- [ ] In a `Feature` delivery, its design gate holds: every issue of its `Design` milestone is closed with an answer, or its `Design:` line says `none` or `settled by` (METHOD section 3, The design gate). Without it, audit G1.
 - [ ] The tickets it is *blocked by* are closed (`Landing` or `Done`), or will be before it starts.
 - [ ] Its review labels name the triggers that apply (`METHOD.md` section 7), or there are none; with one, the riskiest invariant is written in one sentence.
 - [ ] `Mode` is `afk`, or `hitl` with the decision a person must take named.
@@ -28,7 +29,9 @@ Most blocked work in the repositories this method comes from was blocked by a de
 ## B. Before a ticket is closed (`Landing`)
 
 - [ ] Every acceptance check holds, and the **Done** comment says how each passed.
-- [ ] Tests came before the code where there is behaviour; a test changed after its commit is named in the **Done** comment.
+- [ ] Tests came before the code where there is behaviour, in a commit of their own that builds alone, and each new test was seen failing for the reason its check gives; a test changed after its commit is named in the **Done** comment.
+- [ ] Each acceptance check names, on its ✓ line, the test or command that proves it, read again: it would fail if the check were false. A check that says every, each, any or never is tested on each member it ranges over that the ticket puts in scope, not on one.
+- [ ] A test that guards a fix was run on the code before the fix and fails there; the **Done** comment says so. No assertion was weakened, loosened or removed to get green; a test fixed because it was wrong is named, with why.
 - [ ] The repository's check, the one its `AGENTS.md` names, passes locally.
 - [ ] No secret, no real personal data, in code, fixtures, logs, comments or documents.
 - [ ] Every change outside the scope is named with why in the **Done** comment.
@@ -38,8 +41,8 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] The targeted review, if any, is `valid`, or a human accepted the remaining findings.
 - [ ] Every deliverable is a document in the drive it belongs to, with its title prefix, and is cited in the **Done** comment; a file that is not text stays on its spike or bench branch, or where it was made, and is linked by commit.
 - [ ] The comments follow `templates/comments.md`: **Started** (and a **Resumed** per later session), the **Progress** that matter, and **Done** with its checks and its telemetry.
-- [ ] The work wrote no record of planning: no project, initiative or pitch, and edited no project or team document it did not create, `Product` and `Architecture` included.
-- [ ] If the work finished or changed a feature, a term, the status line or a component, the **Done** has its `Updates` line naming each entry precisely enough to apply (and `Proof owed` for a feature), for planning to apply when the ticket lands; otherwise there is no `Updates` line (METHOD section 3, The delta).
+- [ ] The work wrote no record of planning: no project, initiative or pitch, and edited no project or team document it did not create. `Product` and `Architecture` not at all: the ticket's delta is named, never applied at close.
+- [ ] If the work finished or changed a feature, a term, the status line or a component, the **Done** has its `Updates` line (and `Proof owed` for a feature); the entries are owed, applied after the merge by `nf-land` (by the delivery's landing for a ticket of a delivery, on the ticket itself for a standalone ticket); otherwise there is no `Updates` line (METHOD section 3, The delta).
 - [ ] `nf-audit` on this ticket prints nothing.
 - [ ] The pull request's title is in Conventional Commits and ends with the ticket's identifier in parentheses (`feat: configurations can include files (FOR-12)`); its body says what was verified and what was not.
 
@@ -66,6 +69,8 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] Its last exit criterion is its **Updates** line, naming the features of `Product` and their proofs, the glossary terms and the sections of `Architecture` it will update, or `none` (METHOD section 3).
 - [ ] Its risks and what is out of scope are written.
 - [ ] It holds milestones, each checked by checklist F, and its project dependencies are set without a cycle.
+- [ ] A `Feature` has its `Design:` line in its details: `milestone`, with a first milestone `Design` holding its decisions, a `concept` spike for any visible interface it adds or changes, and the spikes or benches of its open questions; or `none`, with the reason; or `settled by`, with the projects or decisions, every decision `Done` (METHOD section 3, The design gate). A `Foundation` with a design question has the same.
+- [ ] A `Foundation` or `Feature` delivery has its landing ticket (kind `Task`, label `delivery-landing`) in its last milestone, *blocked by* its other tickets (METHOD section 10, The landing).
 
 ## E. Before an initiative is `Proposed`
 

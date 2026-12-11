@@ -22,7 +22,7 @@ NOT_ESTIMABLE = "not estimable"
 NOT_ENOUGH_DATA = "not enough data"
 
 WORK_KINDS = ("Task", "Defect", "Debt")
-# NF-105: a closed ticket is `Landing` until its aftermath is applied after the merge, then `Done`;
+# NF-110: a closed ticket is `Landing` until it lands on the default branch with its records true, then `Done`;
 # both are of type completed and count as done.
 DONE_STATUSES = ("Done", "Landing")
 ACTIVE_PROJECT = "In Progress"

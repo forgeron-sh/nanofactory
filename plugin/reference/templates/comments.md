@@ -58,19 +58,19 @@ Time: 65 of 60 min
 
 Configurations can now include other files. The pull request is ready, CI is green.
 
-✓ cargo test -p parser passes (16 tests, 4 new)
-✓ The sample with an include loads
+✓ cargo test -p parser passes (16 tests, 4 new, failing before the code)
+✓ The sample with an include loads: test parser::include::loads_sample
 
 Pull request: <https://github.com/forgeronsh/example/pull/42>
 Review: valid (fs)
 Not verified: Windows paths. Outside the scope: the CLI help text, to show the new option. New tickets: FOR-31. Deliverables: Note: include syntax (FOR-12).
-Updates: Product, row `config includes` set to finished (~), glossary term `include` (+), to apply when it lands. Proof owed: config includes.
+Updates: Product, row `config includes` set to finished (~), glossary term `include` (+). Proof owed: config includes.
 Time: 42 of 60 min. Cause: none.
 
-<!-- Done: the ✓ lines (✗ for a check that failed and was accepted by a person) cover every acceptance check.
+<!-- Done: the ✓ lines (✗ for a check that failed and was accepted by a person) cover every acceptance check, each naming the test or command that proves it.
      "Pull request" and the last line (Time, Cause) are always there; Review, Not verified, Outside the scope,
      New tickets, Deliverables and Updates only when they have something to say. Updates names the entries of the
-     ticket's delta, which planning applies to Product or Architecture when the ticket lands (the coder does not edit them), and "Proof owed: <feature>" when a feature was finished or changed. Write "2 sessions" after the minutes
+     ticket's delta to Product or Architecture, owed until nf-land applies them after the merge, and "Proof owed: <feature>" when a feature was finished or changed. Write "2 sessions" after the minutes
      when there was more than one: "Time: 80 of 90 min, 2 sessions. Cause: infra." The sentence says CI green, red or pending. -->
 
 A spike's **Done** has no pull request. It gives the verdict in the sentence, the criteria as ✓ and ✗ lines, then:
@@ -97,20 +97,34 @@ The pull request is in main, merged by the orchestrator.
 
 Pull request: <https://github.com/forgeronsh/example/pull/42>, merged as 5c8d0a2
 
+A landing ticket's **Done** (`nf-land`) names the delivery's merge and always has its `Late finds` line, `none` when the heavy tier passed at once:
+
+```text
+**Done**
+
+P-FOR-3 is on main: two conflicts with P-FOR-2 resolved (lockfile, changelog), the heavy tier green at the second run, the proofs made at the merge commit.
+
+✓ Heavy tier green on the delivery pull request
+✓ Every delivery ticket closed (Landing) and merged into delivery/P-FOR-3-sign-in
+
+Pull request: <https://github.com/forgeronsh/example/pull/40>, merged as 8e2b7c1
+Late finds: test (FOR-21, built on by FOR-23 and FOR-24), fixed in the landing.
+Updates: Product, row `sign in` finished (~), applied for FOR-21 and FOR-23. Proof made: sign in. Landed: FOR-21 to FOR-24, now Done.
+Time: 48 of 60 min. Cause: none.
+```
+
 ## Landed
 
 **Landed**
 
-The ticket is on main with its records true: Product now says config includes is finished, and its proof page is made.
+This ticket's work is on main with P-FOR-3, and the delta it owed is applied.
 
-Merge: 5c8d0a2
-Delta: applied, Product row `config includes` (~) and term `include` (+)
-Proof: <https://proofs.example.test/config-includes.html>, at 5c8d0a2
-Update: none
+Landed with: P-FOR-3, merged as 8e2b7c1
+Updates: Product, row `config includes` finished (~), glossary term `include` (+).
 
-<!-- Landed: written by planning (nf-plan, Land a ticket) as the last step before the status Done (METHOD section 4, Land).
-     Delta says "applied" with the entries, or "none"; Proof gives the page and its commit, or "none", or "owed" with why;
-     Update names the project update written, or "none". All four lines are always there. -->
+<!-- Written by nf-land on each ticket of a delivery after the delivery's merge, and on a standalone ticket after its own merge
+     ("This ticket's work is on main, merged as 5c8d0a2; nothing was owed."). The landing ticket itself gets none.
+     Updates only when a delta was applied. The ticket then moves from Landing to Done. -->
 
 ## Answered
 
@@ -134,8 +148,24 @@ FOR-24 amends this decision: unknown keys are now an error.
 
 The Architecture document now carries what this decision changes: unknown configuration keys are an error.
 
-<!-- Also written by planning on a ticket when it lands, for the delta of that ticket's own work: "Product now carries what this
+<!-- Also written by nf-land, after the merge into the default branch, on each ticket whose delta it applied (each ticket of a landed delivery that owed one, or a landed standalone ticket), for the delta of that work: "Product now carries what this
      ticket changed: the feature `config includes` is finished; its proof is owed." -->
+
+## Design delegated
+
+Written by the owner only, on the project.
+
+**Design delegated**
+
+For this delivery, the agent that plans it may accept the design decisions of Size XS or S and of kind product or architecture. Process decisions and larger ones stay mine.
+
+## Accepted under delegation
+
+**Accepted under delegation**
+
+I accepted this design decision of P-FOR-4 under the owner's delegation; the owner may supersede it like any decision.
+
+Delegation: <https://linear.app/forgeronsh/project/p-for-4#comment-1a2b3c>
 
 ## Audit fix
 

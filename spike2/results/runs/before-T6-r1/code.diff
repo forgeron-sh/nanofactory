@@ -1,0 +1,128 @@
+diff --git a/shop/export.py b/shop/export.py
+new file mode 100644
+index 0000000..ebe0eca
+--- /dev/null
++++ b/shop/export.py
+@@ -0,0 +1,19 @@
++"""Export a cart as CSV text for finance (RFC 4180 quoting, `\\n` line ends)."""
++
++HEADER = "sku,price_cents,qty,line_cents\n"
++
++
++def _field(text):
++    """Quote a field that has a comma, a double quote or a line break."""
++    if any(ch in text for ch in ',"\r\n'):
++        return '"' + text.replace('"', '""') + '"'
++    return text
++
++
++def export_csv(cart):
++    """Return the cart as CSV text: a header, then one line per cart line, in order."""
++    out = [HEADER]
++    for sku, line in cart.to_dict().items():
++        price, qty = line["price"], line["qty"]
++        out.append(f"{_field(str(sku))},{price},{qty},{price * qty}\n")
++    return "".join(out)
+diff --git a/tests/test_export.py b/tests/test_export.py
+new file mode 100644
+index 0000000..f06264d
+--- /dev/null
++++ b/tests/test_export.py
+@@ -0,0 +1,97 @@
++import unittest
++
++from shop.cart import Cart
++from shop.export import export_csv
++
++HEADER = "sku,price_cents,qty,line_cents\n"
++
++
++def one(sku, price=100, qty=1):
++    cart = Cart()
++    cart.add(sku, price, qty)
++    return export_csv(cart)
++
++
++class ExportCsvTest(unittest.TestCase):
++    def test_two_lines_in_cart_order(self):
++        c = Cart()
++        c.add("a", 250, 2)
++        c.add("b", 100, 1)
++        self.assertEqual(
++            export_csv(c), "sku,price_cents,qty,line_cents\na,250,2,500\nb,100,1,100\n"
++        )
++
++    def test_order_is_the_carts_not_sorted(self):
++        c = Cart()
++        c.add("b", 1)
++        c.add("a", 1)
++        self.assertEqual(export_csv(c).splitlines()[1:], ["b,1,1,1", "a,1,1,1"])
++
++    def test_empty_cart_is_header_only(self):
++        self.assertEqual(export_csv(Cart()), HEADER)
++
++    def test_line_cents_is_price_times_quantity(self):
++        self.assertEqual(one("a", 333, 3), HEADER + "a,333,3,999\n")
++
++    def test_zero_price(self):
++        self.assertEqual(one("free", 0, 4), HEADER + "free,0,4,0\n")
++
++    def test_sku_with_comma_is_quoted(self):
++        self.assertEqual(one("x,y"), HEADER + '"x,y",100,1,100\n')
++
++    def test_sku_with_double_quote_is_quoted_and_doubled(self):
++        self.assertEqual(one('say "hi"'), HEADER + '"say ""hi""",100,1,100\n')
++
++    def test_sku_with_line_feed_is_quoted(self):
++        self.assertEqual(one("a\nb"), HEADER + '"a\nb",100,1,100\n')
++
++    def test_sku_with_carriage_return_is_quoted(self):
++        self.assertEqual(one("a\rb"), HEADER + '"a\rb",100,1,100\n')
++
++    def test_sku_with_crlf_is_quoted(self):
++        self.assertEqual(one("a\r\nb"), HEADER + '"a\r\nb",100,1,100\n')
++
++    def test_sku_with_comma_and_quote_together(self):
++        self.assertEqual(one('a,"b"'), HEADER + '"a,""b""",100,1,100\n')
++
++    def test_sku_with_only_a_quote_inside_is_quoted(self):
++        self.assertEqual(one('5"'), HEADER + '"5""",100,1,100\n')
++
++    def test_plain_sku_is_not_quoted(self):
++        self.assertEqual(one("abc-12_x"), HEADER + "abc-12_x,100,1,100\n")
++
++    def test_sku_with_space_is_not_quoted(self):
++        self.assertEqual(one("big box"), HEADER + "big box,100,1,100\n")
++
++    def test_accents_are_kept_as_text(self):
++        self.assertEqual(one("café ñ 日本"), HEADER + "café ñ 日本,100,1,100\n")
++
++    def test_every_awkward_sku_among_plain_ones(self):
++        c = Cart()
++        for sku in ["a", "x,y", 'q"q', "l\nl", "z"]:
++            c.add(sku, 10, 2)
++        self.assertEqual(
++            export_csv(c),
++            HEADER
++            + 'a,10,2,20\n"x,y",10,2,20\n"q""q",10,2,20\n"l\nl",10,2,20\nz,10,2,20\n',
++        )
++
++    def test_parses_back_with_the_csv_module(self):
++        import csv
++        import io
++
++        skus = ['x,y', 'say "hi"', "a\nb", "é"]
++        c = Cart()
++        for sku in skus:
++            c.add(sku, 7, 3)
++        rows = list(csv.reader(io.StringIO(export_csv(c), newline="")))
++        self.assertEqual(rows[0], ["sku", "price_cents", "qty", "line_cents"])
++        self.assertEqual([r[0] for r in rows[1:]], skus)
++        self.assertEqual({tuple(r[1:]) for r in rows[1:]}, {("7", "3", "21")})
++
++    def test_returns_text_not_bytes(self):
++        self.assertIsInstance(export_csv(Cart()), str)
++
++
++if __name__ == "__main__":
++    unittest.main()

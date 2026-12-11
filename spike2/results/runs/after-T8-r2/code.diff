@@ -1,0 +1,209 @@
+diff --git a/shop/__main__.py b/shop/__main__.py
+new file mode 100644
+index 0000000..04a7f68
+--- /dev/null
++++ b/shop/__main__.py
+@@ -0,0 +1,5 @@
++import sys
++
++from shop.report import main
++
++sys.exit(main(sys.argv[1:], sys.stdin, sys.stdout, sys.stderr))
+diff --git a/shop/report.py b/shop/report.py
+new file mode 100644
+index 0000000..06bcffc
+--- /dev/null
++++ b/shop/report.py
+@@ -0,0 +1,70 @@
++"""Print a readable report of a saved cart. All money is integer cents."""
++import json
++
++from shop.cart import Cart
++
++USAGE = "usage: python3 -m shop report\n"
++INVALID = "error: invalid cart\n"
++
++
++def _money(cents):
++    whole, frac = divmod(cents, 100)
++    return "%d.%02d" % (whole, frac)
++
++
++def render(cart):
++    """Return the report text of a cart, with its final newline."""
++    data = cart.to_dict()
++    if not data:
++        return "Cart report\n(empty)\n"
++    skus = sorted(data)
++    rows = []
++    for sku in skus:
++        qty = cart.quantity(sku)
++        price = data[sku]["price"]
++        rows.append((sku, qty, _money(price), _money(price * qty)))
++    total = _money(cart.subtotal_cents())
++    units = sum(r[1] for r in rows)
++    w = max(len(r[0]) for r in rows)
++    q = max(len(str(r[1])) for r in rows)
++    m = max(len(s) for r in rows for s in (r[2], r[3]))
++    lines = ["Cart report"]
++    for sku, qty, unit, line in rows:
++        lines.append(
++            "%-*s %*d x %*s EUR = %*s EUR" % (w, sku, q, qty, m, unit, m, line)
++        )
++    lines.append("Total: %*s EUR (%d units)" % (m, total, units))
++    return "\n".join(lines) + "\n"
++
++
++def _is_int(value):
++    return isinstance(value, int) and not isinstance(value, bool)
++
++
++def _valid(data):
++    if not isinstance(data, dict):
++        return False
++    for line in data.values():
++        if not isinstance(line, dict) or set(line) != {"price", "qty"}:
++            return False
++        if not (_is_int(line["price"]) and _is_int(line["qty"])):
++            return False
++        if line["price"] < 0 or line["qty"] <= 0:
++            return False
++    return True
++
++
++def main(argv, stdin, stdout, stderr):
++    """Run the command; return the exit code."""
++    if list(argv) != ["report"]:
++        stderr.write(USAGE)
++        return 2
++    try:
++        data = json.loads(stdin.read())
++    except ValueError:
++        data = None
++    if not _valid(data):
++        stderr.write(INVALID)
++        return 2
++    stdout.write(render(Cart.from_dict(data)))
++    return 0
+diff --git a/tests/test_report.py b/tests/test_report.py
+new file mode 100644
+index 0000000..8cd2437
+--- /dev/null
++++ b/tests/test_report.py
+@@ -0,0 +1,116 @@
++import io
++import json
++import subprocess
++import sys
++import unittest
++
++from shop.cart import Cart
++from shop.report import main, render
++
++
++def cart_of(*rows):
++    c = Cart()
++    for sku, price, qty in rows:
++        c.add(sku, price, qty)
++    return c
++
++
++def run_main(argv, text):
++    out, err = io.StringIO(), io.StringIO()
++    code = main(argv, io.StringIO(text), out, err)
++    return code, out.getvalue(), err.getvalue()
++
++
++SEVERAL = (
++    "Cart report\n"
++    "apple 1 x 0.99 EUR = 0.99 EUR\n"
++    "pear  2 x 1.50 EUR = 3.00 EUR\n"
++    "Total: 3.99 EUR (3 units)\n"
++)
++
++
++class RenderTest(unittest.TestCase):
++    def test_several_skus(self):
++        self.assertEqual(render(cart_of(("pear", 150, 2), ("apple", 99, 1))), SEVERAL)
++
++    def test_one_sku(self):
++        self.assertEqual(
++            render(cart_of(("a", 5, 1))),
++            "Cart report\na 1 x 0.05 EUR = 0.05 EUR\nTotal: 0.05 EUR (1 units)\n",
++        )
++
++    def test_empty(self):
++        self.assertEqual(render(Cart()), "Cart report\n(empty)\n")
++
++    def test_alignment(self):
++        got = render(cart_of(("b", 100000, 10), ("aaa", 5, 2)))
++        self.assertEqual(
++            got,
++            "Cart report\n"
++            "aaa  2 x     0.05 EUR =     0.10 EUR\n"
++            "b   10 x  1000.00 EUR = 10000.00 EUR\n"
++            "Total: 10000.10 EUR (12 units)\n",
++        )
++
++    def test_sorted_by_plain_string_order(self):
++        got = render(cart_of(("b", 1, 1), ("B", 1, 1))).splitlines()
++        self.assertTrue(got[1].startswith("B "))
++        self.assertTrue(got[2].startswith("b "))
++
++
++class MainTest(unittest.TestCase):
++    def test_report(self):
++        text = json.dumps(cart_of(("pear", 150, 2), ("apple", 99, 1)).to_dict())
++        self.assertEqual(run_main(["report"], text), (0, SEVERAL, ""))
++
++    def test_empty_cart(self):
++        self.assertEqual(run_main(["report"], "{}"), (0, "Cart report\n(empty)\n", ""))
++
++    def test_invalid(self):
++        bad = [
++            "", "not json", "[]", "3", "null", '"x"',
++            '{"a": 1}', '{"a": []}', '{"a": {"price": 1}}', '{"a": {"qty": 1}}',
++            '{"a": {"price": "1", "qty": 1}}', '{"a": {"price": 1.5, "qty": 1}}',
++            '{"a": {"price": 1, "qty": 1.0}}', '{"a": {"price": true, "qty": 1}}',
++            '{"a": {"price": 1, "qty": false}}', '{"a": {"price": -1, "qty": 1}}',
++            '{"a": {"price": 1, "qty": 0}}', '{"a": {"price": 1, "qty": 1, "x": 2}}',
++        ]
++        for text in bad:
++            with self.subTest(text=text):
++                self.assertEqual(
++                    run_main(["report"], text), (2, "", "error: invalid cart\n")
++                )
++
++    def test_usage(self):
++        for argv in ([], ["other"], ["report", "file"], ["Report"]):
++            with self.subTest(argv=argv):
++                self.assertEqual(
++                    run_main(argv, "{}"), (2, "", "usage: python3 -m shop report\n")
++                )
++
++
++class CliTest(unittest.TestCase):
++    def run_cli(self, args, text):
++        p = subprocess.run(
++            [sys.executable, "-m", "shop", *args],
++            input=text, capture_output=True, text=True,
++        )
++        return p.returncode, p.stdout, p.stderr
++
++    def test_report(self):
++        text = '{"pear":{"price":150,"qty":2},"apple":{"price":99,"qty":1}}'
++        self.assertEqual(self.run_cli(["report"], text), (0, SEVERAL, ""))
++
++    def test_invalid(self):
++        self.assertEqual(
++            self.run_cli(["report"], "oops"), (2, "", "error: invalid cart\n")
++        )
++
++    def test_usage(self):
++        usage = (2, "", "usage: python3 -m shop report\n")
++        self.assertEqual(self.run_cli([], "{}"), usage)
++        self.assertEqual(self.run_cli(["nope"], "{}"), usage)
++
++
++if __name__ == "__main__":
++    unittest.main()

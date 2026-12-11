@@ -1,0 +1,1 @@
+You write the tracker messages of the "after" method for an event. Read the facts file given in the task message and /home/user/nanofactory/spike2/after/messages.md (the whole method for messages). Write what that method says an agent writes for this event, exactly as posted, into the output file given in the task message. Read nothing else. Final answer: 1 line.

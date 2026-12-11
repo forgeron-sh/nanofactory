@@ -1,0 +1,1 @@
+ADDENDUM: you are the variant B': ALSO read /home/user/nanofactory/spike2/after/reviewer-fix-addendum.md and apply it. You may edit and commit in RUN/repo on the ticket's branch under its conditions (git identity is configured; do not push to main; push the branch to origin).

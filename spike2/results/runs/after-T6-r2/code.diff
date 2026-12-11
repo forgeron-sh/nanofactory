@@ -1,0 +1,88 @@
+diff --git a/shop/export.py b/shop/export.py
+new file mode 100644
+index 0000000..9464ef1
+--- /dev/null
++++ b/shop/export.py
+@@ -0,0 +1,18 @@
++"""Export a cart as CSV text (RFC 4180 quoting, `\\n` line ends)."""
++
++HEADER = "sku,price_cents,qty,line_cents\n"
++
++
++def _field(value):
++    text = str(value)
++    if any(ch in text for ch in ',"\r\n'):
++        return '"' + text.replace('"', '""') + '"'
++    return text
++
++
++def export_csv(cart):
++    out = [HEADER]
++    for sku, line in cart.to_dict().items():
++        price, qty = line["price"], line["qty"]
++        out.append(",".join(_field(v) for v in (sku, price, qty, price * qty)) + "\n")
++    return "".join(out)
+diff --git a/tests/test_export.py b/tests/test_export.py
+new file mode 100644
+index 0000000..de3c0fb
+--- /dev/null
++++ b/tests/test_export.py
+@@ -0,0 +1,58 @@
++import unittest
++
++from shop.cart import Cart
++from shop.export import export_csv
++from shop.importer import load_cart
++
++HEADER = "sku,price_cents,qty,line_cents\n"
++
++
++class ExportTest(unittest.TestCase):
++    def test_example_cart(self):
++        c = Cart()
++        c.add("a", 250, 2)
++        c.add("b", 100, 1)
++        self.assertEqual(export_csv(c), HEADER + "a,250,2,500\nb,100,1,100\n")
++
++    def test_quoting(self):
++        c = Cart()
++        c.add("x,y", 1)
++        c.add('say "hi"', 2)
++        c.add("two\nlines", 3)
++        c.add("cr\rhere", 4)
++        self.assertEqual(
++            export_csv(c),
++            HEADER
++            + '"x,y",1,1,1\n'
++            + '"say ""hi""",2,1,2\n'
++            + '"two\nlines",3,1,3\n'
++            + '"cr\rhere",4,1,4\n',
++        )
++
++    def test_empty_cart(self):
++        self.assertEqual(export_csv(Cart()), HEADER)
++
++    def test_accents(self):
++        c = Cart()
++        c.add("café", 5, 2)
++        self.assertEqual(export_csv(c), HEADER + "café,5,2,10\n")
++
++    def test_every_cart_path(self):
++        expected = HEADER + "a,250,3,750\nb,100,1,100\n"
++        added = Cart()
++        added.add("a", 250, 3)
++        added.add("b", 100)
++        merged = Cart()
++        merged.add("a", 250, 1)
++        other = Cart()
++        other.add("a", 250, 2)
++        other.add("b", 100)
++        merged.merge(other)
++        restored = Cart.from_dict(added.to_dict())
++        imported = load_cart([("a", 250, 1), ("a", 250, 2), ("b", 100, 1)])
++        for cart in (added, merged, restored, imported):
++            self.assertEqual(export_csv(cart), expected)
++
++
++if __name__ == "__main__":
++    unittest.main()

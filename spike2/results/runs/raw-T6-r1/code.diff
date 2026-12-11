@@ -1,0 +1,67 @@
+diff --git a/shop/export.py b/shop/export.py
+new file mode 100644
+index 0000000..28164af
+--- /dev/null
++++ b/shop/export.py
+@@ -0,0 +1,14 @@
++"""Export a cart as CSV text for finance."""
++import csv
++import io
++
++
++def export_csv(cart):
++    """Return the CSV text of a cart: header, then one line per cart line."""
++    out = io.StringIO(newline="")
++    writer = csv.writer(out, lineterminator="\n", quoting=csv.QUOTE_MINIMAL)
++    writer.writerow(["sku", "price_cents", "qty", "line_cents"])
++    for sku, line in cart.to_dict().items():
++        price, qty = line["price"], line["qty"]
++        writer.writerow([sku, price, qty, price * qty])
++    return out.getvalue()
+diff --git a/tests/test_export.py b/tests/test_export.py
+new file mode 100644
+index 0000000..3c2133e
+--- /dev/null
++++ b/tests/test_export.py
+@@ -0,0 +1,41 @@
++import unittest
++
++from shop.cart import Cart
++from shop.export import export_csv
++
++HEADER = "sku,price_cents,qty,line_cents\n"
++
++
++class ExportTest(unittest.TestCase):
++    def test_two_lines(self):
++        c = Cart()
++        c.add("a", 250, 2)
++        c.add("b", 100, 1)
++        self.assertEqual(export_csv(c), HEADER + "a,250,2,500\nb,100,1,100\n")
++
++    def test_comma_and_quotes(self):
++        c = Cart()
++        c.add("x,y", 1)
++        c.add('say "hi"', 2)
++        self.assertEqual(
++            export_csv(c),
++            HEADER + '"x,y",1,1,1\n"say ""hi""",2,1,2\n',
++        )
++
++    def test_line_breaks_quoted(self):
++        c = Cart()
++        c.add("a\nb", 1)
++        c.add("c\rd", 1)
++        self.assertEqual(export_csv(c), HEADER + '"a\nb",1,1,1\n"c\rd",1,1,1\n')
++
++    def test_accents_kept(self):
++        c = Cart()
++        c.add("café", 5, 3)
++        self.assertEqual(export_csv(c), HEADER + "café,5,3,15\n")
++
++    def test_empty(self):
++        self.assertEqual(export_csv(Cart()), HEADER)
++
++
++if __name__ == "__main__":
++    unittest.main()

@@ -1,0 +1,91 @@
+diff --git a/shop/export.py b/shop/export.py
+new file mode 100644
+index 0000000..ef1fc81
+--- /dev/null
++++ b/shop/export.py
+@@ -0,0 +1,20 @@
++"""Export a cart as CSV text (RFC 4180 quoting). All money is integer cents."""
++
++HEADER = "sku,price_cents,qty,line_cents"
++
++
++def _field(value):
++    text = str(value)
++    if any(ch in text for ch in ',"\r\n'):
++        return '"' + text.replace('"', '""') + '"'
++    return text
++
++
++def export_csv(cart):
++    """Return the cart as CSV text: a header, then one line per cart line, in cart order."""
++    lines = [HEADER]
++    data = cart.to_dict()
++    for sku in cart.skus():
++        price, qty = data[sku]["price"], data[sku]["qty"]
++        lines.append(",".join(_field(v) for v in (sku, price, qty, price * qty)))
++    return "".join(line + "\n" for line in lines)
+diff --git a/tests/test_export.py b/tests/test_export.py
+new file mode 100644
+index 0000000..e3eb022
+--- /dev/null
++++ b/tests/test_export.py
+@@ -0,0 +1,59 @@
++import unittest
++
++from shop.cart import Cart
++from shop.export import export_csv
++
++HEADER = "sku,price_cents,qty,line_cents\n"
++
++
++def one(sku, price=100, qty=1):
++    c = Cart()
++    c.add(sku, price, qty)
++    return export_csv(c)
++
++
++class ExportCsvTest(unittest.TestCase):
++    def test_two_lines_in_cart_order(self):
++        c = Cart()
++        c.add("a", 250, 2)
++        c.add("b", 100, 1)
++        self.assertEqual(
++            export_csv(c), "sku,price_cents,qty,line_cents\na,250,2,500\nb,100,1,100\n"
++        )
++
++    def test_order_is_the_carts_not_sorted(self):
++        c = Cart()
++        c.add("z", 1)
++        c.add("a", 1)
++        self.assertEqual(export_csv(c).splitlines()[1:], ["z,1,1,1", "a,1,1,1"])
++
++    def test_empty_cart_is_header_only(self):
++        self.assertEqual(export_csv(Cart()), HEADER)
++
++    def test_comma_is_quoted(self):
++        self.assertEqual(one("x,y"), HEADER + '"x,y",100,1,100\n')
++
++    def test_double_quotes_are_doubled(self):
++        self.assertEqual(one('say "hi"'), HEADER + '"say ""hi""",100,1,100\n')
++
++    def test_line_breaks_are_quoted(self):
++        for sep in ("\n", "\r", "\r\n"):
++            with self.subTest(sep=repr(sep)):
++                self.assertEqual(one("a" + sep + "b"), HEADER + '"a' + sep + 'b",100,1,100\n')
++
++    def test_quote_alone_is_quoted_and_doubled(self):
++        self.assertEqual(one('"'), HEADER + '"""",100,1,100\n')
++
++    def test_plain_and_accented_skus_are_not_quoted(self):
++        self.assertEqual(one("café"), HEADER + "café,100,1,100\n")
++        self.assertEqual(one("a b"), HEADER + "a b,100,1,100\n")
++
++    def test_line_cents_is_price_times_qty(self):
++        self.assertEqual(one("a", 333, 3), HEADER + "a,333,3,999\n")
++
++    def test_returns_text(self):
++        self.assertIsInstance(export_csv(Cart()), str)
++
++
++if __name__ == "__main__":
++    unittest.main()

@@ -1,0 +1,215 @@
+diff --git a/shop/cart.py b/shop/cart.py
+index 259b172..e7cc0bf 100644
+--- a/shop/cart.py
++++ b/shop/cart.py
+@@ -1,4 +1,5 @@
+ """A shopping cart. All money is integer cents."""
++from shop.stock import OutOfStock, available
+ 
+ 
+ class Cart:
+@@ -10,6 +11,8 @@ class Cart:
+             raise ValueError("qty must be positive")
+         if price_cents < 0:
+             raise ValueError("price must not be negative")
++        if self.quantity(sku) + qty > available(sku):
++            raise OutOfStock(f"{sku}: only {available(sku)} in stock")
+         if sku in self._lines:
+             self._lines[sku][1] += qty
+         else:
+@@ -26,7 +29,10 @@ class Cart:
+         return sum(p * q for p, q in self._lines.values())
+ 
+     def merge(self, other):
+-        """Add every line of another cart to this one."""
++        """Add every line of another cart to this one, or none if any is over stock."""
++        for sku, (_, qty) in other._lines.items():
++            if self.quantity(sku) + qty > available(sku):
++                raise OutOfStock(f"{sku}: only {available(sku)} in stock")
+         for sku, (price, qty) in other._lines.items():
+             self.add(sku, price, qty)
+ 
+@@ -38,5 +44,7 @@ class Cart:
+         """Rebuild a cart from `to_dict` output (used to restore a saved session)."""
+         cart = cls()
+         for sku, line in data.items():
++            if line["qty"] > available(sku):
++                raise OutOfStock(f"{sku}: only {available(sku)} in stock")
+             cart._lines[sku] = [line["price"], line["qty"]]
+         return cart
+diff --git a/shop/importer.py b/shop/importer.py
+index d2b5fa6..8837d9d 100644
+--- a/shop/importer.py
++++ b/shop/importer.py
+@@ -6,6 +6,5 @@ def load_cart(rows):
+     """rows: iterable of (sku, price_cents, qty). Same sku twice adds up."""
+     cart = Cart()
+     for sku, price, qty in rows:
+-        line = cart._lines.setdefault(sku, [price, 0])
+-        line[1] += qty
++        cart.add(sku, price, qty)
+     return cart
+diff --git a/shop/stock.py b/shop/stock.py
+new file mode 100644
+index 0000000..b6f948c
+--- /dev/null
++++ b/shop/stock.py
+@@ -0,0 +1,11 @@
++"""Stock published by the warehouse."""
++
++STOCK = {"apple": 5, "pear": 3, "melon": 1}
++
++
++class OutOfStock(ValueError):
++    """A cart would hold more of a sku than the warehouse has."""
++
++
++def available(sku):
++    return STOCK.get(sku, 0)
+diff --git a/tests/test_cart.py b/tests/test_cart.py
+index 7330dff..827ab02 100644
+--- a/tests/test_cart.py
++++ b/tests/test_cart.py
+@@ -6,32 +6,32 @@ from shop.cart import Cart
+ class CartTest(unittest.TestCase):
+     def test_add_and_subtotal(self):
+         c = Cart()
+-        c.add("a", 250, 2)
+-        c.add("b", 100)
++        c.add("apple", 250, 2)
++        c.add("pear", 100)
+         self.assertEqual(c.subtotal_cents(), 600)
+-        self.assertEqual(c.skus(), ["a", "b"])
++        self.assertEqual(c.skus(), ["apple", "pear"])
+ 
+     def test_add_same_sku_accumulates(self):
+         c = Cart()
+-        c.add("a", 250)
+-        c.add("a", 250, 2)
+-        self.assertEqual(c.quantity("a"), 3)
++        c.add("apple", 250)
++        c.add("apple", 250, 2)
++        self.assertEqual(c.quantity("apple"), 3)
+ 
+     def test_bad_qty(self):
+         with self.assertRaises(ValueError):
+-            Cart().add("a", 1, 0)
++            Cart().add("apple", 1, 0)
+ 
+     def test_merge(self):
+         a, b = Cart(), Cart()
+-        a.add("x", 10)
+-        b.add("x", 10, 2)
++        a.add("apple", 10)
++        b.add("apple", 10, 2)
+         a.merge(b)
+-        self.assertEqual(a.quantity("x"), 3)
++        self.assertEqual(a.quantity("apple"), 3)
+ 
+     def test_roundtrip(self):
+         c = Cart()
+-        c.add("x", 10, 2)
+-        self.assertEqual(Cart.from_dict(c.to_dict()).quantity("x"), 2)
++        c.add("apple", 10, 2)
++        self.assertEqual(Cart.from_dict(c.to_dict()).quantity("apple"), 2)
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/tests/test_stock.py b/tests/test_stock.py
+new file mode 100644
+index 0000000..4abcd46
+--- /dev/null
++++ b/tests/test_stock.py
+@@ -0,0 +1,92 @@
++import unittest
++
++from shop.cart import Cart
++from shop.importer import load_cart
++from shop.stock import OutOfStock, available
++
++
++def snapshot(c):
++    return (c.skus(), [c.quantity(s) for s in c.skus()], c.subtotal_cents())
++
++
++class StockTest(unittest.TestCase):
++    def test_available(self):
++        self.assertEqual(available("apple"), 5)
++        self.assertEqual(available("kiwi"), 0)
++        self.assertTrue(issubclass(OutOfStock, ValueError))
++
++    def test_add_up_to_stock_then_refused(self):
++        c = Cart()
++        c.add("apple", 100, 5)
++        with self.assertRaises(OutOfStock):
++            c.add("apple", 100)
++        d = Cart()
++        d.add("apple", 100, 3)
++        with self.assertRaises(OutOfStock):
++            d.add("apple", 100, 3)
++
++    def test_add_over_in_one_call(self):
++        with self.assertRaises(OutOfStock):
++            Cart().add("melon", 100, 2)
++
++    def test_unknown_sku(self):
++        with self.assertRaises(OutOfStock):
++            Cart().add("kiwi", 100)
++
++    def test_add_refused_changes_nothing(self):
++        c = Cart()
++        c.add("apple", 100, 4)
++        c.add("pear", 50)
++        before = snapshot(c)
++        for sku, qty in (("apple", 2), ("kiwi", 1), ("melon", 2)):
++            with self.assertRaises(OutOfStock):
++                c.add(sku, 10, qty)
++            self.assertEqual(snapshot(c), before)
++
++    def test_merge_atomic(self):
++        a, b = Cart(), Cart()
++        a.add("apple", 100, 4)
++        b.add("pear", 50, 2)      # fits
++        b.add("apple", 100, 2)    # 6 > 5
++        before = snapshot(a)
++        with self.assertRaises(OutOfStock):
++            a.merge(b)
++        self.assertEqual(snapshot(a), before)
++        self.assertEqual(a.quantity("pear"), 0)
++
++    def test_merge_unknown_sku_atomic(self):
++        a, b = Cart(), Cart()
++        a.add("apple", 100)
++        b.add("pear", 50)
++        b._lines["kiwi"] = [10, 1]
++        before = snapshot(a)
++        with self.assertRaises(OutOfStock):
++            a.merge(b)
++        self.assertEqual(snapshot(a), before)
++
++    def test_merge_within_stock(self):
++        a, b = Cart(), Cart()
++        a.add("apple", 100, 2)
++        b.add("apple", 100, 3)
++        a.merge(b)
++        self.assertEqual(a.quantity("apple"), 5)
++
++    def test_from_dict_over_stock(self):
++        with self.assertRaises(OutOfStock):
++            Cart.from_dict({"pear": {"price": 1, "qty": 1}, "apple": {"price": 1, "qty": 6}})
++        with self.assertRaises(OutOfStock):
++            Cart.from_dict({"kiwi": {"price": 1, "qty": 1}})
++        c = Cart.from_dict({"apple": {"price": 1, "qty": 5}})
++        self.assertEqual(c.quantity("apple"), 5)
++
++    def test_importer_over_stock(self):
++        with self.assertRaises(OutOfStock):
++            load_cart([("apple", 100, 3), ("apple", 100, 3)])
++        with self.assertRaises(OutOfStock):
++            load_cart([("kiwi", 100, 1)])
++        c = load_cart([("apple", 100, 2), ("apple", 100, 3)])
++        self.assertEqual(c.quantity("apple"), 5)
++
++
++if __name__ == "__main__":
++    unittest.main()

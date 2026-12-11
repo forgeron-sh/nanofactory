@@ -1,0 +1,371 @@
+diff --git a/shop/__main__.py b/shop/__main__.py
+new file mode 100644
+index 0000000..04a7f68
+--- /dev/null
++++ b/shop/__main__.py
+@@ -0,0 +1,5 @@
++import sys
++
++from shop.report import main
++
++sys.exit(main(sys.argv[1:], sys.stdin, sys.stdout, sys.stderr))
+diff --git a/shop/report.py b/shop/report.py
+new file mode 100644
+index 0000000..a3c4c8c
+--- /dev/null
++++ b/shop/report.py
+@@ -0,0 +1,75 @@
++"""The cart report: `python3 -m shop report` reads a saved cart on stdin."""
++
++import json
++
++from shop.cart import Cart
++
++USAGE = "usage: python3 -m shop report\n"
++INVALID = "error: invalid cart\n"
++
++
++def money(cents):
++    """Integer cents as `<whole>.<two digits>`, by integer math."""
++    whole, fraction = divmod(cents, 100)
++    return "%d.%02d" % (whole, fraction)
++
++
++def render(cart):
++    """The text of the report of a cart, with its final newline. No I/O."""
++    skus = sorted(cart.skus())
++    if not skus:
++        return "Cart report\n(empty)\n"
++    saved = cart.to_dict()
++    rows = []
++    for sku in skus:
++        qty = cart.quantity(sku)
++        price = saved[sku]["price"]
++        rows.append((sku, qty, money(price), money(price * qty)))
++    sku_width = max(len(sku) for sku, _, _, _ in rows)
++    qty_width = max(len(str(qty)) for _, qty, _, _ in rows)
++    money_width = max(len(text) for _, _, unit, line in rows for text in (unit, line))
++    out = ["Cart report"]
++    for sku, qty, unit, line in rows:
++        out.append(
++            "%-*s %*d x %*s EUR = %*s EUR"
++            % (sku_width, sku, qty_width, qty, money_width, unit, money_width, line)
++        )
++    units = sum(qty for _, qty, _, _ in rows)
++    out.append(
++        "Total: %*s EUR (%d units)" % (money_width, money(cart.subtotal_cents()), units)
++    )
++    return "\n".join(out) + "\n"
++
++
++def _is_int(value):
++    return isinstance(value, int) and not isinstance(value, bool)
++
++
++def _is_cart(data):
++    if not isinstance(data, dict):
++        return False
++    for line in data.values():
++        if not isinstance(line, dict):
++            return False
++        price, qty = line.get("price"), line.get("qty")
++        if not (_is_int(price) and _is_int(qty)):
++            return False
++        if price < 0 or qty <= 0:
++            return False
++    return True
++
++
++def main(argv, stdin, stdout, stderr):
++    """Run the command with the arguments after the program name; return the exit code."""
++    if list(argv) != ["report"]:
++        stderr.write(USAGE)
++        return 2
++    try:
++        data = json.loads(stdin.read())
++    except (ValueError, RecursionError):
++        data = None
++    if not _is_cart(data):
++        stderr.write(INVALID)
++        return 2
++    stdout.write(render(Cart.from_dict(data)))
++    return 0
+diff --git a/tests/test_report.py b/tests/test_report.py
+new file mode 100644
+index 0000000..58aeb3b
+--- /dev/null
++++ b/tests/test_report.py
+@@ -0,0 +1,273 @@
++import io
++import json
++import os
++import subprocess
++import sys
++import unittest
++
++from shop.cart import Cart
++from shop.report import main, render
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++
++
++def cart_of(*lines):
++    cart = Cart()
++    for sku, price, qty in lines:
++        cart.add(sku, price, qty)
++    return cart
++
++
++def run_main(argv, text):
++    out, err = io.StringIO(), io.StringIO()
++    code = main(argv, io.StringIO(text), out, err)
++    return code, out.getvalue(), err.getvalue()
++
++
++class PublicOnlyCart:
++    """A cart that offers the public API of Cart and nothing else."""
++
++    def __init__(self, cart):
++        self._inner = cart
++
++    def skus(self):
++        return self._inner.skus()
++
++    def quantity(self, sku):
++        return self._inner.quantity(sku)
++
++    def subtotal_cents(self):
++        return self._inner.subtotal_cents()
++
++    def to_dict(self):
++        return self._inner.to_dict()
++
++
++class RenderTest(unittest.TestCase):
++    def test_several_skus_is_the_example_of_the_design(self):
++        cart = cart_of(("pear", 150, 2), ("apple", 99, 1))
++        self.assertEqual(
++            render(cart),
++            "Cart report\n"
++            "apple 1 x 0.99 EUR = 0.99 EUR\n"
++            "pear  2 x 1.50 EUR = 3.00 EUR\n"
++            "Total: 3.99 EUR (3 units)\n",
++        )
++
++    def test_one_sku(self):
++        self.assertEqual(
++            render(cart_of(("pen", 250, 4))),
++            "Cart report\n"
++            "pen 4 x  2.50 EUR = 10.00 EUR\n"
++            "Total: 10.00 EUR (4 units)\n",
++        )
++
++    def test_one_unit_still_says_units(self):
++        self.assertTrue(render(cart_of(("pen", 250, 1))).endswith("(1 units)\n"))
++
++    def test_empty_cart_has_no_total_line(self):
++        self.assertEqual(render(Cart()), "Cart report\n(empty)\n")
++
++    def test_skus_are_in_plain_string_order(self):
++        text = render(cart_of(("b", 1, 1), ("a", 1, 1), ("B", 1, 1), ("a1", 1, 1)))
++        order = [line.split()[0] for line in text.splitlines()[1:-1]]
++        self.assertEqual(order, ["B", "a", "a1", "b"])
++
++    def test_sku_column_is_as_wide_as_the_longest_sku(self):
++        lines = render(cart_of(("a", 100, 1), ("longname", 100, 1))).splitlines()
++        self.assertEqual(lines[1], "a        1 x 1.00 EUR = 1.00 EUR")
++        self.assertEqual(lines[2], "longname 1 x 1.00 EUR = 1.00 EUR")
++
++    def test_quantity_column_is_as_wide_as_the_largest_quantity(self):
++        lines = render(cart_of(("a", 100, 2), ("b", 100, 10), ("c", 100, 100))).splitlines()
++        self.assertEqual(lines[1], "a   2 x   1.00 EUR =   2.00 EUR")
++        self.assertEqual(lines[2], "b  10 x   1.00 EUR =  10.00 EUR")
++        self.assertEqual(lines[3], "c 100 x   1.00 EUR = 100.00 EUR")
++
++    def test_money_column_covers_unit_prices_and_line_totals(self):
++        lines = render(cart_of(("a", 5, 1), ("b", 100000, 1))).splitlines()
++        self.assertEqual(lines[1], "a 1 x    0.05 EUR =    0.05 EUR")
++        self.assertEqual(lines[2], "b 1 x 1000.00 EUR = 1000.00 EUR")
++
++    def test_money_width_is_set_by_a_line_total_wider_than_every_unit_price(self):
++        lines = render(cart_of(("a", 99, 1), ("b", 1000, 3))).splitlines()
++        self.assertEqual(lines[1], "a 1 x  0.99 EUR =  0.99 EUR")
++        self.assertEqual(lines[2], "b 3 x 10.00 EUR = 30.00 EUR")
++        self.assertEqual(lines[3], "Total: 30.99 EUR (4 units)")
++
++    def test_total_is_right_aligned_in_the_money_width(self):
++        lines = render(cart_of(("a", 100000, 1), ("b", 5, 1))).splitlines()
++        self.assertEqual(lines[3], "Total: 1000.05 EUR (2 units)")
++        lines = render(cart_of(("a", 100000, 1))).splitlines()
++        self.assertEqual(lines[2], "Total: 1000.00 EUR (1 units)")
++
++    def test_total_is_never_padded_since_it_is_the_widest_amount(self):
++        lines = render(cart_of(("a", 123456, 1), ("b", 0, 1))).splitlines()
++        self.assertEqual(lines[3], "Total: 1234.56 EUR (2 units)")
++
++    def test_money_formats_from_integer_cents(self):
++        for cents, text in [(0, "0.00"), (5, "0.05"), (99, "0.99"), (100, "1.00"),
++                            (1250, "12.50"), (100000, "1000.00"), (123456789, "1234567.89")]:
++            with self.subTest(cents=cents):
++                self.assertIn("x %s EUR" % text, render(cart_of(("a", cents, 1))))
++
++    def test_large_amounts_stay_exact(self):
++        text = render(cart_of(("a", 10**17 + 1, 3)))
++        self.assertIn("= 3000000000000000.03 EUR", text)
++
++    def test_every_line_has_the_same_length(self):
++        text = render(cart_of(("pear", 150, 2), ("apple", 99, 11), ("kiwi", 5, 1)))
++        lines = text.splitlines()[1:-1]
++        self.assertEqual(len({len(line) for line in lines}), 1)
++
++    def test_uses_the_public_api_of_cart_only(self):
++        cart = cart_of(("pear", 150, 2), ("apple", 99, 1))
++        self.assertEqual(render(PublicOnlyCart(cart)), render(cart))
++
++    def test_does_not_change_the_cart(self):
++        cart = cart_of(("pear", 150, 2))
++        before = cart.to_dict()
++        render(cart)
++        self.assertEqual(cart.to_dict(), before)
++
++
++class MainTest(unittest.TestCase):
++    def test_report_of_several_skus(self):
++        code, out, err = run_main(
++            ["report"], '{"pear":{"price":150,"qty":2},"apple":{"price":99,"qty":1}}'
++        )
++        self.assertEqual(code, 0)
++        self.assertEqual(
++            out,
++            "Cart report\n"
++            "apple 1 x 0.99 EUR = 0.99 EUR\n"
++            "pear  2 x 1.50 EUR = 3.00 EUR\n"
++            "Total: 3.99 EUR (3 units)\n",
++        )
++        self.assertEqual(err, "")
++
++    def test_report_of_one_sku(self):
++        code, out, err = run_main(["report"], '{"pen":{"price":250,"qty":4}}\n')
++        self.assertEqual((code, err), (0, ""))
++        self.assertEqual(
++            out, "Cart report\npen 4 x  2.50 EUR = 10.00 EUR\nTotal: 10.00 EUR (4 units)\n"
++        )
++
++    def test_report_of_an_empty_cart(self):
++        code, out, err = run_main(["report"], "{}")
++        self.assertEqual((code, out, err), (0, "Cart report\n(empty)\n", ""))
++
++    def test_the_output_is_what_render_gives_for_the_cart(self):
++        cart = cart_of(("pear", 150, 2), ("apple", 99, 1))
++        code, out, _ = run_main(["report"], json.dumps(cart.to_dict()))
++        self.assertEqual(out, render(Cart.from_dict(cart.to_dict())))
++
++    def assert_invalid(self, text):
++        code, out, err = run_main(["report"], text)
++        self.assertEqual(out, "", "stdout must stay empty for %r" % text)
++        self.assertEqual(err, "error: invalid cart\n", "stderr for %r" % text)
++        self.assertEqual(code, 2, "exit code for %r" % text)
++
++    def test_input_that_is_not_json(self):
++        for text in ["", "   \n", "not json", "{", '{"a":{"price":1,"qty":1}', "{'a': 1}",
++                     '{"a":{"price":1,"qty":1}} trailing', "NaN"]:
++            with self.subTest(text=text):
++                self.assert_invalid(text)
++
++    def test_json_that_is_not_an_object_of_lines(self):
++        for text in ["[]", "null", "1", '"cart"', "true",
++                     '[{"price":1,"qty":1}]',
++                     '{"a":1}', '{"a":null}', '{"a":[1,2]}', '{"a":"x"}',
++                     '{"a":{}}', '{"a":{"price":1}}', '{"a":{"qty":1}}']:
++            with self.subTest(text=text):
++                self.assert_invalid(text)
++
++    def test_a_line_whose_price_or_qty_is_not_an_integer(self):
++        for bad in ["1.5", "1.0", '"1"', "null", "true", "false", "[1]", "{}"]:
++            with self.subTest(price=bad):
++                self.assert_invalid('{"a":{"price":%s,"qty":1}}' % bad)
++            with self.subTest(qty=bad):
++                self.assert_invalid('{"a":{"price":1,"qty":%s}}' % bad)
++
++    def test_a_line_that_a_cart_could_not_hold(self):
++        for text in ['{"a":{"price":-1,"qty":1}}', '{"a":{"price":1,"qty":0}}',
++                     '{"a":{"price":1,"qty":-2}}']:
++            with self.subTest(text=text):
++                self.assert_invalid(text)
++
++    def test_one_bad_line_among_good_ones_prints_nothing(self):
++        self.assert_invalid('{"a":{"price":1,"qty":1},"b":{"price":"x","qty":1}}')
++
++    def test_input_that_is_not_utf8(self):
++        out, err = io.StringIO(), io.StringIO()
++
++        class BadStream:
++            def read(self):
++                raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
++
++        code = main(["report"], BadStream(), out, err)
++        self.assertEqual((code, out.getvalue(), err.getvalue()), (2, "", "error: invalid cart\n"))
++
++    def test_deeply_nested_input_is_invalid_not_a_crash(self):
++        self.assert_invalid("[" * 100000)
++
++    def test_unknown_subcommand_or_none_prints_usage(self):
++        for argv in [[], ["other"], ["Report"], ["--help"], ["report", "extra"], ["", "report"]]:
++            with self.subTest(argv=argv):
++                code, out, err = run_main(argv, '{"a":{"price":1,"qty":1}}')
++                self.assertEqual(out, "")
++                self.assertEqual(err, "usage: python3 -m shop report\n")
++                self.assertEqual(code, 2)
++
++    def test_usage_error_does_not_read_stdin(self):
++        class Unreadable:
++            def read(self):
++                raise AssertionError("stdin must not be read")
++
++        out, err = io.StringIO(), io.StringIO()
++        self.assertEqual(main(["other"], Unreadable(), out, err), 2)
++
++
++class CommandLineTest(unittest.TestCase):
++    def run_cli(self, args, stdin):
++        return subprocess.run(
++            [sys.executable, "-m", "shop"] + args,
++            input=stdin, capture_output=True, text=True, cwd=ROOT,
++        )
++
++    def test_report_of_the_design_example(self):
++        done = self.run_cli(
++            ["report"], '{"pear":{"price":150,"qty":2},"apple":{"price":99,"qty":1}}\n'
++        )
++        self.assertEqual(done.returncode, 0)
++        self.assertEqual(
++            done.stdout,
++            "Cart report\n"
++            "apple 1 x 0.99 EUR = 0.99 EUR\n"
++            "pear  2 x 1.50 EUR = 3.00 EUR\n"
++            "Total: 3.99 EUR (3 units)\n",
++        )
++        self.assertEqual(done.stderr, "")
++
++    def test_empty_cart(self):
++        done = self.run_cli(["report"], "{}")
++        self.assertEqual((done.returncode, done.stdout), (0, "Cart report\n(empty)\n"))
++
++    def test_invalid_input(self):
++        done = self.run_cli(["report"], "nope")
++        self.assertEqual(
++            (done.returncode, done.stdout, done.stderr), (2, "", "error: invalid cart\n")
++        )
++
++    def test_no_subcommand_and_unknown_subcommand(self):
++        for args in ([], ["other"]):
++            with self.subTest(args=args):
++                done = self.run_cli(args, "{}")
++                self.assertEqual(
++                    (done.returncode, done.stdout, done.stderr),
++                    (2, "", "usage: python3 -m shop report\n"),
++                )
++
++
++if __name__ == "__main__":
++    unittest.main()

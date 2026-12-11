@@ -1,0 +1,161 @@
+diff --git a/shop/cart.py b/shop/cart.py
+index 259b172..7f37b75 100644
+--- a/shop/cart.py
++++ b/shop/cart.py
+@@ -1,9 +1,11 @@
+ """A shopping cart. All money is integer cents."""
++from shop import discounts
+ 
+ 
+ class Cart:
+     def __init__(self):
+         self._lines = {}  # sku -> [price_cents, quantity]
++        self._code = None  # normalized discount code, at most one
+ 
+     def add(self, sku, price_cents, qty=1):
+         if qty <= 0:
+@@ -25,6 +27,21 @@ class Cart:
+     def subtotal_cents(self):
+         return sum(p * q for p, q in self._lines.values())
+ 
++    def apply_code(self, code):
++        """Apply a discount code; a cart takes at most one."""
++        key = discounts.normalize(code)
++        if self._code is not None:
++            raise discounts.CodeAlreadyApplied(code)
++        self._code = key
++
++    def discount_cents(self):
++        if self._code is None:
++            return 0
++        return discounts.discount_for(self._code, self.subtotal_cents())
++
++    def total_cents(self):
++        return self.subtotal_cents() - self.discount_cents()
++
+     def merge(self, other):
+         """Add every line of another cart to this one."""
+         for sku, (price, qty) in other._lines.items():
+diff --git a/shop/discounts.py b/shop/discounts.py
+new file mode 100644
+index 0000000..af051de
+--- /dev/null
++++ b/shop/discounts.py
+@@ -0,0 +1,34 @@
++"""Discount code catalog. All money is integer cents."""
++
++
++class UnknownCode(ValueError):
++    """The code is not in the catalog."""
++
++
++class CodeAlreadyApplied(ValueError):
++    """The cart already has a discount code."""
++
++
++# code -> (kind, value): "percent" is a percentage, "fixed" is cents off.
++CATALOG = {
++    "WELCOME10": ("percent", 10),
++    "SAVE5": ("fixed", 500),
++    "HALF": ("percent", 50),
++}
++
++
++def normalize(code):
++    """Return the catalog key of a code, ignoring case and surrounding spaces."""
++    key = str(code).strip().upper()
++    if key not in CATALOG:
++        raise UnknownCode(code)
++    return key
++
++
++def discount_for(key, subtotal_cents):
++    """Discount in cents of a normalized code on a subtotal."""
++    kind, value = CATALOG[key]
++    if kind == "percent":
++        # subtotal * value / 100, rounded half up, in integers.
++        return (subtotal_cents * value * 2 + 100) // 200
++    return min(value, subtotal_cents)
+diff --git a/tests/test_discounts.py b/tests/test_discounts.py
+new file mode 100644
+index 0000000..f36a057
+--- /dev/null
++++ b/tests/test_discounts.py
+@@ -0,0 +1,77 @@
++import unittest
++
++from shop.cart import Cart
++from shop.discounts import CodeAlreadyApplied, UnknownCode
++
++
++def cart_of(subtotal):
++    c = Cart()
++    c.add("a", subtotal)
++    return c
++
++
++class DiscountTest(unittest.TestCase):
++    def test_percent_rounds_half_up(self):
++        c = cart_of(1005)
++        c.apply_code("WELCOME10")
++        self.assertEqual(c.discount_cents(), 101)
++        self.assertEqual(c.total_cents(), 904)
++
++    def test_half(self):
++        c = cart_of(101)
++        c.apply_code("HALF")
++        self.assertEqual(c.discount_cents(), 51)
++        self.assertEqual(c.total_cents(), 50)
++
++    def test_fixed_never_exceeds_subtotal(self):
++        c = cart_of(300)
++        c.apply_code("SAVE5")
++        self.assertEqual(c.discount_cents(), 300)
++        self.assertEqual(c.total_cents(), 0)
++
++    def test_case_and_spaces(self):
++        c = cart_of(1000)
++        c.apply_code(" welcome10 ")
++        self.assertEqual(c.discount_cents(), 100)
++
++    def test_unknown_code(self):
++        c = cart_of(1000)
++        with self.assertRaises(UnknownCode):
++            c.apply_code("NOPE")
++        self.assertEqual(c.discount_cents(), 0)
++        c.apply_code("SAVE5")  # the failed call left the cart unchanged
++
++    def test_second_code_rejected_and_cart_unchanged(self):
++        c = cart_of(1000)
++        c.apply_code("SAVE5")
++        for code in ("SAVE5", "HALF"):
++            with self.assertRaises(CodeAlreadyApplied):
++                c.apply_code(code)
++        self.assertEqual(c.discount_cents(), 500)
++
++    def test_unknown_code_when_one_applied(self):
++        c = cart_of(1000)
++        c.apply_code("SAVE5")
++        with self.assertRaises(UnknownCode):
++            c.apply_code("NOPE")
++        self.assertEqual(c.discount_cents(), 500)
++
++    def test_errors_are_value_errors(self):
++        self.assertTrue(issubclass(UnknownCode, ValueError))
++        self.assertTrue(issubclass(CodeAlreadyApplied, ValueError))
++
++    def test_discount_follows_cart(self):
++        c = cart_of(1000)
++        c.apply_code("WELCOME10")
++        c.add("b", 500)
++        self.assertEqual(c.discount_cents(), 150)
++        self.assertEqual(c.total_cents(), 1350)
++
++    def test_no_code(self):
++        c = cart_of(700)
++        self.assertEqual(c.discount_cents(), 0)
++        self.assertEqual(c.total_cents(), c.subtotal_cents())
++
++
++if __name__ == "__main__":
++    unittest.main()

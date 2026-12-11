@@ -1,0 +1,1 @@
+Write a design document for the feature described in the file given as BRIEF in the task message (it holds the request and what the owner already said; do not guess what the owner did not say). Write it as the file OUT given in the task message. Read no other files. Final answer: 3 lines.

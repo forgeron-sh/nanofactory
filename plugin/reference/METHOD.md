@@ -8,7 +8,7 @@ Part of the `nanofactory` Claude Code plugin; the paths in this file are relativ
 
 ## The files of the reference
 
-- `core.md`: the principles, the entities and where they live, the labels, the `## Details` fields, the statuses, the owner-only moves, the binding rules of the write protocol and the cycle.
+- `core.md`: the principles, the entities and where they live, the labels, the `## Details` fields, the statuses, the owner-only moves, the cycle, the binding rules of the write protocol, and how work is written and sized.
 - `records.md`: how Linear keeps what is written, the shape and kinds of comments, the drives and document titles, the system projects.
 - `ticket.md`: the ticket contract, one-shot and standalone tickets, planned points, sub-issues, splitting, review triggers, ticket due dates and checklist A.
 - `work.md`: claiming and resuming, the pull request body, findings, the events and their writes, stopping to ask, handing over, closing, and checklist B.
@@ -25,6 +25,7 @@ Part of the `nanofactory` Claude Code plugin; the paths in this file are relativ
 - `snapshot.md`: the planning snapshot and what the scripts compute from it.
 - `audit.md`: the checks and the audit rules.
 - `setup.md`: the section of a repository's `AGENTS.md`, the `Configuration` document and the views.
+- `writing.md`: how the files of this reference and the skills are written, and how a rewrite is checked for drift.
 - `migrations.md`: what a repository or a team does when it updates the plugin.
 - `notes.md`: the sources the writing rules come from; no skill reads it.
 - `templates/`: the templates of issues, documents, comments and pages.

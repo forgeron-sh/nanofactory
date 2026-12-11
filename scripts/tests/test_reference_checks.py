@@ -1,8 +1,8 @@
 """Tests of scripts/reference-inventory and scripts/reference-links (NF-122, NF-124), on synthetic reference files.
 
 Each test writes its old and new files, or its reference and the files that point to it, into a temporary folder
-and runs the script. Two tests run on the real tree: the inventory with the mapping of the move, and the links
-with no dead reference; one runs scripts/lint on a copy with a dead reference.
+and runs the script. Two tests run on the real history and tree: the inventory with the mapping of the move, on the tree the move
+left, and the links with no dead reference; one runs scripts/lint on a copy with a dead reference.
 """
 
 import json
@@ -19,6 +19,9 @@ LINKS = ROOT / "scripts" / "reference-links"
 MAP = ROOT / "scripts" / "reference-map.json"
 # The last commit with the reference in its five old files, before the move into core.md and topic files.
 BEFORE_MOVE = "aa2fbfed731dbd80addd67f4cd43b5bfec2a4368"
+# The commit that finished the move (NF-123, NF-124): the topic files are reworded after it (P-NF-29), so the
+# inventory checks the move against this tree, not the current one.
+AFTER_MOVE = "609198dde47d5713a9fbdd6b1bd759c2e7811d54"
 
 OLD = """# The method
 
@@ -82,13 +85,24 @@ class Inventory(unittest.TestCase):
         map_path.write_text(json.dumps(mapping), encoding="utf-8")
         return run(INVENTORY, "--old-dir", str(self.old), "--new-dir", str(self.new), "--map", str(map_path))
 
-    def test_the_current_tree_passes_with_the_mapping_of_the_move(self):
-        # The old files as they were before the move (NF-123), read from git; a shallow clone may not have them.
-        found = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", f"{BEFORE_MOVE}^{{commit}}"],
-                               capture_output=True, check=False)
-        if found.returncode:
-            self.skipTest(f"commit {BEFORE_MOVE} is not in this clone")
-        done = run(INVENTORY, "--old-ref", BEFORE_MOVE, "--map", str(MAP))
+    def test_the_tree_after_the_move_passes_with_the_mapping_of_the_move(self):
+        # The old files as they were before the move (NF-123) and the new ones as the move left them, read from
+        # git; a shallow clone may not have them.
+        for ref in (BEFORE_MOVE, AFTER_MOVE):
+            found = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", f"{ref}^{{commit}}"],
+                                   capture_output=True, check=False)
+            if found.returncode:
+                self.skipTest(f"commit {ref} is not in this clone")
+        moved = Path(self.tmp.name) / "moved"
+        moved.mkdir()
+        listed = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", AFTER_MOVE, "plugin/reference/"],
+                                capture_output=True, text=True, check=True)
+        for path in listed.stdout.split():
+            if path.endswith(".md"):
+                shown = subprocess.run(["git", "-C", str(ROOT), "show", f"{AFTER_MOVE}:{path}"],
+                                       capture_output=True, text=True, check=True)
+                (moved / Path(path).name).write_text(shown.stdout, encoding="utf-8")
+        done = run(INVENTORY, "--old-ref", BEFORE_MOVE, "--new-dir", str(moved), "--map", str(MAP))
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         for name in ("METHOD.md", "protocol.md", "writing.md", "checklist.md", "review.md"):
             self.assertRegex(done.stdout, rf"(?m)^{name}: [1-9]\d* units$")

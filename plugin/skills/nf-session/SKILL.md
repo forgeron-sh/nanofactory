@@ -41,7 +41,7 @@ The row is the script's `--format row` output, unchanged: it holds no free text.
 
 ## 5. Post the Points comment
 
-Only when this session closed its ticket: the ticket is `Done` (read it back, do not assume), the role is `coder` or `reviewer` and the ticket is a work ticket (`Task`, `Defect`, `Debt`). Otherwise skip this step. It comes after the row of step 4, because the row is one of its inputs. At most one **Points** comment per ticket: if the ticket already has one, post nothing.
+Only when this session closed its ticket: the ticket is `Landing` or `Done` (read it back, do not assume), the role is `coder` or `reviewer` and the ticket is a work ticket (`Task`, `Defect`, `Debt`). Otherwise skip this step. It comes after the row of step 4, because the row is one of its inputs. At most one **Points** comment per ticket: if the ticket already has one, post nothing.
 
 Read, with every Linear call naming the workspace:
 
@@ -65,4 +65,4 @@ Exit 1 (an input is unusable): retry once with inputs read again; then post noth
 
 ## Output
 
-One line: the **Session** comment posted and the row's document, then the **Points** comment posted or why it was not (ticket not `Done`, one already there, a row with `Active` unknown), or what was unknown and why.
+One line: the **Session** comment posted and the row's document, then the **Points** comment posted or why it was not (ticket neither `Landing` nor `Done`, one already there, a row with `Active` unknown), or what was unknown and why.

@@ -55,8 +55,8 @@ PLANNING_MIN_DAYS = 3
 DAILY_LISTED_DAYS = 45
 MILESTONE_CAP = 20
 HOUR = 3600.0
-DONE = VELOCITY.DONE
-CLOSED_TICKET = (DONE, "Canceled")
+DONE_STATUSES = VELOCITY.DONE_STATUSES
+CLOSED_TICKET = (*DONE_STATUSES, "Canceled")
 CLOSED_PROJECT = ("Completed", "Canceled")
 DEBT_KINDS = ("Debt", "Defect")
 TOKEN_KINDS = ("input", "output", "cache_read", "cache_creation")
@@ -260,7 +260,7 @@ def daily_figures(tickets, sessions, zone, calendar, as_of):
     agent hours of the sessions that started that day; a day not worked is left out, as `velocity` does."""
     points, hours = collections.defaultdict(list), collections.defaultdict(list)
     for ticket in tickets.values():
-        if (is_work(ticket) and ticket["status"] == DONE and ticket["planned_points"] is not None
+        if (is_work(ticket) and ticket["status"] in DONE_STATUSES and ticket["planned_points"] is not None
                 and ticket["completed_at"]):
             points[ticket["completed_at"].astimezone(zone).date()].append(ticket["planned_points"])
     for session in sessions:
@@ -308,7 +308,7 @@ def productivity_section(figures, as_of):
 
 def completion(rows):
     """When the last of the tickets was completed, once all are Done; none for a milestone without tickets."""
-    if not rows or any(t["status"] != DONE or t["completed_at"] is None for t in rows):
+    if not rows or any(t["status"] not in DONE_STATUSES or t["completed_at"] is None for t in rows):
         return None
     return max(t["completed_at"] for t in rows)
 
@@ -325,7 +325,7 @@ def milestones_section(projects, tickets, planning, as_of, calendar):
         for milestone in project["milestones"]:
             ids = milestone["tickets"]
             done[(project["identifier"], milestone["name"])] = bool(ids) and all(
-                tickets[i]["status"] == DONE for i in ids)
+                tickets[i]["status"] in DONE_STATUSES for i in ids)
 
     deliveries = []
     for project in sorted(projects, key=lambda p: p["identifier"]):
@@ -445,7 +445,7 @@ def health_section(as_of, zone, tickets, projects, figures, sessions, calibratio
     def in_day(moment, day):
         return moment is not None and by_day[day][0] <= moment < by_day[day][1]
 
-    work_done = [t for t in tickets.values() if is_work(t) and t["status"] == DONE and t["completed_at"]
+    work_done = [t for t in tickets.values() if is_work(t) and t["status"] in DONE_STATUSES and t["completed_at"]
                  and first <= t["completed_at"] < last]
     window_sessions = [s for s in sessions if first <= s["start"] < last]
 

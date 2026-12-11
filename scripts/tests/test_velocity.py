@@ -94,6 +94,14 @@ class Compute(unittest.TestCase):
         self.assertEqual(result["factory"]["velocity"]["planned_points"], 2)
         self.assertEqual(result["left_out"], {"not done": 2, "no planned points": 1})
 
+    def test_a_ticket_landing_counts_as_done(self):
+        # NF-105: Landing and Done are both completed; a ticket counts from its close, not from its landing.
+        landing = done("AAA-2", "2026-12-07", 3)
+        landing["status"] = "Landing"
+        result = self.run_(snapshot([done("AAA-1", "2026-12-07", 2), landing]))
+        self.assertEqual(result["factory"]["velocity"]["planned_points"], 5)
+        self.assertEqual(result["left_out"], {})
+
     def test_a_day_not_worked_is_never_active(self):
         tickets = [done("AAA-1", "2026-12-07", 3),  # Monday, a day off below
                    done("AAA-2", "2026-12-08", 3),  # Tuesday, skipped by an order

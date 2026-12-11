@@ -203,6 +203,10 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(pos["points"]["total"], 10)
         self.assertEqual(pos["done_to_date"], 3)
 
+    def test_a_ticket_landing_is_done(self):
+        pos = position(make([ticket("AAA-D", "Done", 3), ticket("AAA-L", "Landing", 2), ticket("AAA-T", "Todo", 4)]))
+        self.assertEqual(pos["done_to_date"], 5)
+
     def test_measured_points_of_the_done_tickets_are_shown_beside(self):
         pos = position(make([ticket("AAA-1", "Done", 3, measured=5), ticket("AAA-2", "Done", 2),
                              ticket("AAA-3", "Todo", 5)]))

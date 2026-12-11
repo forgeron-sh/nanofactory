@@ -9,13 +9,15 @@ claude plugin install nanofactory@nanofactory
 
 ## From 0.20.0 to 0.21.0
 
-Three changes: the design gate (NF-107, decision NF-109), the coder and the targeted review (NF-106, decision NF-112), and delivery branches with their landing (NF-108, decision NF-111). Each repository and each team acts once, between deliveries if it can.
+Four changes: the design gate (NF-107, decision NF-109), the coder and the targeted review (NF-106, decision NF-112), delivery branches with their landing (NF-108, decision NF-111), and the ticket status `Landing` (NF-105, decision NF-110). Each repository and each team acts once, between deliveries if it can.
 
 **The design gate** (NF-107, decision NF-109): a `Feature` delivery settles its design in a first milestone `Design` before its execution tickets. Nothing changes in the repository for it.
 
 **The coder and the targeted review** (NF-106, decision NF-112): nothing to migrate. The rules apply from this version; a `Review` document written before keeps its old layout.
 
 **A delivery lands on the default branch whole, from its own branch, through a landing ticket** (NF-108, decision NF-111). The delta of a ticket's work is no longer applied at its close: it is named in the `Updates` line of its **Done** and applied by `nf-land` after the merge into the default branch, by the delivery's landing for a ticket of a delivery, and by `nf-land` on the ticket itself for a standalone ticket.
+
+**A closed ticket is `Landing` until it lands** (NF-105, decision NF-110): `nf-run` closes into `Landing`, and `nf-land` sets `Done` with **Landed**. Nothing changes in the repository for it; the scripts of the plugin already count `Landing` as done.
 
 In the repository:
 
@@ -29,8 +31,11 @@ In Linear, once per workspace and once per team (`nf-setup` does the labels and 
 3. For each `Feature` delivery of the team that is `Backlog` or `Planned` (not yet started): add a first milestone `Design` holding its open design decisions, spikes and benches, with its `- Outcome:`, `- Done when:` and target date, and the line `Design: milestone` in its details; or write `Design: none,` and the reason, or `Design: settled by` and the projects or decisions that settled it. Its landing ticket is created when it is planned or started (step 4 for one already `In Progress`).
 4. For each `Foundation` or `Feature` project `In Progress`: its design keeps its tickets as they are (audit rule G1 exempts a delivery started before 0.21.0; adding its `Design:` line is optional). If its tickets have all been merged into the default branch, finish it as before (its end, now made by `nf-land` without a merge). Otherwise give it its branch and its landing ticket: `delivery/P-FOR-3-<slug>` from the head of the default branch with the empty commit `chore: start P-FOR-3`, its draft delivery pull request into the default branch, and the landing ticket (kind `Task`, label `delivery-landing`, title `Land P-FOR-3 on main`, in its last milestone, *blocked by* its open tickets). Its open tickets move to the delivery branch: a ticket `Todo` simply branches from it; a ticket in progress changes the base of its pull request to the delivery branch (`gh api -X PATCH repos/{owner}/{repo}/pulls/{n} -f base=delivery/...`) and merges it in.
 5. The deltas already applied by tickets closed before the migration stay as they are; a ticket closed after it leaves its delta owed, to its delivery's landing or, for a standalone ticket, to `nf-land` after its merge.
+6. Create the issue status `Landing` in the team: type `completed`, placed before `Done` (`save_issue_status`, then `list_issue_statuses` to read it back). Do it before any ticket closes under this version: `nf-run` closes into it.
+7. Create the view *Landing* of METHOD section 11, shared with the team: filter the status `Landing` (an `and` root), list by project, oldest completion first, with its description word for word. Read it back with `list_issues` and its `customView`.
+8. Tickets already `Done` stay `Done`: audit T18 asks **Landed** only of a ticket closed after the status was created. A ticket of a delivery still open at the migration that closes after it goes `Landing` and is landed by its delivery's landing.
 
-From now on `nf-plan` writes the `Design` milestone or the `Design:` line when it shapes a `Feature` delivery, and the branch and landing ticket of each `Foundation` or `Feature` delivery; `nf-next` makes no execution ticket `Todo` before the design gate holds; several `Foundation` or `Feature` projects may be `In Progress` (`nf-audit` P1 only counts studies); tickets of a delivery target its branch; the owner starts a landing by taking the delivery pull request out of draft; `nf-land` lands deliveries and standalone tickets; and `nf-audit` reports G1 and L1 to L4. The method section of `AGENTS.md` does not change.
+From now on `nf-plan` writes the `Design` milestone or the `Design:` line when it shapes a `Feature` delivery, and the branch and landing ticket of each `Foundation` or `Feature` delivery; `nf-next` makes no execution ticket `Todo` before the design gate holds; several `Foundation` or `Feature` projects may be `In Progress` (`nf-audit` P1 only counts studies); tickets of a delivery target its branch; the owner starts a landing by taking the delivery pull request out of draft; `nf-run` closes a ticket into `Landing` and `nf-land` lands deliveries and standalone tickets, setting their tickets `Done`; and `nf-audit` reports G1, L1 to L4, T17 and T18. The method section of `AGENTS.md` does not change.
 
 ## From 0.19.1 to 0.20.0
 

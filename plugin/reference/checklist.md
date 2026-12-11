@@ -21,12 +21,12 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] Out of scope is written when a reasonable agent might do more than asked.
 - [ ] Every issue in `Decisions` is a `Done` decision. None is `In Review`, `Canceled` or `Duplicate`.
 - [ ] In a `Feature` delivery, its design gate holds: every issue of its `Design` milestone is closed with an answer, or its `Design:` line says `none` or `settled by` (METHOD section 3, The design gate). Without it, audit G1.
-- [ ] The tickets it is *blocked by* are `Done`, or will be before it starts.
+- [ ] The tickets it is *blocked by* are closed (`Landing` or `Done`), or will be before it starts.
 - [ ] Its review labels name the triggers that apply (`METHOD.md` section 7), or there are none; with one, the riskiest invariant is written in one sentence.
 - [ ] `Mode` is `afk`, or `hitl` with the decision a person must take named.
 - [ ] The `## Details` list is the last section and gives at least `Budget` (in minutes) and `Scope`, and `Points` for a work ticket.
 
-## B. Before a ticket is `Done`
+## B. Before a ticket is closed (`Landing`)
 
 - [ ] Every acceptance check holds, and the **Done** comment says how each passed.
 - [ ] Tests came before the code where there is behaviour, in a commit of their own that builds alone, and each new test was seen failing for the reason its check gives; a test changed after its commit is named in the **Done** comment.

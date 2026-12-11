@@ -105,11 +105,11 @@ A landing ticket's **Done** (`nf-land`) names the delivery's merge and always ha
 P-FOR-3 is on main: two conflicts with P-FOR-2 resolved (lockfile, changelog), the heavy tier green at the second run, the proofs made at the merge commit.
 
 ✓ Heavy tier green on the delivery pull request
-✓ Every delivery ticket Done and merged into delivery/P-FOR-3-sign-in
+✓ Every delivery ticket closed (Landing) and merged into delivery/P-FOR-3-sign-in
 
 Pull request: <https://github.com/forgeronsh/example/pull/40>, merged as 8e2b7c1
 Late finds: test (FOR-21, built on by FOR-23 and FOR-24), fixed in the landing.
-Updates: Product, row `sign in` finished (~), applied for FOR-21 and FOR-23. Proof made: sign in.
+Updates: Product, row `sign in` finished (~), applied for FOR-21 and FOR-23. Proof made: sign in. Landed: FOR-21 to FOR-24, now Done.
 Time: 48 of 60 min. Cause: none.
 ```
 
@@ -124,7 +124,7 @@ Updates: Product, row `config includes` finished (~), glossary term `include` (+
 
 <!-- Written by nf-land on each ticket of a delivery after the delivery's merge, and on a standalone ticket after its own merge
      ("This ticket's work is on main, merged as 5c8d0a2; nothing was owed."). The landing ticket itself gets none.
-     Updates only when a delta was applied. -->
+     Updates only when a delta was applied. The ticket then moves from Landing to Done. -->
 
 ## Answered
 
@@ -199,4 +199,4 @@ The lines under the kind are those `session-facts --format comment` prints, in i
 
 Points: planned 3, measured 3, formula v1, effort 13.4 min (13.4 active, 0 rounds, 0 red CI, 0 errors, 1 sessions)
 
-The line is the one `ticket-points` prints, unchanged; the values above only show the shape. It is posted by `nf-session` once, when a session closed the ticket and it is `Done`, after the row of that session. The agent adds the kind line and nothing else: no figure, no sentence. A ticket with a row whose `Active` is `unknown` has no **Points** comment, and its **Session** comment says why in its Brief.
+The line is the one `ticket-points` prints, unchanged; the values above only show the shape. It is posted by `nf-session` once, when a session closed the ticket and it is `Landing` or `Done`, after the row of that session. The agent adds the kind line and nothing else: no figure, no sentence. A ticket with a row whose `Active` is `unknown` has no **Points** comment, and its **Session** comment says why in its Brief.

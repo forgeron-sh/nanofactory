@@ -22,7 +22,9 @@ NOT_ESTIMABLE = "not estimable"
 NOT_ENOUGH_DATA = "not enough data"
 
 WORK_KINDS = ("Task", "Defect", "Debt")
-DONE = "Done"
+# NF-110: a closed ticket is `Landing` until it lands on the default branch with its records true, then `Done`;
+# both are of type completed and count as done.
+DONE_STATUSES = ("Done", "Landing")
 ACTIVE_PROJECT = "In Progress"
 SCALE = (1, 2, 3, 5, 8, 13, 21)
 
@@ -233,7 +235,7 @@ def daily_velocity(tickets, calendar, as_of):
     for ticket in tickets:
         if ticket["kind"] not in WORK_KINDS:
             left_out["not a work kind"] += 1
-        elif ticket["status"] != DONE or ticket["completed_at"] is None:
+        elif ticket["status"] not in DONE_STATUSES or ticket["completed_at"] is None:
             left_out["not done"] += 1
         elif ticket["planned_points"] is None:
             left_out["no planned points"] += 1
@@ -323,7 +325,7 @@ def estimation_bias(tickets):
     left_out = collections.Counter()
     pairs = []
     for ticket in tickets:
-        if ticket["kind"] not in WORK_KINDS or ticket["status"] != DONE:
+        if ticket["kind"] not in WORK_KINDS or ticket["status"] not in DONE_STATUSES:
             continue
         if ticket["planned_points"] is None or ticket["measured_points"] is None:
             left_out["no planned or no measured points"] += 1

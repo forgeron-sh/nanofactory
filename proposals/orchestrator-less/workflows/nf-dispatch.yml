@@ -1,0 +1,23 @@
+# DRAFT, never run. A deterministic dispatcher on GitHub Actions: no standing agent session.
+# One run at a time (concurrency group), woken by a timer, by hand, or by a Linear webhook relayed as
+# repository_dispatch. The tracker backend here is the file one of the spike; a Linear backend is to write.
+name: nf-dispatch
+on:
+  schedule: [{cron: "*/15 * * * *"}]
+  workflow_dispatch: {}
+  repository_dispatch: {types: [linear-event]}
+concurrency: {group: nf-dispatch, cancel-in-progress: false}   # the single-writer lock
+permissions: {contents: write, pull-requests: write}
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          # `run` loops: ingest, merge, launch, land, until nothing is running and nothing changed.
+          python3 proposals/orchestrator-less/bin/nf-dispatch run --nf "$NF_STATE" \
+            --runner proposals/orchestrator-less/runner/nf-run-claude.sh --max 3
+        env:
+          NF_STATE: .nf-state
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

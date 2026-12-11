@@ -1,1 +1,0 @@
-Research the question in the file given as Q in the task message and write a report answering it, with your sources, into the file OUT given in the task message. You may use web search and fetching. Read no other files. Final answer: 3 lines.

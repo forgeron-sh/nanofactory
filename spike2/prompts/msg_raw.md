@@ -1,1 +1,0 @@
-Read the event facts file given in the task message. Write the comment you would post on the Linear ticket for this event, for the person described as AUDIENCE, exactly as posted, into the output file given in the task message. Read nothing else. Final answer: 1 line.

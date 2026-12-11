@@ -1,5 +1,5 @@
 <!-- Template of the Markdown document of one wrap-up, in the drive of the team's `Wrap-ups` system project (
-     `reports.md`, Milestones, productivity, the wrap-up and Health, and `records.md`, System projects). Written by
+     `reports.md`, The wrap-up, and `records.md`, System projects). Written by
      `nf-wrapup` in the same step as the page and the row of the index (templates/wrapups.md), for agents and for
      search: the page shows the wrap-up to people, this document is the record as text, and says nothing the page
      does not, and the page nothing it does not.

@@ -1,4 +1,4 @@
-<!-- Template of the "Initiative summary" document of an initiative, written by planning when it is completed (NF-61).
+<!-- Template of the "Initiative summary" document of an initiative, written by planning when it is completed.
      It is the record, for agents; its proof page (templates/proof.html, at the level of the outcome) shows it to
      people. The first line links the proof page, published where the team's Configuration says.
      It summarises its deliveries and links their Delivery summaries; it does not repeat their proofs. -->

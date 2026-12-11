@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Check that moving the reference into new files loses and duplicates nothing (NF-121 point 7).
 
+It checks a move word for word, not a rewrite: once a file is reworded (P-NF-29), check the move against the tree
+the move left (--new-dir with the files of that commit), and check a rewrite for drift as writing.md says.
+
 The old files (by default plugin/reference/{METHOD,protocol,writing,checklist,review}.md) are split into units:
 a sentence of a paragraph, a list item, a checklist line, a table row, a code block, an HTML comment. Headings
 are not units: the move is free to rename and renumber them. Whitespace is normalised and the number of an
@@ -237,7 +240,7 @@ def short(text, width=110):
 def main():
     parser = argparse.ArgumentParser(
         prog="reference-inventory",
-        description="Check that every unit (sentence, list item, checklist line, table row, code block, comment) "
+        description="Check a move of the reference, word for word: that every unit (sentence, list item, checklist line, table row, code block, comment) "
                     "of the old reference files appears exactly once in the new files they map to.",
         epilog="Exit codes: 0 every unit in place, 1 a unit missing, duplicated or misplaced, 2 unusable input.")
     parser.add_argument("--map", help="JSON object: old file -> list of new files (default: the identity on "

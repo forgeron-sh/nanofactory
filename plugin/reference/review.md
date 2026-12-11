@@ -6,7 +6,9 @@ A targeted review exists because, in the repositories this method comes from, an
 
 ## When
 
-Only when the ticket carries at least one review label (`review:fs`, `review:secrets`, `review:input`, `review:concurrency`, `review:contract`, `review:data`; see `METHOD.md` section 7). The agent that works the ticket may add a trigger it discovers, with a **Progress** comment that says why; it may not remove one.
+Only when the ticket carries at least one review label (`review:fs`, `review:secrets`, `review:input`, `review:concurrency`, `review:contract`, `review:data`, `review:merge`; see `METHOD.md` section 7). The agent that works the ticket may add a trigger it discovers, with a **Progress** comment that says why; it may not remove one.
+
+A landing with `review:merge` (`METHOD.md` section 10, The landing) is reviewed under every rule of this file: its riskiest invariant is that the merged result keeps the acceptance of both deliveries; its blocking findings need a failing test from a realistic actor, verified once more, naming their class; its second round is reviewed by a fresh session.
 
 ## Who
 

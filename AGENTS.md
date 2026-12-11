@@ -6,9 +6,9 @@ Run `./scripts/check` before every commit: the CI runs the same script, and the 
 (`pre-commit install`) run it before a push. It validates the marketplace and the plugin
 (`claude plugin validate`), and that every reference to a file, section or heading of the reference exists (`scripts/reference-links`).
 
-- The method is `plugin/`: the skills in `plugin/skills/`, what they read in `plugin/reference/` (`METHOD.md` and its map, `core.md`, the topic files, templates, migrations). It is the only copy: never copy it elsewhere, in this repository or another.
+- The method is `plugin/`: the skills in `plugin/skills/`, what they read in `plugin/reference/` (`METHOD.md` and its map, `core.md`, the topic files, templates); the migrations are in `plugin/skills/nf-migrate/migrations.md`, read only by the skill `nf-migrate`. It is the only copy: never copy it elsewhere, in this repository or another.
 - Skills refer to the reference files as `${CLAUDE_PLUGIN_ROOT}/reference/...`, which Claude Code substitutes; reference files refer to each other by paths relative to `plugin/reference/`.
-- A change to `plugin/` bumps `version` in `plugin/.claude-plugin/plugin.json` and adds an entry to `plugin/CHANGELOG.md`. A change a repository or a team must act on gets a section in `plugin/reference/migrations.md`. The release of that version is made by hand with the workflow `Release`, with the same number.
+- A change to `plugin/` bumps `version` in `plugin/.claude-plugin/plugin.json` and adds an entry to `plugin/CHANGELOG.md`. A change a repository or a team must act on gets a section in `plugin/skills/nf-migrate/migrations.md`. The release of that version is made by hand with the workflow `Release`, with the same number.
 - `plugin/reference/core.md` is the reference for entities, labels, statuses, fields and the write protocol; `plugin/reference/METHOD.md` maps the topic files that hold the rest.
 - Commit messages and pull request titles are Conventional Commits: they tell what a release holds and which number it takes.
 - Never commit a secret or personal data. Pin exact versions.
@@ -29,4 +29,4 @@ The work of this repository lives in Linear with the Nanofactory method, from th
 
 - Linear: workspace `forgeronsh`, team `NF`.
 - Git holds only code: every record of the work (research, reports, decisions, plans, product, architecture) is a Linear document or issue of the team, never a file in this repository.
-- Use the plugin's skills: `nf-run` to work a ticket, `nf-next`, `nf-plan`, `nf-decide`, `nf-bench`, `nf-review`, `nf-orchestrate`, `nf-audit`, `nf-setup`. Without the plugin, read `plugin/reference/METHOD.md` of `forgeronsh/nanofactory` before any work.
+- Use the plugin's skills: `nf-run` to work a ticket, `nf-next`, `nf-plan`, `nf-decide`, `nf-bench`, `nf-review`, `nf-orchestrate`, `nf-audit`, `nf-setup`, `nf-migrate`. Without the plugin, read `plugin/reference/METHOD.md` of `forgeronsh/nanofactory` before any work.

@@ -7,6 +7,21 @@ claude plugin marketplace add forgeronsh/nanofactory#v0.6.0
 claude plugin install nanofactory@nanofactory
 ```
 
+## Markers of a version
+
+A team whose `Configuration` has no `Method version` line is placed by these markers, read in Linear: its version is at least the highest one whose marker holds, with every marker below it holding too. A marker whose record the team does not have yet (no project, no `Product`) holds. The markers give a lower bound, never an exact version.
+
+| Version | Marker |
+| --- | --- |
+| 0.21.0 | the team has the issue status `Landing` |
+| 0.20.0 | the team's system project of wrap-ups, if it has one, is named `Wrap-ups` |
+| 0.19.0 | the workspace's team NF has the system project `Planning`, with `Calibration` and `Allocation` in its drive |
+| 0.18.0 | the workspace has the project label `system`, and the team's system projects carry it |
+| 0.16.0 | the Features table of `Product` has the column `Proof` |
+| 0.15.0 | `Configuration` has the lines `Proof pages` and `Proof pages language`, and the team has the document `Deliveries` |
+| 0.11.0 | the team has the document `Research`, or no `Research: ...` document |
+| 0.8.0 | every project of the team has a label of the group `Delivery` |
+
 ## From 0.20.0 to 0.21.0
 
 Four changes: the design gate (NF-107, decision NF-109), the coder and the targeted review (NF-106, decision NF-112), delivery branches with their landing (NF-108, decision NF-111), and the ticket status `Landing` (NF-105, decision NF-110). Each repository and each team acts once, between deliveries if it can.

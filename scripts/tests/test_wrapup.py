@@ -60,11 +60,11 @@ class Renames(unittest.TestCase):
                 self.assertNotIn("Dailies", read(path), path)
 
     def test_the_migration_says_that_dailies_is_renamed_wrap_ups(self):
-        text = read(PLUGIN / "reference" / "migrations.md")
+        text = read(PLUGIN / "skills" / "nf-migrate" / "migrations.md")
         self.assertRegex(text, r"`Dailies` is renamed `Wrap-ups`")
 
     def test_the_migration_says_that_nf_daily_is_renamed(self):
-        text = read(PLUGIN / "reference" / "migrations.md")
+        text = read(PLUGIN / "skills" / "nf-migrate" / "migrations.md")
         self.assertRegex(text, r"`nf-daily` is renamed `nf-wrapup`")
 
     def test_the_skill_is_named_after_its_folder(self):

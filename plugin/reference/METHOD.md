@@ -28,6 +28,7 @@ Part of the `nanofactory` Claude Code plugin; the paths in this file are relativ
 - `audit.md`: the checks and the audit rules.
 - `setup.md`: the section of a repository's `AGENTS.md`, the `Configuration` document and the views.
 - `writing.md`: how the files of this reference and the skills are written, and how a rewrite is checked for drift.
-- `migrations.md`: what a repository or a team does when it updates the plugin.
 - `notes.md`: the sources the writing rules come from; no skill reads it.
 - `templates/`: the templates of issues, documents, comments and pages.
+
+The migrations from one version of the method to the next are not in this reference: the skill `nf-migrate` holds them in its own folder and is the only one to read them.

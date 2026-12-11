@@ -2,6 +2,15 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.19.1
+
+The measuring scripts read their inputs right (Nanofactory P-NF-23). Nothing to migrate.
+
+- **`session-facts` with forced colours** (NF-72): its `gh` calls run without `CLICOLOR_FORCE` and `FORCE_COLOR` and with `NO_COLOR`; output from `gh` that is not JSON ends with one `session-facts:` line and exit 1, never a traceback.
+- **`session-facts` finds the ticket's own transcript** (NF-73): it keeps the transcripts whose first user message names the ticket as its first ticket identifier, and falls back to every match when none does. `nf-session` step 1 states the rule.
+- **`n/a` where a signal does not apply** (NF-74): compactions read `n/a` for a subagent transcript without a `system` record, and "tests before code" reads `n/a` for a pull request that changes no code and no test; `.html` counts as text. `n/a` is not counted as unknown. METHOD section 8 and `templates/sessions.md` say so.
+- **`schedule` orders and dates right** (NF-101): equal priorities are ordered by the number of the identifier (P-CB-3 before P-CB-10); `--date-undated` never starts a project before an open project it depends on, across teams too, leaves it undated with a note when that dependency has no date, and exits 2 on a dependency cycle. Protocol section 8 marks `projects.depends_on` as read by `schedule`.
+
 ## 0.19.0
 
 Work is measured in points and planned by milestones that are objectives; a wrap-up closes each working day and Health reports on the factory on request (decisions NF-75, NF-78, NF-92 and NF-100, which replaced NF-92's cycles, kick-off and Pulse and NF-78's pilot and allocation before release). The past tickets of CB and NF were given points afterwards in Linear (NF-89), with nothing to change in a repository.

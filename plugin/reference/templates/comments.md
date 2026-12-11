@@ -122,6 +122,22 @@ The Architecture document now carries what this decision changes: unknown config
 <!-- Also written by a ticket on itself, before its Done, for the delta of its own work: "Product now carries what this
      ticket changed: the feature `config includes` is finished; its proof is owed." -->
 
+## Design delegated
+
+Written by the owner only, on the project.
+
+**Design delegated**
+
+For this delivery, the agent that plans it may accept the design decisions of Size XS or S and of kind product or architecture. Process decisions and larger ones stay mine.
+
+## Accepted under delegation
+
+**Accepted under delegation**
+
+I accepted this design decision of P-FOR-4 under the owner's delegation; the owner may supersede it like any decision.
+
+Delegation: <https://linear.app/forgeronsh/project/p-for-4#comment-1a2b3c>
+
 ## Audit fix
 
 **Audit fix**

@@ -2,6 +2,16 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.21.0
+
+A `Feature` delivery settles its design before its execution tickets (Nanofactory NF-107, decision NF-109). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).
+
+- **The design gate**: a `Feature` delivery's first milestone is `Design`. It holds a decision of kind `architecture` or `product` for each choice the delivery depends on, a `concept` spike for any visible interface it adds or changes, and a spike or bench for each question that needs trying or measuring. `nf-next` makes no `Task`, `Defect` or `Debt` of the delivery `Todo` until every issue of `Design` is closed with an answer. METHOD section 3 (The design gate, owner-only moves, Ticket, the `concept` spike) and section 4 (step 2) say so.
+- **The `Design:` line** in a delivery's details says how its gate is met: `milestone`, `none` with the reason, or `settled by` the projects or decisions that settled it. A `Foundation` without a design question, a `Study` and a one-shot fix have no gate. `templates/delivery.md` carries the line.
+- **Design runs one delivery ahead**: the `Design` of a `Planned` delivery may be worked while the active one executes; only its execution tickets wait for the owner's go and the gate.
+- **Delegation**: the owner may write **Design delegated** on a project; under it, the agent that plans the delivery may accept its design decisions of `Size` XS or S and of kind `product` or `architecture`, each with **Accepted under delegation**. Protocol section 1 (comment kinds) and section 6 (what an agent never does) and `templates/comments.md` add both comments.
+- **Audit**: new rule G1 (a `Feature` delivery without `Design` milestone or `Design:` line, `Design` not first, an execution ticket `Todo` before the gate holds, a `settled by` decision not `Done`, an acceptance under delegation outside its bounds). A delivery started before 0.21.0 is exempt. Checklists A and D, and the skills `nf-next`, `nf-plan`, `nf-audit`, `nf-spike` and `nf-decide` follow.
+
 ## 0.20.0
 
 The system project of the wrap-ups and its index are named `Wrap-ups` (Nanofactory NF-103). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).

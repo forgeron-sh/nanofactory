@@ -7,6 +7,16 @@ claude plugin marketplace add forgeronsh/nanofactory#v0.6.0
 claude plugin install nanofactory@nanofactory
 ```
 
+## From 0.20.0 to 0.21.0
+
+**The design gate** (NF-107, decision NF-109). Nothing changes in the repository, and the method section of `AGENTS.md` does not change. In Linear, once per team (`nf-setup` does the templates, and reads every record back):
+
+1. Update the project template `Delivery` from `templates/delivery.md`: it gains the `Design:` line of its details.
+2. For each `Feature` delivery of the team that is `Backlog` or `Planned` (not yet started): add a first milestone `Design` holding its open design decisions, spikes and benches, with its `- Outcome:`, `- Done when:` and target date, and the line `Design: milestone` in its details; or write `Design: none,` and the reason, or `Design: settled by` and the projects or decisions that settled it.
+3. A delivery already `In Progress` keeps its tickets as they are: audit rule G1 exempts a delivery started before 0.21.0. Adding its `Design:` line is optional.
+
+From now on `nf-plan` writes the `Design` milestone or the `Design:` line when it shapes a `Feature` delivery, `nf-next` makes no execution ticket `Todo` before the gate holds, and `nf-audit` reports G1.
+
 ## From 0.19.1 to 0.20.0
 
 **`Dailies` is renamed `Wrap-ups`** (NF-103): the system project that holds a team's wrap-ups, and its index document, take the name of what they hold. Nothing changes in the repository, and no script looks a project up by its name. In Linear, once per team, renaming and never creating a new project or document beside the old one (`nf-setup` does it, and reads every record back):

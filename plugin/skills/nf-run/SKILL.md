@@ -13,7 +13,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/reference/core.md` once, at the start. Each step bel
 
 ## Read
 
-Reads nothing beyond the core. Read the ticket (`get_issue` with its relations and documents), its comments, the decisions of its `Decisions`, and what it points to.
+Reads nothing beyond the core. Read the ticket (`get_issue` with its relations and documents), its comments, the decisions of its `Decisions`, and what it points to. When the ticket or its delivery has a `Designs:` line, or the ticket a **Design attached** comment, read `designs.md`, What the coder and the reviewer see, and run `design-brief brief` on each document.
 
 ## Start: claim or resume
 

@@ -18,6 +18,7 @@ Part of the `nanofactory` Claude Code plugin; the paths in this file are relativ
 - `proof.md`: the proof of a delivery, an initiative and a feature, its evidence and the `Deliveries` index.
 - `delivery.md`: initiatives, pitches, deliveries, their types, milestones and releases, the summaries, and checklists D, E and F.
 - `design-gate.md`: the `Design` milestone, the design gate and its delegation.
+- `designs.md`: the `Design` documents that frame a result, how one is attached, also afterwards, and what the coder and the reviewer read of it.
 - `dates-updates.md`: the dates of tickets, deliveries and initiatives, commitments, updates and statuses.
 - `decide.md`: decisions, research documents, studies, spikes and benches, and checklist C.
 - `review.md`: the targeted review, for its author.

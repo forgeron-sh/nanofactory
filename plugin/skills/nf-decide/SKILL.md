@@ -27,6 +27,6 @@ Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` section 3 and `${CLAUDE_PLUGIN_
 3. Write the `## Delta`: the entries of the `Product` and `Architecture` documents it adds, changes or removes. Planning applies it once the decision is accepted.
 4. When it comes from a bench, a question or a ticket, relate it to that issue.
 5. When it replaces or amends an accepted decision, say so in the context and relate it to that decision. The owner marks the old one `Duplicate` of the new one when it is superseded; an amended one gets an **Amended** comment from planning.
-6. Leave it `In Review`. Only the owner accepts (`Done`), rejects (`Canceled`) or supersedes it. You may edit it while it is `In Review`; never once it is accepted.
+6. Leave it `In Review`. Only the owner accepts (`Done`), rejects (`Canceled`) or supersedes it, except a design decision of a delivery whose project carries the owner's **Design delegated** comment, of `Size` XS or S and of kind `product` or `architecture`: planning may accept that one (`nf-plan`, the design gate). A decision that settles a `Feature` delivery's design goes in its project and its `Design` milestone (`METHOD.md` section 3, The design gate). You may edit it while it is `In Review`; never once it is accepted.
 
 Tell the owner, in a few lines, the decision's identifier, what is proposed and what they must decide.

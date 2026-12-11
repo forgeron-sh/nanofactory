@@ -38,6 +38,8 @@ An agent's comment follows one of the shapes of `templates/comments.md`. Its fir
 | **Answered** | a question is answered or assumed | the answer, and whether it was answered or assumed, in the sentence; where it now binds (a decision, a document, a ticket) |
 | **Amended** | on an accepted decision that a later one amends | the later decision, in the sentence |
 | **Delta applied** | planning applied an accepted decision's delta, or a ticket applied the delta of its own work at close | the documents and what changed in them, in the sentence |
+| **Design delegated** | the owner, on a project, lets the agent that plans it accept that delivery's design decisions of `Size` XS or S and of kind `product` or `architecture` (METHOD section 3, The design gate); written by the owner only | the delivery, and any limit the owner adds, in the sentence |
+| **Accepted under delegation** | the agent accepted a design decision under the owner's **Design delegated**, in the same step as moving it to `Done` | the delivery, in the sentence; a link to the owner's **Design delegated** comment |
 | **Audit fix** | `nf-audit` fixed a drift alone | what was found and what was fixed, in the sentence; the rule (section 7) |
 | **Session** | the last step of a session of `nf-run`, `nf-review` or `nf-plan` | the measured lines of `session-facts`, unchanged, and the agent's Brief (section 3, The session report) |
 | **Points** | `nf-session`, after the row, when the session closed its ticket: the ticket is `Done` (at most one per ticket) | the one line of `ticket-points`, unchanged: planned and measured points, the formula version, E and its inputs (section 3, The points comment) |
@@ -111,7 +113,7 @@ Never keep the record in a local file "to write later", and never go on coding w
 
 An agent never:
 
-- moves a decision out of `In Review` (accept, reject, supersede);
+- moves a decision out of `In Review` (accept, reject, supersede), except that it may accept a design decision of `Size` XS or S and of kind `product` or `architecture` of a delivery whose project carries the owner's **Design delegated** comment, with an **Accepted under delegation** comment (METHOD section 3, The design gate);
 - edits an accepted decision;
 - moves a project to `In Progress`, or an initiative to `Active`;
 - sets a pitch's state to `bet`;
@@ -186,6 +188,7 @@ Rules P1 to P8 concern deliveries and initiatives: a system project (label `syst
 | Y1 | A milestone of a project `In Progress` has no target date, or no `- Outcome:` or no `- Done when:` line in its description (a milestone with no ticket is not a drift) | report |
 | Y2 | A working day of the calendar, after the 0.19.0 migration, on which a work ticket was closed has no document `Wrap-up · ...` or `Daily · ...` dated that day in the `Wrap-ups` project | report |
 | Y3 | A milestone holds tickets with more than 20 planned points in all, or a work ticket of a milestone is `Todo` or later without an estimate | report |
+| G1 | In a `Feature` delivery `Planned` or `In Progress`: no milestone named `Design` and no `Design:` line saying `none` or `settled by` in its details; or `Design` is not the first milestone; or a work ticket (kind `Task`, `Defect` or `Debt`) of the delivery is `Todo` or later while an issue of `Design` is open, or closed without an answer (a decision `Canceled` or `Duplicate` without a `Done` successor, a spike without its `Verdict` or `Research` document); or `Design: settled by` names a decision that is not `Done`; or a decision was accepted by an agent with an **Accepted under delegation** comment and no **Design delegated** comment of the owner on its project, or with a `Size` above S or the kind `process`. A delivery started before the release that brought the design gate (NF-109) is exempt | report |
 | Y4 | The Linear project dependencies of the team's projects form a cycle: a project that waits, through one or more dependencies, for itself | report |
 | H3 | A row of the `Wrap-ups` index, dated after the creation of the `Wrap-ups` project, whose `Page` has no document `Daily · ...` or `Wrap-up · ...` in the `Wrap-ups` project whose first line links the same page | report |
 

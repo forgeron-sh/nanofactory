@@ -198,7 +198,7 @@ def tally(tickets, project_ids, as_of, calendar):
             result["unplanned_tickets"] += 1
             continue
         result["total"] += points
-        finished = ticket["status"] == VELOCITY.DONE and (
+        finished = ticket["status"] in VELOCITY.DONE_STATUSES and (
             ticket["completed_at"] is None
             or ticket["completed_at"].astimezone(calendar["zone"]).date() <= as_of)
         if finished:

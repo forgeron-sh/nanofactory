@@ -312,6 +312,12 @@ class Productivity(Base):
         self.assertEqual((days["2026-11-02"]["points"], days["2026-11-02"]["productivity"]), (0, 0))
         self.assertEqual(days["2026-11-03"]["points"], 10)
 
+    def test_a_ticket_landing_counts_on_the_day_it_closed(self):
+        snap = base()
+        next(t for t in snap["tickets"] if t["identifier"] == "AAA-11")["status"] = "Landing"
+        days = self.daily(self.build(snap))
+        self.assertEqual(days["2026-11-02"]["points"], 4)
+
     def test_a_day_is_a_day_of_the_calendars_time_zone(self):
         snap = base()
         snap["calendar"]["time_zone"] = "Pacific/Auckland"  # 2026-11-02T12:00Z is already the 3rd there
@@ -494,6 +500,13 @@ class Milestones(Base):
         m1 = self.milestones(self.build())[(P1, "M1")]
         self.assertTrue(m1["done"])
         self.assertFalse(m1["available"])
+
+    def test_a_milestone_whose_tickets_are_landing_is_done(self):
+        snap = base()
+        m1 = next(m for p in snap["projects"] if p["identifier"] == P1 for m in p["milestones"] if m["name"] == "M1")
+        for ident in m1["tickets"]:
+            next(t for t in snap["tickets"] if t["identifier"] == ident)["status"] = "Landing"
+        self.assertTrue(self.milestones(self.build(snap))[(P1, "M1")]["done"])
 
     def test_a_relation_to_a_ticket_outside_any_milestone_is_not_a_wait(self):
         snap = base()

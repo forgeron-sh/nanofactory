@@ -32,7 +32,9 @@ Note the time. The `Budget` counts all sessions: what is left is the budget minu
 
 ## Work
 
-- Tests first where there is behaviour (a commit of tests, then a commit of code); then the acceptance, check by check.
+- Tests first where there is behaviour (a commit of tests, then a commit of code); then the acceptance, check by check. The tests commit builds alone, and you see each new test fail for the reason its check gives before you write the code; a new test that already passes tests nothing, unless it guards behaviour that must stay.
+- Test the class, not the instance. Where an acceptance check says every, each, any or never, or lists places, kinds or roles, list what it ranges over (each public path to the rule, sibling folders and kinds, states, success and refusal, both edges of a limit) and test each member the ticket puts in scope. In Minifactory, two of the four blocking findings that did not deserve a round were the next sibling of a case already fixed.
+- A test that guards a fix is run on the code before the fix, in a worktree outside the repository with its own build folder; say in the **Done** comment that it fails there. Never weaken, loosen or remove an assertion to get green: a test that is wrong may be fixed, and the **Done** comment names it and says why.
 - Commit and push at each step that has a result (NF-62): the tests, written and failing; the code that makes them pass; each fix of a review round; the default branch merged in. No more often: one commit per command is noise.
 - A result worth recording is a **Progress** comment: tests written, the check green, a change outside the scope and why. Two to five comments for the whole ticket, not one per command.
 - Run the repository's check locally before each push: its light check when `AGENTS.md` names one and the ticket's base is a delivery branch, its full check otherwise and before **Done** (METHOD section 10, Two tiers of checks).
@@ -49,7 +51,7 @@ When the budget is spent, or the session must end: push what is committed, the c
 
 ## Review, only with a review label
 
-Take the pull request out of draft and rewrite its body in the repository's template, saying what was verified and what was not and ticking only the checks really run (`METHOD.md` section 4, The pull request body), comment **Progress** saying the review is asked, set `In Review`, and follow `${CLAUDE_PLUGIN_ROOT}/reference/review.md`: a fresh sub-agent (skill `nf-review`), or ask the orchestrator or the owner for a fresh session, with the ticket and the diff. Read its `Review` document. Its blocking findings are fixed here, in one second round at most on the same branch, each fix a **Progress** showing what the finding asks; the round counts in `Time`, with the `Cause` `review-loop`. Its non-blocking findings become tickets as above. Still `not_valid`: **Handed over**, status `Problem`, and the owner decides.
+Take the pull request out of draft and rewrite its body in the repository's template, saying what was verified and what was not and ticking only the checks really run (`METHOD.md` section 4, The pull request body), comment **Progress** saying the review is asked, set `In Review`, and follow `${CLAUDE_PLUGIN_ROOT}/reference/review.md`: a fresh sub-agent (skill `nf-review`), or ask the orchestrator or the owner for a fresh session, with the ticket and the diff. Read its `Review` document. Its blocking findings are fixed here, in one second round at most on the same branch, tests first (each finding's `Proof of done`), each fix a **Progress** showing what the finding asks; the second round is reviewed by another fresh sub-agent, never the first reviewer resumed; the round counts in `Time`, with the `Cause` `review-loop`. Its non-blocking findings become tickets as above. Still `not_valid`: **Handed over**, status `Problem`, and the owner decides.
 
 ## Close
 

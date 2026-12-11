@@ -20,6 +20,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] `Scope` says, in words, the part of the code the ticket may change; `Areas` locate it, including the lockfile, golden files, schemas and documentation the change makes false.
 - [ ] Out of scope is written when a reasonable agent might do more than asked.
 - [ ] Every issue in `Decisions` is a `Done` decision. None is `In Review`, `Canceled` or `Duplicate`.
+- [ ] In a `Feature` delivery, its design gate holds: every issue of its `Design` milestone is closed with an answer, or its `Design:` line says `none` or `settled by` (METHOD section 3, The design gate). Without it, audit G1.
 - [ ] The tickets it is *blocked by* are `Done`, or will be before it starts.
 - [ ] Its review labels name the triggers that apply (`METHOD.md` section 7), or there are none; with one, the riskiest invariant is written in one sentence.
 - [ ] `Mode` is `afk`, or `hitl` with the decision a person must take named.
@@ -28,7 +29,9 @@ Most blocked work in the repositories this method comes from was blocked by a de
 ## B. Before a ticket is `Done`
 
 - [ ] Every acceptance check holds, and the **Done** comment says how each passed.
-- [ ] Tests came before the code where there is behaviour; a test changed after its commit is named in the **Done** comment.
+- [ ] Tests came before the code where there is behaviour, in a commit of their own that builds alone, and each new test was seen failing for the reason its check gives; a test changed after its commit is named in the **Done** comment.
+- [ ] Each acceptance check names, on its ✓ line, the test or command that proves it, read again: it would fail if the check were false. A check that says every, each, any or never is tested on each member it ranges over that the ticket puts in scope, not on one.
+- [ ] A test that guards a fix was run on the code before the fix and fails there; the **Done** comment says so. No assertion was weakened, loosened or removed to get green; a test fixed because it was wrong is named, with why.
 - [ ] The repository's check, the one its `AGENTS.md` names, passes locally.
 - [ ] No secret, no real personal data, in code, fixtures, logs, comments or documents.
 - [ ] Every change outside the scope is named with why in the **Done** comment.
@@ -66,6 +69,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] Its last exit criterion is its **Updates** line, naming the features of `Product` and their proofs, the glossary terms and the sections of `Architecture` it will update, or `none` (METHOD section 3).
 - [ ] Its risks and what is out of scope are written.
 - [ ] It holds milestones, each checked by checklist F, and its project dependencies are set without a cycle.
+- [ ] A `Feature` has its `Design:` line in its details: `milestone`, with a first milestone `Design` holding its decisions, a `concept` spike for any visible interface it adds or changes, and the spikes or benches of its open questions; or `none`, with the reason; or `settled by`, with the projects or decisions, every decision `Done` (METHOD section 3, The design gate). A `Foundation` with a design question has the same.
 - [ ] A `Foundation` or `Feature` delivery has its landing ticket (kind `Task`, label `landing`) in its last milestone, *blocked by* its other tickets (METHOD section 10, The landing).
 
 ## E. Before an initiative is `Proposed`

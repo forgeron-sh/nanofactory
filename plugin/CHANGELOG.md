@@ -2,6 +2,23 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.21.0
+
+A `Feature` delivery settles its design before its execution tickets (Nanofactory NF-107, decision NF-109). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).
+
+- **The design gate**: a `Feature` delivery's first milestone is `Design`. It holds a decision of kind `architecture` or `product` for each choice the delivery depends on, a `concept` spike for any visible interface it adds or changes, and a spike or bench for each question that needs trying or measuring. `nf-next` makes no `Task`, `Defect` or `Debt` of the delivery `Todo` until every issue of `Design` is closed with an answer. METHOD section 3 (The design gate, owner-only moves, Ticket, the `concept` spike) and section 4 (step 2) say so.
+- **The `Design:` line** in a delivery's details says how its gate is met: `milestone`, `none` with the reason, or `settled by` the projects or decisions that settled it. A `Foundation` without a design question, a `Study` and a one-shot fix have no gate. `templates/delivery.md` carries the line.
+- **Design runs one delivery ahead**: the `Design` of a `Planned` delivery may be worked while the active one executes; only its execution tickets wait for the owner's go and the gate.
+- **Delegation**: the owner may write **Design delegated** on a project; under it, the agent that plans the delivery may accept its design decisions of `Size` XS or S and of kind `product` or `architecture`, each with **Accepted under delegation**. Protocol section 1 (comment kinds) and section 6 (what an agent never does) and `templates/comments.md` add both comments.
+- **Audit**: new rule G1 (a `Feature` delivery without `Design` milestone or `Design:` line, `Design` not first, an execution ticket `Todo` before the gate holds, a `settled by` decision not `Done`, an acceptance under delegation outside its bounds). A delivery started before 0.21.0 is exempt. Checklists A and D, and the skills `nf-next`, `nf-plan`, `nf-audit`, `nf-spike` and `nf-decide` follow.
+
+The coder proves each acceptance check on its whole class, and the targeted review verifies a block before it costs a round (Nanofactory NF-106, decision NF-112). Nothing to migrate.
+
+- **Tests that prove what they claim**: the tests commit builds alone and each new test is seen failing for the reason its check gives; a check that says every, each, any or never is tested on each member it ranges over; a test that guards a fix is run on the code before the fix, in a worktree outside the repository with its own build folder; no assertion is weakened to get green. `nf-run` (Work) and checklist B say so, and each ✓ line of the **Done** comment names the test or command that proves it (`templates/comments.md`).
+- **The targeted review** (`reference/review.md`, `nf-review`): the reviewer treats the pull request body, commits and comments as claims to check, attacks from outside the repository, looks for the other paths to the same effect, maps each acceptance check to its test, reads the history from the base and replays fix tests on the old code, and does not rerun what the repository's check runs.
+- **What blocks**: a finding blocks only with a failing test from a realistic actor (normal use or plausible misuse; a crafted input only when the invariant names that adversary or it crosses a trust boundary to a dangerous operation), verified once more from a clean checkout before it is written, naming its class, one finding per cause. No blocking finding is a normal result.
+- **The `Review` document** opens with `Verdict` and `Blocking`; each blocking finding gives why it blocks, evidence, actor, expected behaviour for the class, proof of done and non-goals. A second round is reviewed by a fresh session whose standard is the first round's blocking findings, on the fix diff only; a variant outside a finding's class is non-blocking. These rules hold for every targeted review.
+
 ## 0.20.0
 
 The system project of the wrap-ups and its index are named `Wrap-ups` (Nanofactory NF-103). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).

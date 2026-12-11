@@ -7,24 +7,30 @@ claude plugin marketplace add forgeronsh/nanofactory#v0.6.0
 claude plugin install nanofactory@nanofactory
 ```
 
-## From 0.20.0 to the next version: delivery branches and landing
+## From 0.20.0 to 0.21.0
 
-<!-- Draft of NF-108, decision NF-111, proposed. The version number is set when the pull request is merged, after the other proposals of P-NF-25. -->
+Three changes: the design gate (NF-107, decision NF-109), the coder and the targeted review (NF-106, decision NF-112), and delivery branches with their landing (NF-108, decision NF-111). Each repository and each team acts once, between deliveries if it can.
 
-**A delivery lands on the default branch whole, from its own branch, through a landing ticket** (NF-111). Each repository and each team acts once, between deliveries if it can.
+**The design gate** (NF-107, decision NF-109): a `Feature` delivery settles its design in a first milestone `Design` before its execution tickets. Nothing changes in the repository for it.
+
+**The coder and the targeted review** (NF-106, decision NF-112): nothing to migrate. The rules apply from this version; a `Review` document written before keeps its old layout.
+
+**A delivery lands on the default branch whole, from its own branch, through a landing ticket** (NF-108, decision NF-111). The delta of a ticket's work is no longer applied at its close: it is named in the `Updates` line of its **Done** and applied by `nf-land` after the merge into the default branch, by the delivery's landing for a ticket of a delivery, and by `nf-land` on the ticket itself for a standalone ticket.
 
 In the repository:
 
 1. Name a light check in the `AGENTS.md` sentence that names the repository's check, when the repository has one that is faster than the full check (as `forgeronsh/linear` names `check:push` beside `check`). A repository that names only one runs it in both tiers; nothing else changes.
 2. Optional until the template offers it (a TPL ticket): a ruleset on `refs/heads/delivery/*` like the one of the default branch, and a CI that runs the heavy jobs only on a pull request into the default branch that is not a draft. Without it, every pull request runs everything, which is slower and never weaker.
 
-In Linear, once per workspace and once per team (`nf-setup` does the labels, `nf-plan` the rest, and each record is read back):
+In Linear, once per workspace and once per team (`nf-setup` does the labels and the templates, `nf-plan` the rest, and each record is read back):
 
-1. Create the workspace labels `landing` (plain) and `review:merge` (beside the other review triggers).
-2. For each `Foundation` or `Feature` project `In Progress`: if its tickets have all been merged into the default branch, finish it as before (its end, now made by `nf-land` without a merge). Otherwise give it its branch and its landing ticket: `delivery/P-FOR-3-<slug>` from the head of the default branch with the empty commit `chore: start P-FOR-3`, its draft delivery pull request into the default branch, and the landing ticket (kind `Task`, label `landing`, in its last milestone, *blocked by* its open tickets). Its open tickets are rebased on the delivery branch: a ticket `Todo` simply branches from it; a ticket in progress changes the base of its pull request to the delivery branch (`gh api -X PATCH repos/{owner}/{repo}/pulls/{n} -f base=delivery/...`) and merges it in.
-3. The deltas already applied by tickets merged before the migration stay as they are; only the tickets closed after it leave their delta owed to the landing.
+1. Create the workspace labels `delivery-landing` (plain) and `review:merge` (beside the other review triggers).
+2. Update the project template `Delivery` from `templates/delivery.md`: it gains the `Design:` line of its details.
+3. For each `Feature` delivery of the team that is `Backlog` or `Planned` (not yet started): add a first milestone `Design` holding its open design decisions, spikes and benches, with its `- Outcome:`, `- Done when:` and target date, and the line `Design: milestone` in its details; or write `Design: none,` and the reason, or `Design: settled by` and the projects or decisions that settled it. Its landing ticket is created when it is planned or started (step 4 for one already `In Progress`).
+4. For each `Foundation` or `Feature` project `In Progress`: its design keeps its tickets as they are (audit rule G1 exempts a delivery started before 0.21.0; adding its `Design:` line is optional). If its tickets have all been merged into the default branch, finish it as before (its end, now made by `nf-land` without a merge). Otherwise give it its branch and its landing ticket: `delivery/P-FOR-3-<slug>` from the head of the default branch with the empty commit `chore: start P-FOR-3`, its draft delivery pull request into the default branch, and the landing ticket (kind `Task`, label `delivery-landing`, title `Land P-FOR-3 on main`, in its last milestone, *blocked by* its open tickets). Its open tickets move to the delivery branch: a ticket `Todo` simply branches from it; a ticket in progress changes the base of its pull request to the delivery branch (`gh api -X PATCH repos/{owner}/{repo}/pulls/{n} -f base=delivery/...`) and merges it in.
+5. The deltas already applied by tickets closed before the migration stay as they are; a ticket closed after it leaves its delta owed, to its delivery's landing or, for a standalone ticket, to `nf-land` after its merge.
 
-From now on several `Foundation` or `Feature` projects may be `In Progress` (`nf-audit` P1 only counts studies), tickets of a delivery target its branch, the owner starts a landing by taking the delivery pull request out of draft, and `nf-audit` reports L1 to L4. The method section of `AGENTS.md` does not change.
+From now on `nf-plan` writes the `Design` milestone or the `Design:` line when it shapes a `Feature` delivery, and the branch and landing ticket of each `Foundation` or `Feature` delivery; `nf-next` makes no execution ticket `Todo` before the design gate holds; several `Foundation` or `Feature` projects may be `In Progress` (`nf-audit` P1 only counts studies); tickets of a delivery target its branch; the owner starts a landing by taking the delivery pull request out of draft; `nf-land` lands deliveries and standalone tickets; and `nf-audit` reports G1 and L1 to L4. The method section of `AGENTS.md` does not change.
 
 ## From 0.19.1 to 0.20.0
 

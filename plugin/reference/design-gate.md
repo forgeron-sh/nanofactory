@@ -8,6 +8,7 @@ A `Feature` delivery settles its design before its execution tickets: no `Task`,
 - It holds the delivery's design issues, and no product code.
 - Its `- Outcome:` says what is settled; its `- Done when:` is that every issue of `Design` is closed with an answer.
 - Design issues carry no planned points.
+- The execution tickets go in the later milestones, in `Backlog`, each *blocked by* the design issue it builds on.
 
 | Design issue | One for each |
 | --- | --- |

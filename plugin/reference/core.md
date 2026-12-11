@@ -115,7 +115,7 @@ One exception: under the owner's **Design delegated** comment on a project, the 
 1. **Plan** (`nf-plan`). Keep the plan true: the deliveries the owner started (`delivery.md`, Initiative, pitch and delivery). Shape a pitch when a delivery needs one. Sort `Triage`. When a delivery has landed, read the **Done** comments of its tickets and of the one-shot fixes closed since the last delivery landed.
 2. **Make the next tickets ready** (`nf-next`): `ticket.md`, Ticket, points and sub-issues, and A. Before a ticket is `Todo`.
 3. **Claim** (`nf-run`): `events.md`, Events and their writes. Open the draft pull request, with its final title, in the same minute as the branch is pushed.
-4. **Work** (`nf-run`). Push a commit at each step that has a result: the tests, written and failing; the code that makes them pass; each fix of a review round; the base branch merged in. Past the `Budget`, stop: **Handed over**, `Problem`.
+4. **Work** (`nf-run`). Push a commit at each step that has a result: the tests, written and failing; the code that makes them pass; each fix of a review round; the base branch merged in. No more often: one commit per command is noise. Past the `Budget`, stop: **Handed over**, `Problem`.
 5. **Review, only if a trigger applies** (`nf-review`): `review.md`.
 6. **Close** (`nf-run`): `work.md`, B. Before a ticket is closed (`Landing`), and `events.md`, Events and their writes; then the merge (`landing.md`, The merge rules).
 7. **Land** (`nf-land`): `landing.md`, The landing, and Landing a ticket.

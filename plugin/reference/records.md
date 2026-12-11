@@ -18,7 +18,7 @@ The documents attached to a level are that level's **drive**: where its delivera
 - A wrap-up's document is titled `Wrap-up · scope · YYYY-MM-DD`; a day's sessions document is `Sessions · YYYY-MM-DD`.
 - A document titled `Daily · scope · YYYY-MM-DD` is a wrap-up under its first title: read it as one, and never rename it.
 - A deliverable is cited in the **Done** comment of the ticket that produced it.
-- When a delivery ends, planning moves the deliverables of its tickets that outlive it to the project's or the team's drive; working notes stay with their ticket.
+- When a delivery ends, its landing (`nf-land`), or planning for a `Study`, moves the deliverables of its tickets that outlive it to the project's drive, or to the team's when they hold for the whole repository; working notes stay with their ticket.
 - Linear cannot move a document between drives: to move one, copy it into the new drive, point every link to the copy, then archive the original.
 - The templates of `templates/` are the bodies of those descriptions, documents and comments; the HTML comment that opens each one is guidance, never copied.
 - `nf-setup` prepares a team; `nf-audit` checks it.
@@ -26,13 +26,15 @@ The documents attached to a level are that level's **drive**: where its delivera
 ## System projects
 
 - The factory's own records never go at a team's root: they go in a **system project**, one set per team, created by `nf-setup` or by the skill that first needs it.
-- A system project is a project of the team labelled `system`, with no target date and no issues. It is not a delivery: it has no `Delivery` label, no exit criteria, no updates and no status to move, and it is never the active delivery. Its documents are its drive.
+- A system project is a project of the team labelled `system`, with no start date, no target date, no issues, and a one-line summary of what it holds. It is not a delivery: it has no `Delivery` label, no exit criteria, no updates and no status to move, and it is never the active delivery. Its documents are its drive.
 
 | System project | Its drive holds |
 | --- | --- |
 | `Wrap-ups` | its index and one document per wrap-up (`reports.md`, The wrap-up) |
 | `Sessions` | one document per day (`telemetry.md`, The session report) |
 | `Planning`, of team NF only, serving every team of the workspace | `Calibration`, from `templates/calibration.md`: the versions of the formula of points with their coefficients as JSON, the anchor tickets, the estimation quality; and `Allocation`, from `templates/allocation.md`: the working calendar only |
+
+- A missing system project is created; one that exists without the label `system` gets it; there is never a second one, and none is deleted.
 
 Other system projects are added the same way.
 

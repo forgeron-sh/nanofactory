@@ -22,7 +22,7 @@ A date says when something is due, never how long a person would take.
 ### Committed dates
 
 - A delivery or an initiative with no target date gets one once, from the plan: its start is the end of the delivery before it in the team's priority order, or today; its target is the start plus its remaining planned points divided by the team's expected throughput, rounded up to working days.
-- These dates come from `scripts/schedule --date-undated`, and are written with an update saying they are a commitment.
+- These dates come from `scripts/schedule --date-undated`, and are written with an update saying they are a commitment, with the dates, the points they rest on, and the throughput figure and its label. Where it prints no date for want of a throughput figure, none is written and the update says why.
 - The defaults of the table still date tickets and a delivery's first target date.
 - A target date of a delivery or an initiative moves only at the owner's explicit request, through `nf-plan`, which writes the old date, the new one and why in the update of the project or the initiative.
 - Planning never moves a target date, and slippage never does: a delay is measured against the date, in points and days (`scripts/schedule`), not absorbed by moving it.
@@ -46,7 +46,7 @@ A project and an initiative tell their life in Linear's updates, not in their de
 
 | Event | Project update | Initiative update | Status set in the same step |
 | --- | --- | --- | --- |
-| A delivery is created or planned | **Planned** | **Planned**, naming the new delivery | project `Backlog` or `Planned` |
+| A delivery is created or planned | **Planned** | **Planned**, naming the new delivery | project `Backlog`, or `Planned` when an accepted decision plans it |
 | The owner starts a delivery | **Started** | **Started** if it is its first delivery, with `Current` | project `In Progress` (owner); initiative `Active` (owner) |
 | A run of tickets closed, or a week passed while tickets closed | **Progress** | none | the tickets' own |
 | The health changes (budget overrun, exit criterion in doubt, blocked on the owner) | **At risk** or **Off track** | **At risk** if the outcome is in doubt | none |

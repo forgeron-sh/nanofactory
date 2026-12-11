@@ -18,7 +18,8 @@ The levels are **Initiative > Pitch > Delivery > Ticket**. Pitches are optional.
 
 - It holds the problem, the appetite, the solution, the rabbit holes, the no-gos, and the delta it would bring to `Product`.
 - Its details hold its `State` (`idea`, `exploring`, `shaped`, `bet`, `dropped`) and its `Appetite`.
-- A bet creates the delivery's project, which links the pitch.
+- It never holds tickets.
+- The owner bets on it by accepting the decision that authorises it; the bet creates the delivery's project, which links the pitch.
 
 **Delivery.** A project led by the team, in its initiative; its tickets are the project's issues.
 

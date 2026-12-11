@@ -12,6 +12,7 @@
 
 - A delta is a list of entries, each adding (+), changing (~) or removing (-) a row, a term or a section of `Product` or `Architecture`.
 - A decision carries its delta in its `## Delta`; planning applies it once the owner accepts the decision.
+- An entry that does not apply cleanly is a question to the owner, never a guess.
 - A ticket whose work changes what `Product` says (a feature finished or changed, a term, the status line) or what `Architecture` says (a component, a convention) carries a delta too.
 - A ticket's delta states what its own work made true. A choice between options is never part of it: that is a decision, whose delta planning applies.
 - Why: `Product` and `Architecture` say what the default branch holds, so a ticket's entries are owed until its work is there.
@@ -21,6 +22,7 @@
 - The ticket names its entries in the `Updates` line of its **Done** comment, with `Proof owed: <feature>` when a feature was finished or changed, and stops there.
 - A ticket's delta is never applied at close, and no ticket edits `Product` or `Architecture` while it works.
 - A ticket that changes neither document writes no `Updates` line.
+- A document that is false for a reason the ticket's work did not cause is named in its **Done**, not changed.
 
 ### Applying a ticket's delta
 

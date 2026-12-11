@@ -28,7 +28,7 @@ How a ticket is written, sized and made ready. Working it is in `work.md`.
 
 - The Estimate field of a work ticket (`Task`, `Defect`, `Debt`) holds its planned points, on the team's scale 1, 2, 3, 5, 8, 13, 21.
 - Planning sets them, never the agent that will code the ticket: `nf-next` when it makes the ticket ready, `nf-plan` or the orchestrator for a ticket written in `Backlog`.
-- Planning estimates by analogy: the ticket's `Points` detail names the anchor ticket it is like (`Points: 3, like NF-69`), taken from the anchors of the `Calibration` document of the `Planning` system project.
+- Planning estimates by analogy: the ticket's `Points` detail names the anchor ticket it is like (`Points: 3, like NF-69`), taken from the anchors of the `Calibration` document of the `Planning` system project. The estimate is the anchor's planned points, moved one step of the scale only for a reason written beside it. When `Planning` or `Calibration` does not exist yet, planning says so to the owner and takes the closest ticket it knows as the anchor.
 - 21 means split: a ticket planned at 21 is split before it is `Todo`, and nothing of 21 is worked. The split tickets are estimated one by one.
 - The estimate is frozen when the ticket is `Todo`. Before `In Progress`, only planning changes it (`nf-plan`: re-estimate), with a comment giving the old value, the new one and why; once `In Progress`, never.
 - Planned points set after a ticket is done (the backfill) carry a comment `Planned afterwards`; they count in velocity and progress, never in the estimation bias.

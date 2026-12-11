@@ -35,9 +35,10 @@ Work is not cut into periods: no cycle, no kick-off, no budget per period, and n
 
 - It is built from `templates/wrapup.html`, with the art direction and the figure rules of the proof: every figure gives its source, its date and its scope; a gap is said, never drawn.
 - It is in the language `Configuration` names (`Proof pages language`), published where `Configuration` says (`Proof pages`).
-- It renders two data blocks: `fd`, the output of `scripts/factory-data`, unchanged; and `day`, the scope, the window, the tickets closed with their title, the facts that block and the highlights, with no figure.
+- It renders two data blocks: `fd`, the output of `scripts/factory-data`, unchanged; and `day`, the scope, the window, a lead of one sentence, the tickets closed with their title, kind and time, the facts that block and the highlights, with no figure. Each claim of `day` names its ticket and is traced to the **Done** comments or the reviews.
 - Its sections are fixed and in this order, so that wrap-ups compare: the day in one sentence and four figures; what was done, by milestone; the productivity of the day in the history of working days; the active milestones; what blocks; the highlights (went well, to watch, missing); the sources.
-- Figures are computed by the script or counted from a list of the day, never typed.
+- Figures are printed by the script or counted from a list of the day, never typed or computed by hand; a figure the script does not print is not on the page, and a source that cannot be read is a gap, never estimated.
+- It is checked as the proof page is, before it is published (`proof.md`, The proof: the end of a delivery or an initiative).
 
 **The formulas** belong to the method, not to the agent, and are the same at every wrap-up; a page that redefines one is wrong.
 
@@ -68,6 +69,7 @@ Work is not cut into periods: no cycle, no kick-off, no budget per period, and n
 
 - A wrap-up adds its row in the same step as the page and its document.
 - `nf-wrapup` creates the project and the index when they are missing.
+- A wrap-up whose document or row cannot be written is said to the owner, with the content and the link: a published wrap-up is never left unrecorded or unindexed without telling.
 
 ## Health
 
@@ -86,6 +88,13 @@ Work is not cut into periods: no cycle, no kick-off, no budget per period, and n
 - **Projects against their dates**: for each project `In Progress` with a target date, its planned points done, and the points that the straight line of the working calendar says should be done today.
 - **The bill**: the tokens per model, read from the transcripts, priced with the **price per model** table of the `Calibration` document.
 - A model with no price has its tokens shown and its cost said **not measured**; the total says how many models are unpriced. Never a cost from memory.
+- When every model is priced, the page shows the cost per model, the total, the cost per point and the split of the cost; with one model unpriced, the cost per point is **not measured**.
+- With no price at all, the page shows the tokens per model, says **cost not measured**, names the models and points to the **Price per model** table of `Calibration`.
+- Only the owner fills the prices, in `Calibration`; an agent never writes one and never converts a currency. Once the prices are filled, Health is made again.
+- Every figure of the page comes from `scripts/factory-data`, embedded in the page as data: the agent computes, corrects and adds none. A value the script prints as `null`, a gap or `not measured` stays so, with its reason; never a zero or an estimate.
+- Health is never scheduled or repeated by an agent on its own.
+- The page is built from `templates/health.html`, whose formulas, zones and order of sections are not changed. Its headline is its only free text: one sentence on what is now true, and a claim not traced to a figure of the data is left out.
+- It is checked as the proof page is, before it is published (`proof.md`, The proof: the end of a delivery or an initiative).
 
 ## The working calendar
 

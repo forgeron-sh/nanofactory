@@ -37,7 +37,7 @@ The `Time` and `Cause` line is always there; every other fact is written only wh
 Every agent session ends with a report, made by `nf-session` as the last step of `nf-run`, `nf-review` and `nf-plan`: a **Session** comment on the ticket, and one row in the day's document `Sessions · YYYY-MM-DD` in the drive of the team's `Sessions` system project (`records.md`, System projects).
 
 - The script `scripts/session-facts` measures every figure, from the session's transcript and from GitHub: model served and requested, start, end, model calls, tokens, tool calls, errors, retries, refusals, compactions, and the pull request's outcome, commits with a failed CI, tests before code, files outside the areas, template headings.
-- The agent runs the script, copies its output unchanged, and writes only the text after `Brief:`, two or three lines of plain text. It never states a time, a count, a cost or a quality. Why: a figure from the agent is an opinion on its own work that no one can check.
+- The agent runs the script, copies its output unchanged, and writes only the text after `Brief:`, two or three lines of plain text saying what the session did and what it left. It never states a time, a count, a cost or a quality. Why: a figure from the agent is an opinion on its own work that no one can check.
 - A figure the script cannot establish reads `unknown`; the agent never replaces it.
 - A signal that does not apply reads `n/a` and is not counted as unknown: the compactions of a sub-agent session (its transcript holds no `system` record), and "tests before code" when the pull request changes no code, only text such as Markdown, templates (`.html`) or data files.
 
@@ -62,5 +62,6 @@ Every agent session ends with a report, made by `nf-session` as the last step of
 - `nf-session` posts it after the row, when its session closed the ticket and the ticket is `Landing` or `Done`.
 - The script reads the rows of the ticket's coder and reviewer sessions in the `Sessions` documents (planner rows are not the ticket's work), the review rounds held, the first included, from the `Round` of the ticket's `Review` document (1 when there is none), the newest version of the `Calibration` document (`records.md`, System projects), and the ticket's Estimate for `planned`.
 - At most one **Points** comment per ticket.
+- A session that closes a ticket after a review reports last: the reviewer's session ends first, so that its row is among those the points are computed from.
 - A row of the ticket whose `Active` is `unknown` gives no **Points** comment: the script exits 2 and prints no points, and the Brief of the **Session** comment says why.
 - A ticket planned afterwards (the backfill) is not covered here.

@@ -7,13 +7,13 @@
 - Its description says what is decided, why, what was set aside, the consequences, and a `## Delta` of the `Product` and `Architecture` documents.
 - Its details: `Kind` (`product`, `architecture`, `process`), `Gain`, `Risk`, `Size` (`XS` to `XL`, with what it means here), `Review if`, `From` (a pitch, a bench, a question, a ticket, or the owner).
 - Planning applies its delta once the owner accepts it.
-- An accepted decision is never edited. A later decision supersedes it (*duplicate of*), or amends it (*related to*, and an **Amended** comment on the older one).
+- An accepted decision is never edited. A later decision supersedes it (*duplicate of*), or amends it (*related to*, and an **Amended** comment from planning on the older one).
 
 **Bench.** A measured choice between options (The bench, below).
 
 **Spike.** One question answered within a timebox, with criteria fixed before it runs, closed by a verdict (The spike, below).
 
-**Research.** A document titled `Research: ...`: what was learnt, with sources and dates.
+**Research.** A document titled `Research: ...`: what was learnt, with sources and dates; never a figure without its source.
 
 - It lives in the drive of the project that produced it; research born outside any delivery (a watch, a one-off analysis) lives in the team's drive.
 - Its details: `Kind` (`benchmark`, `survey`, `study`, `watch`, `spike`, `concept`), `Checked` (the date the sources were last checked), `Feeds`.
@@ -23,7 +23,7 @@
 
 | The need | The skill |
 | --- | --- |
-| a choice between real options | `nf-decide` |
+| a choice between real options, with the evidence in hand | `nf-decide` |
 | a choice that needs measuring | `nf-bench` first, then `nf-decide` |
 | a question nobody can answer without trying, measuring or sketching (can it be done, how much does it cost, what should it look like) | `nf-spike` |
 
@@ -66,16 +66,16 @@ A spike is an issue of kind `Spike`, described from `templates/spike.md`:
 
 The rules:
 
-1. **Criteria are fixed before the run.** A spike is `Todo` once its question, baseline, criteria and budget are written; in `hitl` mode the owner approves the criteria first. From `In Progress` on, its description is not edited: a criterion that proves wrong is a finding, written in the result, never a silent change.
-2. **A spike changes no product code.** Its code lives on the branch `spike/<ID>-slug`, linked from the issue and never merged. Files that are not text (screens, recordings) are committed there and linked by commit.
+1. **Criteria are fixed before the run.** A spike is `Todo` once its question, baseline, criteria and budget are written; in `hitl` mode the owner approves the criteria first. From `In Progress` on, its description is not edited: a criterion that proves wrong is a finding, written with why in the result, never a silent change, and the spike goes on with the criterion as written.
+2. **A spike changes no product code.** Its code lives on the branch `spike/<ID>-slug`, linked from the issue and never merged, with one throwaway folder per option or variant; the branch keeps only the harness, the data and the raw outputs. Files that are not text (screens, recordings) are committed there and linked by commit.
 3. **Every number comes with its environment**: the machine, the system, the versions of what was measured, the number of runs. A judgement (an estimate of effort, a risk) is called a judgement.
 4. **A spike ends with a verdict**, its `Verdict` label:
    - `confirmed`: the hypothesis holds;
    - `conditional`: it holds under conditions, listed; each becomes a ticket in `Triage` or a proposed decision, *related to* the spike;
    - `refuted`: it does not hold;
    - `inconclusive`: the data cannot say; the result names what would settle it.
-5. **Its result is a `Research: ...` document in the drive of the spike's project**, of kind `spike` or `concept`, from `templates/research.md`: the verdict first, then what was verified, the measures with their environment, the findings, and what the numbers do not show. The **Done** comment gives the verdict and cites the document.
-6. **A spike run outside the method may be recorded afterwards.** Its description says `Recorded afterwards`, its criteria are marked as set afterwards, and it never claims they were fixed before the run.
+5. **Its result is a `Research: ...` document in the drive of the spike's project**, of kind `spike` or `concept`, from `templates/research.md`: the verdict first, then what was verified, criterion by criterion, the measures with their environment, the findings, and what the numbers do not show. The **Done** comment gives the verdict and cites the document.
+6. **A spike run outside the method may be recorded afterwards.** Its description says `Recorded afterwards` at its top, its criteria heading is followed by `(set afterwards)`, and it never claims they were fixed before the run. Its **Started** and **Done** say `Recorded afterwards`, and its `Time` says `not measured` when it was not.
 
 The skill `nf-spike` works a spike like a ticket (claim by its branch, **Started**, **Progress**, **Done**), with no pull request: its **Done** names the branch and the commit instead.
 
@@ -83,7 +83,7 @@ The skill `nf-spike` works a spike like a ticket (claim by its branch, **Started
 
 A bench answers "which option?" with measures, not opinions. It is an issue of kind `Bench` with two documents:
 
-- `Frame`: kind (`tech`, `product`, `process`), who asked and for what, the problem, the constraints taken from decisions and `Architecture`, the criteria weighted `must`, `high` or `low`, the options and their results;
+- `Frame`: kind (`tech`, `product`, `process`), who asked and for what, the problem, the constraints taken from accepted decisions and `Architecture`, a timebox, the criteria weighted `must`, `high` or `low`, the options and their results;
 - `Rounds`: one entry per workshop round with the owner (who, what, what it changes), appended, never rewritten.
 
 The measuring script and one throwaway folder per option live on the branch `bench/<ID>-slug`, linked from the issue.
@@ -91,14 +91,14 @@ The measuring script and one throwaway folder per option live on the branch `ben
 The steps, in order:
 
 1. **Frame.**
-2. **Research**: candidates that break a constraint are dropped; what is learnt becomes `Research` documents.
+2. **Research**: candidates that break a constraint are dropped, with the reason; what is learnt and worth keeping becomes `Research` documents, never files in the repository.
 3. **Options** side by side.
 4. **Try** the same small task with each option, measured by the same script.
 5. **Workshop** with the owner (`Human`).
 6. **Recommend** one option with its confidence and evidence (`In Review`).
 7. **Decide**: a decision with `From` naming the bench, whose gain, risk and size come from the measures.
 
-The bench is `Done` when the owner accepts it.
+The bench is `Done` when the owner accepts its decision. A bench may be dropped (`Canceled`, with one line of why) when the answer becomes obvious.
 
 ## The decision
 

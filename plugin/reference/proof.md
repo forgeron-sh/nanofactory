@@ -7,6 +7,7 @@
 - Before its `Delivery summary`, its landing (`nf-land`) reads its **Updates** line item by item: each feature row, each proof page (made first if still `owed`), each glossary term and each section of `Architecture`.
 - Each item is applied, with where; otherwise the delivery stays open and the owner is told what is left.
 - The summary's `Updates` section keeps the result.
+- An exit criterion that fails is said, never lowered without the owner; what is left becomes a ticket, never a revert without the owner.
 
 **Two versions of one proof.** A delivery ends with:
 
@@ -15,17 +16,18 @@
 
 The page shows the summary and carries nothing that Linear lacks. It is not deep technical, and it is not a slide deck.
 
-An initiative that is completed ends the same way: an `Initiative summary` in its drive (`templates/initiative-summary.md`), whose first line links its proof page, at the level of the outcome: its measure, its deliveries, one proof for each.
+An initiative that is completed ends the same way: an `Initiative summary` in its drive (`templates/initiative-summary.md`), whose first line links its proof page, at the level of the outcome: its measure, its deliveries, one proof for each, taken from that delivery's page and linking it; a delivery's capture is reused only with its commit.
 
 **The page.**
 
 - It keeps the art direction of the template: white ground, emerald for what is proved, pale pink for what fails safely, black ink, Schibsted Grotesk for the text, a monospace face for terminals.
-- Its sections, in order: the outcome in one sentence and up to four key figures; one diagram of what was delivered; two to four proofs, each a claim with its evidence beside it; how the work went, as a timeline of the tickets; what comes next, including what is not delivered; the sources.
-- It is written in the language `Configuration` names, and published where `Configuration` says (`setup.md`, Where things are).
+- Its sections, in order: the outcome in one sentence and up to four key figures; one diagram of what was delivered; two to four proofs, each a claim with its evidence beside it; how the work went, as a timeline of the tickets from their start and completion times in Linear; what comes next, including what is not delivered; the sources.
+- It is written in the language `Configuration` names, and published where `Configuration` says (`setup.md`, Where things are). When `Configuration` does not say, the owner is asked, and the page waits for the answer.
+- It is checked in Chromium headless at 1280 and 400 px wide before it is published: no console error, no sideways scroll.
 
 **The evidence** follows four rules:
 
-1. **A capture is real**: made from the default branch, after the merge (for a delivery, the landing's merge), at a named commit, and never edited. It is a terminal output rerun with its colours (converted by `ansi2html.py`, never retyped), a screenshot of an interface, or a rendered output. An excerpt is cut at whole lines and says so.
+1. **A capture is real**: made from the default branch, after the merge (for a delivery, the landing's merge), at a named commit, and never edited. It is a terminal output rerun with its colours (`CLICOLOR_FORCE=1 FORCE_COLOR=1`, converted by `ansi2html.py`, never retyped), a screenshot of an interface, or a rendered output. Each output is saved as it came, with its exit code. An excerpt is cut at whole lines and says so.
 2. **Every figure gives its source, its date and its scope.** A figure without them is left out.
 3. **What cannot be shown is said, never drawn**, on the page and in the summary.
 4. **The summary keeps the same proofs as text**: the claim, the command, the commit, and the output in a code block.

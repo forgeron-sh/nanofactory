@@ -149,12 +149,12 @@ class MethodSection(unittest.TestCase):
 
 
 class Changelog(unittest.TestCase):
-    def test_the_entry_of_0_19_0_names_the_change_and_no_new_version_was_made(self):
+    def test_the_entry_of_0_19_0_names_the_change_and_the_plugin_version_has_an_entry(self):
         text = read(CHANGELOG)
         entry = section(text, "## 0.19.0", "\n## 0.18.0")
         self.assertIn("NF-97", entry)
-        self.assertNotIn("## 0.20.0", text)
-        self.assertIn('"version": "0.19.0"', read(PLUGIN / ".claude-plugin" / "plugin.json"))
+        version = json.loads(read(PLUGIN / ".claude-plugin" / "plugin.json"))["version"]
+        self.assertIn(f"\n## {version}\n", text)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 ---
 name: nf-plan
-description: Keep the plan true in Linear (Nanofactory method): initiatives, pitches, deliveries as projects, triage, product and architecture documents, project and initiative updates and statuses. Use when the owner asks to plan or re-plan, to add an initiative, shape a pitch or start a delivery, when a delivery ends, when a decision was accepted, when a feature is finished and its proof is owed, or when the triage must be sorted.
+description: Keep the plan true in Linear (Nanofactory method): initiatives, pitches, deliveries as projects, triage, product and architecture documents, project and initiative updates and statuses. Use when the owner asks to plan or re-plan, to add an initiative, shape a pitch or start a delivery, when a delivery ends, when a decision was accepted, when a ticket is merged and must land (its delta, its proof, then Done), when a feature is finished and its proof is owed, or when the triage must be sorted.
 ---
 
 # Plan with Nanofactory
@@ -26,11 +26,23 @@ Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` sections 3, 4 (with its updates
 
 ## Apply an accepted decision
 
-When the owner has moved a decision to `Done` and its `## Delta` is not empty: apply each entry to the `Product` or `Architecture` document (`save_document` with `patch`), then comment **Delta applied** on the decision (documents, entries; `${CLAUDE_PLUGIN_ROOT}/reference/templates/comments.md`). An entry that does not apply cleanly is a question to the owner, not a guess. A ticket applies the delta of its own work itself at close (`nf-run`, Close; `METHOD.md` section 3, The delta): do not redo it, only read it.
+When the owner has moved a decision to `Done` and its `## Delta` is not empty: apply each entry to the `Product` or `Architecture` document (`save_document` with `patch`), then comment **Delta applied** on the decision (documents, entries; `${CLAUDE_PLUGIN_ROOT}/reference/templates/comments.md`). An entry that does not apply cleanly is a question to the owner, not a guess. The delta of a ticket's own work is applied when the ticket lands (below), never at its close.
+
+## Land a ticket
+
+A ticket `Landing` is closed: its work is finished, and its aftermath is not applied yet (`METHOD.md` section 4, Land; NF-105). Land it once its pull request is merged (`gh api repos/{owner}/{repo}/pulls/{n}`: `merged` true), or at once when its **Done** says `Pull request: none, Linear only`. A ticket whose pull request is not merged waits; one closed without merge is not landed (audit T8 hands it over). Land one ticket at a time, in the order of the merges, so that two landings never patch the same document.
+
+1. **Merged.** If the ticket has no **Merged** comment, write it (by whoever merged, with the merge commit), as audit T7 does.
+2. **Delta.** Read the `Updates` line of its **Done**. For each entry, read the document again, apply it with `save_document` and `patch` anchored on the lines it changes, and read it back; a feature finished or changed gets its `Status` and its `Proof` cell set to `owed`. Then comment **Delta applied** on the ticket (documents, entries). An entry that does not apply cleanly, because the document moved or the entry is a choice between options, is a question to the owner: the ticket stays `Landing`, and you say so in the digest. No `Updates` line: nothing to apply.
+3. **Proof.** For each `Proof owed: <feature>` of its **Done**, make the feature proof now, from the merge commit or the head of the default branch after it (Make a feature proof, below). If `Configuration` does not say where proof pages go, the cell stays `owed` and the delivery's end makes it (audit F1); say so in **Landed**.
+4. **Report upwards.** Read back the statuses of the ticket's milestone, project and initiative (`METHOD.md` section 4, Updates and statuses). Write an update only when the table has an event: a run of tickets closed, a health changed, the delivery's exit criteria all hold (then end the delivery, below). Never one update per ticket.
+5. **Landed.** Comment **Landed** on the ticket (`${CLAUDE_PLUGIN_ROOT}/reference/templates/comments.md`): what was settled, the merge commit, the delta, the proof, the update. Then status `Done`, and read it back.
+
+Run `nf-audit` on the ticket: T15, T17 and T18 must print nothing.
 
 ## Make a feature proof
 
-A feature proof is made when a feature is finished, and remade when a change to it is finished; at no other time (`METHOD.md` section 4, The feature proof). Look for rows of `Product` whose `Proof` cell is `owed`, or whose proof commit is older than a merged ticket whose **Done** `Updates` line names the feature (audit F2). At the latest when the delivery ends, and earlier when the orchestrator asks after a merge:
+A feature proof is made when a feature is finished, and remade when a change to it is finished; at no other time (`METHOD.md` section 4, The feature proof). Look for rows of `Product` whose `Proof` cell is `owed`, or whose proof commit is older than a merged ticket whose **Done** `Updates` line names the feature (audit F2). When the ticket that owes it lands (Land a ticket, above), and at the latest when the delivery ends:
 
 1. Read the team's `Configuration` for where proof pages are published and in which language; if it does not say, ask the owner and stop.
 2. Name the commit: the head of the default branch, with the pull requests of the feature merged. Choose the modules from the feature's kind (`METHOD.md` section 4, kind to modules). Rerun the captures there with their colours (`CLICOLOR_FORCE=1 FORCE_COLOR=1`), converted by `python3 ${CLAUDE_PLUGIN_ROOT}/reference/ansi2html.py`; run the tests and note the counts at the same commit.
@@ -40,7 +52,7 @@ A feature proof is made when a feature is finished, and remade when a change to 
 
 ## End a delivery
 
-1. Check each exit criterion with evidence, the **Updates** line included: read it item by item. Make the feature proofs still `owed` (above), apply what is not yet applied (a term, a section of `Architecture`, a status), and read `Product` back. A delivery does not close with an update left undone: if one cannot be applied, say what is left, tell the owner, and keep the project `In Progress`. For a `Study`, each question is answered by a spike or bench `Done`, with its verdict and its `Research` document. If one fails, say so; do not lower it without the owner.
+1. Land every ticket of the delivery still `Landing` whose pull request is merged (Land a ticket, above); one whose pull request is not merged keeps the delivery open. Check each exit criterion with evidence, the **Updates** line included: read it item by item. Make the feature proofs still `owed` (above), apply what is not yet applied (a term, a section of `Architecture`, a status), and read `Product` back. A delivery does not close with an update left undone: if one cannot be applied, say what is left, tell the owner, and keep the project `In Progress`. For a `Study`, each question is answered by a spike or bench `Done`, with its verdict and its `Research` document. If one fails, say so; do not lower it without the owner.
 2. Read the planned and measured points of the delivery: run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/velocity --snapshot <file>` on a snapshot of the team and take the planned points of the delivery's tickets `Done` and the measured points beside them (the figures of the days it ran; `schedule` gives the same pair as done-to-date at the closing date); a figure that is not estimable stays so. Read the telemetry lines of the **Done** comments of its tickets, and of the team's one-shot fixes without a project closed since the last delivery ended (`METHOD.md` sections 3 and 8): time against budget, cause, review verdicts, tickets handed over past their budget. If a cause repeats, propose a decision on the method (`nf-decide`).
 3. Run `nf-audit` on the team; what it reports is fixed or listed for the owner.
 4. Gather the drive: the deliverables of its tickets (the `Deliverables` of their **Done** comments) that outlive the delivery are moved to the project's drive, or to the team's when they hold for the whole repository; Linear cannot move a document, so copy it into the new drive, point the links of the **Done** comments to the copy, then archive the original. Working notes stay with their ticket. `Research: ...` documents stay in the project's drive (NF-48). Then build its proof (`METHOD.md` section 4, The proof), below.

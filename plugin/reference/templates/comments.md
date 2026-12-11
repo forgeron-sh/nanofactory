@@ -64,13 +64,13 @@ Configurations can now include other files. The pull request is ready, CI is gre
 Pull request: <https://github.com/forgeronsh/example/pull/42>
 Review: valid (fs)
 Not verified: Windows paths. Outside the scope: the CLI help text, to show the new option. New tickets: FOR-31. Deliverables: Note: include syntax (FOR-12).
-Updates: Product, row `config includes` set to finished (~), glossary term `include` (+). Proof owed: config includes.
+Updates: Product, row `config includes` set to finished (~), glossary term `include` (+), to apply when it lands. Proof owed: config includes.
 Time: 42 of 60 min. Cause: none.
 
 <!-- Done: the ✓ lines (✗ for a check that failed and was accepted by a person) cover every acceptance check.
      "Pull request" and the last line (Time, Cause) are always there; Review, Not verified, Outside the scope,
      New tickets, Deliverables and Updates only when they have something to say. Updates names the entries of the
-     ticket's delta applied to Product or Architecture, and "Proof owed: <feature>" when a feature was finished or changed. Write "2 sessions" after the minutes
+     ticket's delta, which planning applies to Product or Architecture when the ticket lands (the coder does not edit them), and "Proof owed: <feature>" when a feature was finished or changed. Write "2 sessions" after the minutes
      when there was more than one: "Time: 80 of 90 min, 2 sessions. Cause: infra." The sentence says CI green, red or pending. -->
 
 A spike's **Done** has no pull request. It gives the verdict in the sentence, the criteria as ✓ and ✗ lines, then:
@@ -97,6 +97,21 @@ The pull request is in main, merged by the orchestrator.
 
 Pull request: <https://github.com/forgeronsh/example/pull/42>, merged as 5c8d0a2
 
+## Landed
+
+**Landed**
+
+The ticket is on main with its records true: Product now says config includes is finished, and its proof page is made.
+
+Merge: 5c8d0a2
+Delta: applied, Product row `config includes` (~) and term `include` (+)
+Proof: <https://proofs.example.test/config-includes.html>, at 5c8d0a2
+Update: none
+
+<!-- Landed: written by planning (nf-plan, Land a ticket) as the last step before the status Done (METHOD section 4, Land).
+     Delta says "applied" with the entries, or "none"; Proof gives the page and its commit, or "none", or "owed" with why;
+     Update names the project update written, or "none". All four lines are always there. -->
+
 ## Answered
 
 **Answered**
@@ -119,7 +134,7 @@ FOR-24 amends this decision: unknown keys are now an error.
 
 The Architecture document now carries what this decision changes: unknown configuration keys are an error.
 
-<!-- Also written by a ticket on itself, before its Done, for the delta of its own work: "Product now carries what this
+<!-- Also written by planning on a ticket when it lands, for the delta of that ticket's own work: "Product now carries what this
      ticket changed: the feature `config includes` is finished; its proof is owed." -->
 
 ## Audit fix
@@ -154,4 +169,4 @@ The lines under the kind are those `session-facts --format comment` prints, in i
 
 Points: planned 3, measured 3, formula v1, effort 13.4 min (13.4 active, 0 rounds, 0 red CI, 0 errors, 1 sessions)
 
-The line is the one `ticket-points` prints, unchanged; the values above only show the shape. It is posted by `nf-session` once, when a session closed the ticket and it is `Done`, after the row of that session. The agent adds the kind line and nothing else: no figure, no sentence. A ticket with a row whose `Active` is `unknown` has no **Points** comment, and its **Session** comment says why in its Brief.
+The line is the one `ticket-points` prints, unchanged; the values above only show the shape. It is posted by `nf-session` once, when a session closed the ticket and it is `Landing` or `Done`, after the row of that session. The agent adds the kind line and nothing else: no figure, no sentence. A ticket with a row whose `Active` is `unknown` has no **Points** comment, and its **Session** comment says why in its Brief.

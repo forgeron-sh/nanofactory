@@ -35,12 +35,13 @@ An agent's comment follows one of the shapes of `templates/comments.md`. Its fir
 | **Handed over** | a session ends without closing the ticket (budget exceeded, session over, review loop, pull request closed) | what is done and what is left, in the sentence; the next action, the commit, the time spent so far |
 | **Done** | the acceptance holds and the pull request is open | what changed and the state of CI (`green`, `red` or `pending`), in the sentence; each acceptance check and how it passed; the pull request; the telemetry of METHOD section 8 |
 | **Merged** | the pull request is merged | by whom (`orchestrator` or `owner`), in the sentence; the pull request and the merge commit |
+| **Landed** | planning landed the ticket: its aftermath is applied and it goes `Done` (METHOD section 4, Land) | what was settled, in the sentence; the merge commit, the delta (applied or none), the proof (its page or none), the update written (or none) |
 | **Answered** | a question is answered or assumed | the answer, and whether it was answered or assumed, in the sentence; where it now binds (a decision, a document, a ticket) |
 | **Amended** | on an accepted decision that a later one amends | the later decision, in the sentence |
-| **Delta applied** | planning applied an accepted decision's delta, or a ticket applied the delta of its own work at close | the documents and what changed in them, in the sentence |
+| **Delta applied** | planning applied an accepted decision's delta, or the delta of a ticket's own work when the ticket landed | the documents and what changed in them, in the sentence |
 | **Audit fix** | `nf-audit` fixed a drift alone | what was found and what was fixed, in the sentence; the rule (section 7) |
 | **Session** | the last step of a session of `nf-run`, `nf-review` or `nf-plan` | the measured lines of `session-facts`, unchanged, and the agent's Brief (section 3, The session report) |
-| **Points** | `nf-session`, after the row, when the session closed its ticket: the ticket is `Done` (at most one per ticket) | the one line of `ticket-points`, unchanged: planned and measured points, the formula version, E and its inputs (section 3, The points comment) |
+| **Points** | `nf-session`, after the row, when the session closed its ticket: the ticket is `Landing` or `Done` (at most one per ticket) | the one line of `ticket-points`, unchanged: planned and measured points, the formula version, E and its inputs (section 3, The points comment) |
 
 Example:
 
@@ -71,8 +72,9 @@ The service stores comments with Markdown escaped (rule 9). Write the plain form
 | Review asked | pull request out of draft, its body rewritten; comment **Progress** saying the review is asked; status `In Review` |
 | Review written (`nf-review`) | `Review` document of the ticket; nothing else |
 | End of a session (`nf-session`, last step of `nf-run`, `nf-review`, `nf-plan`) | on the ticket, the comment **Session**; then, in the drive of the `Sessions` system project (created when missing: name `Sessions`, label `system`, no date, no issue), the document `Sessions · YYYY-MM-DD` (created from `templates/sessions.md` when missing) with the session's row appended; each read back |
-| Close | pull request out of draft if it still is, its body rewritten; comment **Done**; status `Done` |
+| Close | pull request out of draft if it still is, its body rewritten; comment **Done**; status `Landing` |
 | Merge | comment **Merged** |
+| Land (`nf-plan`, Land a ticket; after the merge, or at once for a ticket of Linear records only) | **Merged** if missing; the delta named in the **Done** applied with `patch` and read back, comment **Delta applied**; the feature proof owed made and its `Proof` cell written; the statuses of the ticket's milestone, project and initiative read back, an update only for an event of METHOD section 4; comment **Landed**; status `Done`. One ticket at a time |
 | Pull request closed without merge | comment **Handed over** with the reason; status `Problem` |
 | Question answered | the answer where it binds; comment **Answered**; status `Done` |
 | Spike framed (`nf-spike`) | issue of kind `Spike`, description from `templates/spike.md` with question, baseline, criteria and budget; project, `Mode`; status `Todo`, or `Human` while the owner approves the criteria of a `hitl` spike |
@@ -81,8 +83,8 @@ The service stores comments with Markdown escaped (rule 9). Write the plain form
 | A date moved (any role) | the new date; on a ticket, a **Progress** comment with the old date, the new one and why; on a delivery or an initiative, an update that says the same |
 | Decision proposed (`nf-decide`) | issue of kind `Decision`, description from `templates/decision.md`, status `In Review` |
 | Decision accepted by the owner | planning applies the delta to `Product` / `Architecture`, then comments **Delta applied** on the decision |
-| A ticket's work changes what `Product` or `Architecture` says (`nf-run`, Close; METHOD section 3, The delta) | before **Done**: the entries applied with `patch` and read back, comment **Delta applied** on the ticket; the **Done** has its `Updates` line, and `Proof owed: <feature>` when a feature was finished or changed (its `Proof` cell is set to `owed`) |
-| A feature proof is made (`nf-plan`, after the merge) | the page from `templates/feature-proof.html` on the default branch at a named commit, published where `Configuration` says; its link, commit and date in the `Proof` cell of the feature's row |
+| A ticket's work changes what `Product` or `Architecture` says (`nf-run`, Close; METHOD section 3, The delta) | at close, the **Done** names the entries in its `Updates` line, and `Proof owed: <feature>` when a feature was finished or changed; the documents are not edited. When the ticket lands: the entries applied with `patch` and read back (a feature's `Proof` cell set to `owed`, then to its page), comment **Delta applied** on the ticket |
+| A feature proof is made (`nf-plan`, when the ticket that owes it lands, at the latest when the delivery ends) | the page from `templates/feature-proof.html` on the default branch at a named commit, published where `Configuration` says; its link, commit and date in the `Proof` cell of the feature's row |
 | Delivery or initiative event (`nf-plan`): planned, started, progress, health changed, paused, completed, canceled | the update of the project and, where METHOD section 4 says, of its initiative, from `templates/updates.md`, with its health; the statuses of the same row set in the same step; at the end of a delivery, the proofs rerun on the default branch at a named commit, the proof page published where `Configuration` says, the `Delivery summary` whose first line links it, its line in the team's `Deliveries` index, then, if the delivery produced research, its line in the team's `Research` index; at the end of an initiative, its proof page, the `Initiative summary` whose first line links it, and its line in the `Deliveries` index (METHOD section 4, The proof). Before the summary of a delivery, every item of its **Updates** line applied, the owed feature proofs made; the summary's `Updates` section keeps the result |
 | A wrap-up (`nf-wrapup`, every working day or on request) | the page published where `Configuration` says; the `Wrap-ups` system project when missing (name `Wrap-ups`, label `system`, no date, no issue); in its drive, the wrap-up's Markdown document from `templates/wrapup-document.md` whose first line links the page, then one row at the top of the table of its `Wrap-ups` index (created from `templates/wrapups.md` when missing), each read back; nothing else is written in Linear |
 | A health report on request (`nf-health`) | the page published where `Configuration` says; nothing is written in Linear |
@@ -94,8 +96,9 @@ A ticket is worked by one session at a time: a session resumes it only when the 
 Git and Linear cannot be written atomically together. The order makes every gap visible to `nf-audit`:
 
 1. **Claim**: git first (the push is the lock), then Linear. A branch without `In Progress` is a claim not recorded. A resume writes nothing to git before **Resumed**.
-2. **Close**: pull request first, then the comment **Done** that links it, then `Done`. A `Done` ticket whose branch has commits and no pull request is a drift.
+2. **Close**: pull request first, then the comment **Done** that links it, then `Landing`. A `Landing` or `Done` ticket whose branch has commits and no pull request is a drift.
 3. **Merge**: the merge first, then **Merged**. A merged pull request without **Merged** is a drift that `nf-audit` fixes alone.
+4. **Land**: the merge first, then the aftermath on the records, then **Landed**, then `Done`. A `Done` ticket whose pull request is not merged is a drift (T18); a ticket `Landing` a working day after its merge is late (T17).
 
 ## 5. When Linear cannot be written
 
@@ -134,7 +137,7 @@ Until the agent has a Linear user of its own, its writes carry the owner's name:
 
 ## 7. What `nf-audit` checks
 
-Each rule has an identifier, used in the **Audit fix** comment and in the audit's output. **Fix** means the audit may fix it alone; otherwise it reports it. "Worked" means the ticket has a **Started** comment. The rules T apply to a spike as to a ticket (T15 and T16 aside: a spike has no delta and no planned points), except T1, which S1 replaces, and T5: a spike has no pull request, so T5 asks its **Done** for the `Branch`, `Verdict` and `Research` lines instead of `Pull request`.
+Each rule has an identifier, used in the **Audit fix** comment and in the audit's output. **Fix** means the audit may fix it alone; otherwise it reports it. "Worked" means the ticket has a **Started** comment. The rules T apply to a spike as to a ticket (T15 to T18 aside: a spike has no delta, no planned points and no merge, and closes straight to `Done`), except T1, which S1 replaces, and T5: a spike has no pull request, so T5 asks its **Done** for the `Branch`, `Verdict` and `Research` lines instead of `Pull request`.
 
 Rules P1 to P8 concern deliveries and initiatives: a system project (label `system`) is not one and is checked by P9 only.
 
@@ -156,18 +159,20 @@ Rules P1 to P8 concern deliveries and initiatives: a system project (label `syst
 | T2 | A ticket's branch exists on `origin` and the ticket is `Backlog` or `Todo` | report (a claim not recorded) |
 | T3 | A ticket is `In Progress`, `In Review`, `Human` or `Problem` without **Started**, or without its branch on `origin` while its **Started** does not say `Branch: none, Linear only`; or it is `In Progress` and its last agent comment is **Handed over** without **Resumed** after it | report |
 | T4 | A ticket is `Human` and its last agent comment is not **Blocked**, or `Problem` and it is not **Handed over** | report |
-| T5 | A worked ticket is `Done` without a **Done** comment that has its `Pull request` line (a link, or `none, Linear only` for a ticket of Linear records only) and its `Time` and `Cause`, or its branch has commits and it has no pull request | report |
+| T5 | A worked ticket is `Landing` or `Done` without a **Done** comment that has its `Pull request` line (a link, or `none, Linear only` for a ticket of Linear records only) and its `Time` and `Cause`, or its branch has commits and it has no pull request | report |
 | T6 | A ticket's **Done** names files outside the scope without a reason, and the orchestrator merged it | report |
 | T7 | A ticket's pull request is merged and the ticket has no **Merged** comment | **fix**: write **Merged**, by the owner, with the merge commit |
-| T8 | A ticket's pull request is closed without merge and the ticket is `Done` | **fix**: **Handed over** with the reason, status `Problem` |
-| T9 | A ticket is `In Progress` while a ticket it is *blocked by* is not `Done` | report |
+| T8 | A ticket's pull request is closed without merge and the ticket is `Landing` or `Done` | **fix**: **Handed over** with the reason, status `Problem` |
+| T9 | A ticket is `In Progress` while a ticket it is *blocked by* is not closed (`Landing` or `Done`) | report |
 | T10 | A ticket's `Decisions` names an issue that is not a `Done` decision | report |
 | T11 | A ticket's **Done** says CI `pending` or `red` and CI is now known | **fix**: **Progress** saying the CI result; if red, status `Problem` |
 | T12 | A deliverable cited in a **Done** is not found in the drive named; or a ticket's work edited a project or team document it did not create, other than `Product` and `Architecture` through its delta | report |
 | T13 | A ticket with sub-issues was worked itself, or is `Done` while one of its sub-issues is not | report |
 | T14 | A ticket is `Todo` or later and not closed, without a due date; or its due date is passed and it has no **Progress** comment or **Blocked** after that date | report |
-| T15 | A ticket's **Done** has an `Updates` line other than `none` and the ticket has no **Delta applied** comment, or the entry it names is not in `Product` or `Architecture` | report |
+| T15 | A ticket is `Done`, its **Done** has an `Updates` line other than `none`, and the ticket has no **Delta applied** comment, or the entry it names is not in `Product` or `Architecture` (a ticket `Landing` is not checked: its delta is applied when it lands) | report |
 | T16 | A work ticket (kind `Task`, `Defect` or `Debt`) is `Todo` or later in a workspace that has the `Planning` project, and has no Estimate, or an Estimate of 21 (it was to be split), or no `Points` line in its details naming an anchor, unless a comment `Planned afterwards` is on it (the backfill) | report |
+| T17 | A ticket is `Landing` and its pull request was merged more than one working day ago (or, for a ticket of Linear records only, it closed more than one working day ago): its landing is late | report (`nf-plan`, Land a ticket) |
+| T18 | A worked ticket is `Done` while its pull request is not merged, or without a **Landed** comment when it closed after its team created the `Landing` status: it skipped its landing | report |
 | S1 | A spike is `Todo` or later without a question, a baseline, criteria and a `Budget`; or its description was edited after it went `In Progress` | report |
 | S2 | A spike is `Done` without exactly one `Verdict` label, or without a **Done** comment whose `Research` line names a document that exists; or its verdict is `conditional` and no ticket or decision is *related to* it | report |
 | S3 | A `Research: ...` document is in the team's drive while a project produced it; or a project that produced research is `Completed` without its line in the team's `Research` index; or the team has research and no `Research` index | report |
@@ -180,7 +185,7 @@ Rules P1 to P8 concern deliveries and initiatives: a system project (label `syst
 | F2 | A feature's proof is older than the last merge that changed the feature: a ticket merged after the commit named in the `Proof` cell whose **Done** `Updates` line names that feature | report |
 | H1 | The `Wrap-ups` index in the `Wrap-ups` system project has a first table that is not the one of `templates/wrapups.md`: a column missing or out of order, a row with an empty cell or a `Page` that is not a link, or rows not newest first. No document at all is not a drift: the first wrap-up creates it | report |
 | H2 | A document titled `Wrap-ups`, `Daily · ...` or `Wrap-up · ...` is in the team's own drive (at the team's root): it belongs in the `Wrap-ups` system project (`migrations.md`, From 0.17.0 to 0.18.0) | report |
-| R1 | A worked ticket (not a spike) is `Done`, completed after the `Sessions` project was created, and has no **Session** comment | report |
+| R1 | A worked ticket (not a spike) is `Landing` or `Done`, completed after the `Sessions` project was created, and has no **Session** comment | report |
 | R2 | A **Session** comment with a `Fingerprint` other than `unknown` whose fingerprint is in no row of the document `Sessions · day` of its start day in the `Sessions` project (document missing, or row missing) | report |
 | C1 | The `Planning` system project lacks its document `Calibration` or `Allocation`; or `Calibration` has no section with a fenced JSON block that `scripts/ticket-points --calibration` accepts; or `Allocation` lacks its `Calendar` section; a `Shares` or `Applied orders` section left from before 0.19.0 is not a drift | report |
 | Y1 | A milestone of a project `In Progress` has no target date, or no `- Outcome:` or no `- Done when:` line in its description (a milestone with no ticket is not a drift) | report |
@@ -221,11 +226,11 @@ Since 0.19.0 (NF-92, NF-100) the allocation of shares per project and the pilot 
 | `team` | string | the team's key | reads | reads |
 | `kind` | string | the Kind label; only `Task`, `Defect` and `Debt` are work | reads | reads |
 | `project` | string or null | the project's identifier, `P-NF-20` | reads | reads |
-| `status` | string | the ticket's status; only `Done` counts as done | reads | reads |
+| `status` | string | the ticket's status; `Done` and `Landing` count as done (NF-105) | reads | reads |
 | `planned_points` | number or null | the Estimate field | reads | reads |
 | `planned_afterwards` | boolean | true when a `Planned afterwards` comment is on the ticket | reads | reads |
 | `measured_points` | number or null | the points of its **Points** comment | reads | reads |
-| `completed_at` | timestamp or null | when the ticket was completed | reads | reads |
+| `completed_at` | timestamp or null | when the ticket first entered a status of type `completed`, read from its `stateHistory`: the service resets `completedAt` on every move into such a status, the move from `Landing` to `Done` included | reads | reads |
 | `blocked_by` | list | the identifiers of the tickets that block it (Linear relations); empty when none | no | no |
 | `created_at` | timestamp or null | when the ticket was created | no | no |
 | `review_rounds` | number or null | the `Round` of its `Review` document (1 when it was reviewed once); `null` when it was not reviewed | no | no |

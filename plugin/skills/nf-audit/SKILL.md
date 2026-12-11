@@ -27,6 +27,7 @@ Read `audit.md` whole, at this step: The checks and What `nf-audit` checks.
   - the planned points of the work tickets, the milestones of the projects `In Progress`, and the project dependencies;
   - the design gate of each `Feature` delivery `Planned` or `In Progress`;
   - the delivery branches and landings, and the working days that closed a work ticket.
+  - the team's `Configuration` and its `Method version` line.
 
 A ticket whose **Started** says `Branch: none, Linear only` has no branch nor pull request to find.
 
@@ -37,6 +38,7 @@ Read `records.md`, What the service keeps and Comments, and `landing.md`, Where 
 - Linear: `list_issues` (team, project, state, label), `get_issue` (with `documents`, `relations`, `links`, `stateHistory`), `list_comments`, `get_document`, `get_project` (with `includeResources`), `list_documents` (team, project, initiative), `list_projects`, `get_status_updates`, `list_issue_statuses`, `list_issue_labels`, `list_project_labels`.
 - Git and GitHub: `git ls-remote --heads origin` for the branches; `gh api repos/{owner}/{repo}/pulls?state=all&head={owner}:{branch}` for each pull request, with its `base.ref` and `draft`; `gh api repos/{owner}/{repo}/commits/{sha}/check-runs` for CI.
 - The repository: its `AGENTS.md` (rule A2).
+- The team's document `Configuration` and `version` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`: rule A3, and the team's cut-off that G1, L1 and T18 read.
 
 Read a description's facts by label (`core.md`, Fields); a missing `Budget` or `Scope` is a drift (T1), not a reason to stop. Read a comment as `records.md`, Comments, says.
 

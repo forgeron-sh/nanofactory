@@ -18,6 +18,9 @@ The work of this repository lives in Linear with the Nanofactory method, from th
 - Its light check is the one `AGENTS.md` names beside it (as `check:push` beside `check`); it is the light tier of `landing.md`, Two tiers of checks. A repository that names only one check runs it in both tiers.
 - A repository that needs something else says so in a document of its team titled `Configuration`, in plain text, one fact per line; skills read it when it exists.
 - `Configuration` says where proof pages are published and in which language they are written (`proof.md`, The proof: the end of a delivery or an initiative), in two lines: `Proof pages: <where, and who shares them>` and `Proof pages language: <the owner's language>`.
+- `Configuration` says which version of the method the team follows, in one line: `Method version: x.y.z (YYYY-MM-DD)`, with `version` of the plugin's `plugin.json` and the date the team was brought to it.
+- `nf-setup` writes the `Method version` line when it sets a team up, and `nf-migrate` rewrites it after a migration; no other skill writes it.
+- The date of the `Method version` line is the team's cut-off for the audit exemptions that depend on when the team took up a rule (`audit.md`, What `nf-audit` checks).
 - Nothing else of the method is in the repository: no copy of the skills or the reference, and no script.
 
 ## The checks
@@ -25,6 +28,7 @@ The work of this repository lives in Linear with the Nanofactory method, from th
 - There is no script.
 - `nf-setup` writes and checks the section of `AGENTS.md` and the team.
 - `nf-audit` reports a missing section, or a part of the method found in the repository (rule A2).
+- `nf-audit` reports a `Configuration` without the `Method version` line, or with a version older than the plugin's (rule A3).
 
 ## The views
 

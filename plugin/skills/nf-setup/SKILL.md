@@ -48,7 +48,7 @@ A text the service refuses is rewritten, never dropped (`records.md`, What the s
 
 1. Records of the work found in the repository (`core.md`, Principles, 10) are proposed for a move before the first ticket: list them, move each to the drive of its level (`records.md`, Drives), folded into an existing document rather than a second one, then remove the files and every link to them in one pull request whose description names where each went. Raw outputs and harnesses go to the `spike/` or `bench/` branch they came from, never merged.
 2. Write the section of `setup.md`, Where things are, at the end of `AGENTS.md`, and the line that names the check if it has none.
-3. Write the team document `Configuration` (`setup.md`, Where things are), with the branch patterns when those of `landing.md`, Where things are, do not fit. Read both back.
+3. Write the team document `Configuration` (`setup.md`, Where things are), with its `Method version` line at `version` of `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` and today's date, and with the branch patterns when those of `landing.md`, Where things are, do not fit. Read both back.
 
 A repository or a team set up by a Nanofactory older than 0.6.0 (a `.nanofactory/` or `work/` folder, copied `nf-*` skills, `nanofactory.toml`, issues labelled `Mission`) is handed to `nf-migrate`, and this skill stops.
 

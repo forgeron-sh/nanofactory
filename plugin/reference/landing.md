@@ -59,7 +59,7 @@ An orchestrator is an agent that runs tickets through other agents (skill `nf-or
 - Every ticket but a landing ticket closes into `Landing` (`nf-run`) and stays there until it lands.
 - A **ticket of a delivery** is landed by its delivery's landing: once the delivery is merged, the landing ticket applies the delta that ticket owes, makes its proofs, comments **Landed** on it and sets it `Done`.
 - A **standalone ticket** is landed by `nf-land` after its own merge into the default branch, at most one working day after it (audit T17): **Merged** if it is missing, its delta applied with **Delta applied**, **Landed**, `Done`.
-- A ticket closed before its team took up the status `Landing` is already `Done`: it gets **Landed** alone.
+- A ticket closed before the team's cut-off (`audit.md`, What `nf-audit` checks) is already `Done`: it gets **Landed** alone.
 - The landing ticket needs no **Landed**: it closes straight into `Done`, on the default branch with its aftermath applied.
 - A ticket `Done` whose pull request is not merged, or that has no **Landed**, skipped its landing (audit T18).
 

@@ -1,6 +1,6 @@
 {
   "name": "nanofactory",
-  "version": "0.21.0",
+  "version": "0.23.0",
   "description": "The Nanofactory work method: tickets, deliveries and decisions in Linear, run by agents under a written protocol. A repository keeps only a section of its AGENTS.md.",
   "author": { "name": "Forgeron" },
   "license": "Apache-2.0",

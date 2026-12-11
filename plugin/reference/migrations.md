@@ -17,6 +17,8 @@ claude plugin install nanofactory@nanofactory
 
 From now on `nf-plan` writes the `Design` milestone or the `Design:` line when it shapes a `Feature` delivery, `nf-next` makes no execution ticket `Todo` before the gate holds, and `nf-audit` reports G1.
 
+**The coder and the targeted review** (NF-106, decision NF-112): nothing to migrate. The rules apply from this version; a `Review` document written before keeps its old layout.
+
 ## From 0.19.1 to 0.20.0
 
 **`Dailies` is renamed `Wrap-ups`** (NF-103): the system project that holds a team's wrap-ups, and its index document, take the name of what they hold. Nothing changes in the repository, and no script looks a project up by its name. In Linear, once per team, renaming and never creating a new project or document beside the old one (`nf-setup` does it, and reads every record back):

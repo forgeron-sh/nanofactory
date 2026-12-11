@@ -9,6 +9,6 @@ cd "$(dirname "$0")/.."
 # plugin/scripts/ticket-points, on synthetic Sessions rows;
 # plugin/scripts/velocity and plugin/scripts/schedule, on synthetic planning snapshots;
 # plugin/scripts/factory-data, on synthetic snapshots and a stub gh;
-# scripts/reference-inventory and scripts/reference-links, on synthetic reference files and the real tree.
+# scripts/reference-inventory and scripts/reference-links, on synthetic reference files, the move in git and the real tree.
 python3 -m unittest discover -s scripts/tests -p "test_*.py"
 echo "test: ok"

@@ -7,6 +7,21 @@ claude plugin marketplace add forgeronsh/nanofactory#v0.6.0
 claude plugin install nanofactory@nanofactory
 ```
 
+## From 0.23.0 to 0.24.0
+
+The reference and the skills are rewritten simply, every rule kept (P-NF-29, decisions NF-121 and NF-120). The method section of `AGENTS.md` does not change.
+
+What moved: `writing.md` exists again and holds the writing rules of the reference (the section From 0.21.0 to 0.22.0 below says it no longer exists; that was true of 0.22.0 and 0.23.0). The events table is in `events.md`, the reviewer's side of the targeted review in `reviewer.md`, and `reports.md` and `design-gate.md` have new headings. A repository or a Linear document that cites a heading of these files repoints it to the heading `METHOD.md` and the file now give, as in the migration to 0.22.0.
+
+What changes in how a team works (NF-120), from this version, with nothing to create:
+
+1. Only the owner edits the description of a ticket that is `In Progress`, `In Review`, `Human` or `Problem` (`core.md`, Owner-only moves).
+2. A targeted review still `not_valid` after its second round ends the session with **Handed over** and status `Problem`; a person decides what follows.
+3. Every non-blocking finding of a review is a ticket in `Triage`, created at once.
+4. `nf-session` posts the **Points** comment when the ticket it closed is `Landing` or `Done`.
+
+In Linear, once per team: tell whoever works the team's tickets of these four rules, and sort into `Triage` any non-blocking review finding of an open ticket that is not a ticket yet. Tickets, reviews and comments made before keep their form.
+
 ## From 0.21.0 to 0.22.0
 
 The reference is split into a core and topic files (P-NF-27, decision NF-121). No rule changes, so nothing changes in how a team works, and the method section of `AGENTS.md` does not change: it names `plugin/reference/METHOD.md`, which is still the entry point and now the map of the files.

@@ -1,4 +1,4 @@
-<!-- Template of the "Delivery summary" document of a project, written by planning when the delivery ends (NF-61).
+<!-- Template of the "Delivery summary" document of a project, written by planning when the delivery ends.
      It is the record, for agents; its proof page (templates/proof.html) shows it to people, and carries nothing
      that this document lacks. The first line links the proof page, published where the team's Configuration says.
      Proofs are rerun on the default branch at a named commit, and pasted as they came: never edited. -->

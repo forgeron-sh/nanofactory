@@ -4,7 +4,7 @@
      Native: project (the delivery), Mode label (afk | hitl), review labels (review:fs ...), "blocked by" the tickets it waits for, due date (set when it goes Todo, dates-updates.md, Dates),
      Planned points of a work ticket (Task, Defect, Debt): the Estimate field, set by planning when it goes Todo, never by the coder, by analogy with an anchor of the `Calibration` document; the `Points` line of Details names the anchor. 21 means split (ticket.md, Planned points).
      "related to" the ticket or decision it comes from. A Question that stops a ticket "blocks" it.
-     Nobody edits this description while the ticket is worked. How to write and size it: reference/ticket.md, Writing it.
+     Only the owner edits this description while the ticket is worked (core.md, Owner-only moves). How to write and size it: reference/ticket.md, Writing it.
      The title states what will be true, in a short sentence. -->
 ## What
 

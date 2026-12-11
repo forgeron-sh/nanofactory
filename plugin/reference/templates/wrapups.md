@@ -9,8 +9,7 @@
      (productivity in points per agent hour).
      Page: a link, in the form `[Wrap-up 2026-12-10](url)`. Nothing else: the record is the wrap-up's document, whose
      first line links the same page.
-     A document made before 0.19.0 holds the older table of the dailies (Health, Speed, Quality, Debt): it is kept
-     under the heading `Before the wrap-up`, as history, and the audit reads only the first table. -->
+     The index holds its table first; anything under it is not read. -->
 ## Wrap-ups
 
 | Date | Scope | Window | Points | Hours | Productivity | Headline | Page |

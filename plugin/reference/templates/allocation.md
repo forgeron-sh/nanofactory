@@ -1,7 +1,6 @@
 <!-- Template of the Allocation document: one document, fixed title `Allocation`, in the drive of the team's
-     `Planning` system project (records.md, System projects, and `reports.md`, The working calendar). Since 0.19.0
-     it holds only the working calendar (decision NF-78 point 2, kept by NF-100): the shares per project and the
-     applied pilot orders are retired, replaced by the milestones and their target dates.
+     `Planning` system project (records.md, System projects, and `reports.md`, The working calendar). It holds
+     only the working calendar: no share per project and no pilot order (`reports.md`, Names not to use).
      Written by planning (`nf-plan`) on the owner's request.
      Calendar: the days that count. A day that is not worked is not a working day: it counts neither in
      productivity, nor in the straight line of planned-to-date, nor in the working days left to a milestone.

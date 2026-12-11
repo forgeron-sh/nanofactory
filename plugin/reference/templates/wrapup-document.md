@@ -1,10 +1,10 @@
-<!-- Template of the Markdown document of one wrap-up, in the drive of the team's `Dailies` system project (METHOD
+<!-- Template of the Markdown document of one wrap-up, in the drive of the team's `Wrap-ups` system project (METHOD
      section 4, Milestones, productivity, the wrap-up and Health, and section 3, System projects). Written by
      `nf-wrapup` in the same step as the page and the row of the index (templates/wrapups.md), for agents and for
      search: the page shows the wrap-up to people, this document is the record as text, and says nothing the page
      does not, and the page nothing it does not.
-     Title: `Wrap-up · scope · YYYY-MM-DD`, scope `Team` or the project's short name (`P-FOR-2`), as in the index;
-     a second wrap-up of the same scope and day adds the time: `Wrap-up · Team · 2026-12-10 20:40`.
+     Title: `Wrap-up · scope · YYYY-MM-DD`, scope `Team FOR` (the team's key) or the project's short name (`P-FOR-2`),
+     as in the index; a second wrap-up of the same scope and day adds the time: `Wrap-up · Team FOR · 2026-12-10 20:40`.
      The first line links the page, published where the team's Configuration says. Write it in the page's language.
      Every figure is copied from the output of `scripts/factory-data` (the page's `fd` block) with its label
      (`provisional`, `not estimable`), never computed by hand; a gap is said, never estimated. The wrap-up decides

@@ -7,6 +7,16 @@ claude plugin marketplace add forgeronsh/nanofactory#v0.6.0
 claude plugin install nanofactory@nanofactory
 ```
 
+## From 0.19.1 to 0.20.0
+
+**`Dailies` is renamed `Wrap-ups`** (NF-103): the system project that holds a team's wrap-ups, and its index document, take the name of what they hold. Nothing changes in the repository, and no script looks a project up by its name. In Linear, once per team, renaming and never creating a new project or document beside the old one (`nf-setup` does it, and reads every record back):
+
+1. Rename the team's system project `Dailies` to `Wrap-ups` (`save_project` with its `id`), and make its summary and description say that it holds the team's wrap-ups, written by `nf-wrapup`. Keep its label, its drive and every document in it.
+2. Rename the index document `Dailies` in that project to `Wrap-ups`, and its heading `## Dailies` to `## Wrap-ups`. Keep every row of every table as it is.
+3. Rename the document template `Dailies index` to `Wrap-ups index`, and update it from `templates/wrapups.md`.
+
+The records keep their titles: `Wrap-up · Team FOR · YYYY-MM-DD` for a wrap-up, and `Daily · ...` for the dailies made before 0.19.0. From now on `nf-wrapup`, `nf-setup` and `nf-audit` (P9, H1 to H3, Y2) name the project `Wrap-ups`. The method section of `AGENTS.md` does not change.
+
 ## From 0.18.0 to 0.19.0
 
 `session-facts` measures the active time of a session (NF-76): the Sessions row gains the column `Active` after `Duration`. Nothing changes in the repository. In Linear, once per team:

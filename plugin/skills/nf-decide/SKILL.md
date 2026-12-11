@@ -5,7 +5,7 @@ description: Write a decision or a research entry in Linear (Nanofactory method)
 
 # Decide, or learn first
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` section 3 and `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team.
+Read `${CLAUDE_PLUGIN_ROOT}/reference/core.md`, `${CLAUDE_PLUGIN_ROOT}/reference/decide.md` and `${CLAUDE_PLUGIN_ROOT}/reference/records.md` first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team.
 
 ## Is the answer known?
 
@@ -23,10 +23,10 @@ Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` section 3 and `${CLAUDE_PLUGIN_
 ## A decision
 
 1. Search the team's issues of kind `Decision` for one on the same subject.
-2. An issue of kind `Decision`, status `In Review`, its title what is decided (`${CLAUDE_PLUGIN_ROOT}/reference/writing.md` section 3), description from `${CLAUDE_PLUGIN_ROOT}/reference/templates/decision.md`: context, decision, options set aside with their reason, consequences; and its details `Kind`, `Gain`, `Risk`, `Size` (with what it means here), `Review if`, `From`.
+2. An issue of kind `Decision`, status `In Review`, its title what is decided (`${CLAUDE_PLUGIN_ROOT}/reference/decide.md`, The decision), description from `${CLAUDE_PLUGIN_ROOT}/reference/templates/decision.md`: context, decision, options set aside with their reason, consequences; and its details `Kind`, `Gain`, `Risk`, `Size` (with what it means here), `Review if`, `From`.
 3. Write the `## Delta`: the entries of the `Product` and `Architecture` documents it adds, changes or removes. Planning applies it once the decision is accepted.
 4. When it comes from a bench, a question or a ticket, relate it to that issue.
 5. When it replaces or amends an accepted decision, say so in the context and relate it to that decision. The owner marks the old one `Duplicate` of the new one when it is superseded; an amended one gets an **Amended** comment from planning.
-6. Leave it `In Review`. Only the owner accepts (`Done`), rejects (`Canceled`) or supersedes it, except a design decision of a delivery whose project carries the owner's **Design delegated** comment, of `Size` XS or S and of kind `product` or `architecture`: planning may accept that one (`nf-plan`, the design gate). A decision that settles a `Feature` delivery's design goes in its project and its `Design` milestone (`METHOD.md` section 3, The design gate). You may edit it while it is `In Review`; never once it is accepted.
+6. Leave it `In Review`. Only the owner accepts (`Done`), rejects (`Canceled`) or supersedes it, except a design decision of a delivery whose project carries the owner's **Design delegated** comment, of `Size` XS or S and of kind `product` or `architecture`: planning may accept that one (`nf-plan`, the design gate). A decision that settles a `Feature` delivery's design goes in its project and its `Design` milestone (`design-gate.md`, The design gate). You may edit it while it is `In Review`; never once it is accepted.
 
 Tell the owner, in a few lines, the decision's identifier, what is proposed and what they must decide.

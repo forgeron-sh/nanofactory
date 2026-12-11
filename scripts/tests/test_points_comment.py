@@ -68,7 +68,8 @@ class RunSkill(unittest.TestCase):
 
 class Protocol(unittest.TestCase):
     def setUp(self):
-        self.text = read("reference", "protocol.md")
+        self.text = read("reference", "records.md")
+        self.telemetry = read("reference", "telemetry.md")
 
     def test_the_table_of_comment_kinds_lists_points(self):
         rows = [l for l in self.text.splitlines() if l.startswith("| **Points**")]
@@ -76,8 +77,8 @@ class Protocol(unittest.TestCase):
         self.assertIn("ticket-points", rows[0])
 
     def test_the_points_comment_is_described_once_per_ticket(self):
-        self.assertIn("### The points comment", self.text)
-        body = self.text.split("### The points comment", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("## The points comment", self.telemetry)
+        body = self.telemetry.split("## The points comment", 1)[1].split("\n## ", 1)[0]
         self.assertIn("At most one **Points** comment per ticket", body)
         self.assertIn("unknown", body)
 
@@ -115,8 +116,8 @@ class CommentTemplate(unittest.TestCase):
 
 class Method(unittest.TestCase):
     def test_telemetry_says_where_planned_and_measured_points_are(self):
-        text = read("reference", "METHOD.md")
-        telemetry = text.split("## 8. Telemetry", 1)[1].split("\n## 9.", 1)[0]
+        text = read("reference", "telemetry.md")
+        telemetry = text.split("## Telemetry", 1)[1].split("\n## ", 1)[0]
         self.assertIn("### Planned and measured points", telemetry)
         self.assertIn("**Points** comment", telemetry)
         self.assertIn("Estimate", telemetry)

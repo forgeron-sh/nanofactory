@@ -25,10 +25,9 @@ Nanofactory is a work method for a repository built by an owner and agents. The 
 
 ## What it is
 
-- **The method**: [`METHOD.md`](plugin/reference/METHOD.md): the entities and how they map to Linear, the cycle, research (studies, spikes and benches), when to stop, the targeted review, the telemetry, orchestration and merging.
-- **The write protocol**: [`protocol.md`](plugin/reference/protocol.md): what the agent writes to Linear at each event, the shapes of comments, the order of writes with git, the moves only the owner makes, and the rules `nf-audit` checks.
-- **Writing**: [`writing.md`](plugin/reference/writing.md): how each level of work is written and sized, the split test, the ways to split.
-- **Checklists**: [ticket lint, end of ticket, spike lint](plugin/reference/checklist.md).
+- **The method**: [`METHOD.md`](plugin/reference/METHOD.md): what Nanofactory is, and the map of the files of the reference.
+- **The core**: [`core.md`](plugin/reference/core.md): the principles, the entities and where they live in Linear, the labels, fields and statuses, the moves only the owner makes, the binding rules of the write protocol, the cycle, and how each level of work is written and sized.
+- **The topic files**: one per part of the method, beside `core.md` in [`plugin/reference/`](plugin/reference/): the ticket and its splitting, working and closing it, the delta, the landing, the proof, deliveries and initiatives, the design gate, dates and updates, decisions and research, the telemetry, the reports, the planning snapshot, the audit and the setup; the checklists sit in the file of what they lint.
 - **Targeted review**: [when and how](plugin/reference/review.md), only for risky changes.
 - **Templates**: [the bodies of Linear descriptions and documents](plugin/reference/templates/): initiative, pitch, delivery, ticket, decision, bench, spike, research, product, architecture, deliverable, delivery summary, proof pages, the daily and its index, comments and updates.
 - **Skills**: `nf-setup`, `nf-plan`, `nf-next`, `nf-run`, `nf-review`, `nf-decide`, `nf-bench`, `nf-spike`, `nf-orchestrate`, `nf-land`, `nf-audit`, `nf-session`, `nf-wrapup`, `nf-health`, in [`plugin/skills/`](plugin/skills/).

@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Find the references in plugin/ that name a reference file or a section that does not exist (NF-121 point 7).
+
+These forms are checked, in every text file under the given paths (default plugin/):
+  ${CLAUDE_PLUGIN_ROOT}/reference/x.md   the file must exist in the reference folder;
+  x.md section N[, Heading]              x.md must have a level-2 heading numbered N ("## N. ..." or "## N ...")
+                                         and, when a heading follows, an anchor of that name inside section N;
+                                         "x.md sections N, M and K" checks each number;
+  x section N[, Heading]                 the same, for the name of a reference file without .md (METHOD section 2);
+  x.md, Heading                          x.md must have an anchor of that name anywhere;
+  section N[, Heading]                   with no file before it, in a Markdown file: that file's own section N.
+An anchor is a heading or a bold run-in label that opens a line (**Landing a ticket.**); it matches when the
+text after the comma starts with it, case and backticks aside (a heading may hold commas). CHANGELOG.md and
+migrations.md are not scanned: they describe past versions, in the names those versions had. x.md is resolved in the reference folder, after
+what precedes "reference/" in its path; names of files outside the reference (AGENTS.md, CLAUDE.md, README.md,
+CHANGELOG.md, SKILL.md) and paths whose first folder is not one of the reference (docs/x.md) are left alone
+unless written under reference/.
+
+Prints each dead reference as path:line: reference: reason. Standard library only.
+Exit codes: 0 no dead reference, 1 a dead reference, 2 an input is unusable.
+"""
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTSIDE = {"AGENTS.md", "CLAUDE.md", "README.md", "CHANGELOG.md", "SKILL.md"}
+SKIPPED_DIRS = {"__pycache__", ".git", "node_modules"}
+SKIPPED_FILES = {"CHANGELOG.md", "migrations.md"}
+# Names of reference files written without .md ("METHOD section 2"), beyond those of the reference folder: the
+# files the reference had before NF-123.
+FORMER_STEMS = {"METHOD", "protocol", "writing", "checklist", "review"}
+
+FILE_REF = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/reference/([A-Za-z0-9_./-]*[A-Za-z0-9_-])")
+MD_FILE = r"(?P<file>(?:\$\{CLAUDE_PLUGIN_ROOT\}/)?[A-Za-z0-9_./-]*?[A-Za-z0-9_-]+\.md)"
+# The heading after a comma: a capital then a lower-case letter, up to the end of the clause (a period or a
+# comma inside a word, as in a version number, does not end it).
+PHRASE = r"(?P<head>[A-Z][a-z](?:[^.;:,()\n]|[.,](?=\S))*)"
+NUMBERS = r"sections?\s+(?P<num>\d+|[A-Z])\b(?P<more>(?:(?:,\s*|,?\s+and\s+)\d+\b)*)"
+SECTION_REF = re.compile(MD_FILE + r"`?,?\s+" + NUMBERS + r"(?:,\s+" + PHRASE + r")?")
+BARE_SECTION = re.compile(r"(?<![\w.`/-])" + NUMBERS + r"(?:,\s+" + PHRASE + r")?")
+HEADING_REF = re.compile(MD_FILE + r"`?,\s+" + PHRASE)
+HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
+RUN_IN = re.compile(r"^\*\*([^*]+?)\*\*")
+NUMBERED = re.compile(r"^(\d+|[A-Z])(?:\.|\s)\s*")
+
+
+def fail(message):
+    print(f"reference-links: {message}", file=sys.stderr)
+    sys.exit(2)
+
+
+def plain(text):
+    """Text compared without case, backticks, emphasis, a closing period or repeated spaces."""
+    text = re.sub(r"[`*_]", "", text)
+    return " ".join(text.split()).rstrip(".:").lower()
+
+
+class Reference:
+    """The anchors of one reference file: its level-2 sections by number, and every heading and run-in label."""
+
+    def __init__(self, path):
+        self.sections = {}  # number -> list of anchors inside it
+        self.anchors = []
+        section = None
+        fenced = False
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.lstrip().startswith(("```", "~~~")):
+                fenced = not fenced
+                continue
+            if fenced:
+                continue
+            heading = HEADING.match(line)
+            anchor = None
+            if heading:
+                level, text = len(heading.group(1)), heading.group(2)
+                if level == 2:
+                    number = NUMBERED.match(text)
+                    section = number.group(1) if number else None
+                    if section:
+                        self.sections.setdefault(section, [])
+                    text = NUMBERED.sub("", text) if number else text
+                anchor = plain(text)
+            else:
+                run_in = RUN_IN.match(line)
+                if run_in:
+                    anchor = plain(run_in.group(1))
+            if anchor:
+                # A heading with a colon is also named by what precedes it ("The proof: the end of ...").
+                names = {anchor, anchor.split(":", 1)[0].strip()}
+                self.anchors.extend(names)
+                if section:
+                    self.sections[section].extend(names)
+
+
+def matches(phrase, anchors, open_ended, rest=""):
+    """The phrase names an anchor when it starts with it; cut by the end of a line, when the anchor starts
+    with it. The rest of the line, from the phrase on, names an anchor that holds commas when it starts with
+    it, followed by the end or by a character that is not a letter or a digit."""
+    phrase, rest = plain(phrase), plain(rest)
+    for anchor in anchors:
+        if phrase == anchor or phrase.startswith(anchor + " "):
+            return True
+        if rest.startswith(anchor) and not rest[len(anchor):len(anchor) + 1].isalnum():
+            return True
+        if open_ended and anchor.startswith(phrase + " "):
+            return True
+    return False
+
+
+def resolve(name, reference_root):
+    """The path of a named file inside the reference folder, or None when it names a file outside it."""
+    name = name.replace("${CLAUDE_PLUGIN_ROOT}/", "")
+    if "reference/" in name:
+        return name.rsplit("reference/", 1)[1]
+    if Path(name).name in OUTSIDE:
+        return None
+    name = name.lstrip("/")
+    if "/" in name and not (reference_root / name.split("/", 1)[0]).is_dir():
+        return None  # a path of another tree, such as docs/x.md of another repository
+    return name
+
+
+def text_files(paths):
+    for path in paths:
+        if path.is_file():
+            yield path
+            continue
+        for found in sorted(path.rglob("*")):
+            if found.is_file() and not SKIPPED_DIRS.intersection(found.parts) and found.name not in SKIPPED_FILES:
+                yield found
+
+
+def check(paths, reference_dir):
+    cache = {}
+
+    def reference(name):
+        if name not in cache:
+            path = reference_dir / name
+            cache[name] = Reference(path) if path.is_file() else None
+        return cache[name]
+
+    stems = "|".join(sorted({p.stem for p in reference_dir.glob("*.md")} | FORMER_STEMS, key=len, reverse=True))
+    stem_ref = re.compile(r"(?<![\w.`/-])`?(?P<file>" + stems + r")`?,?\s+" + NUMBERS
+                          + r"(?:,\s+" + PHRASE + r")?")
+
+    def check_sections(shown, number, line, found, name, own=False):
+        """The sections a match names exist in file name, and its heading inside the first of them."""
+        ref = reference(name)
+        sections = [found.group("num")] + re.findall(r"\d+", found.group("more") or "")
+        head = found.group("head")
+        where = "this file" if own else name
+        if ref is None:
+            dead.append(f"{shown}:{number}: {found.group(0)}: no file {name} in the reference")
+            return
+        for section in sections:
+            if section not in ref.sections:
+                dead.append(f"{shown}:{number}: {found.group(0)}: {where} has no section {section}")
+                return
+        if head and not matches(head, ref.sections[sections[0]], found.end() == len(line.rstrip()),
+                                line[found.start("head"):]):
+            dead.append(f"{shown}:{number}: {found.group(0)}: section {sections[0]} of {where} has no "
+                        f"heading {head.strip()}")
+
+    dead = []
+    for path in text_files(paths):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        shown = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+        for number, line in enumerate(text.splitlines(), 1):
+            for found in FILE_REF.finditer(line):
+                target = found.group(1)
+                if not (reference_dir / target).exists():
+                    dead.append(f"{shown}:{number}: {found.group(0)}: no file {target} in the reference")
+            taken = []  # the spans of "section N" already read with the file before them
+            for found in SECTION_REF.finditer(line):
+                taken.append(found.span("num"))
+                name = resolve(found.group("file"), reference_dir)
+                if name is not None:
+                    check_sections(shown, number, line, found, name)
+            for found in stem_ref.finditer(line):
+                if found.span("num") not in taken:
+                    taken.append(found.span("num"))
+                    check_sections(shown, number, line, found, found.group("file") + ".md")
+            if path.suffix == ".md":
+                for found in BARE_SECTION.finditer(line):
+                    if found.span("num") in taken or not found.group("num").isdigit():
+                        continue
+                    own = path.relative_to(reference_dir).as_posix() if path.is_relative_to(reference_dir) else None
+                    if own is None:
+                        cache.setdefault(str(path), Reference(path))
+                        own = str(path)
+                    check_sections(shown, number, line, found, own, own=True)
+            for found in HEADING_REF.finditer(line):
+                name = resolve(found.group("file"), reference_dir)
+                if name is None:
+                    continue
+                ref = reference(name)
+                head = found.group("head")
+                if ref is None:
+                    dead.append(f"{shown}:{number}: {found.group(0)}: no file {name} in the reference")
+                elif not matches(head, ref.anchors, found.end() == len(line.rstrip()), line[found.start("head"):]):
+                    dead.append(f"{shown}:{number}: {found.group(0)}: {name} has no heading {head.strip()}")
+    return dead
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="reference-links",
+        description="Fail on any reference to a reference file or a section that does not exist: "
+                    "${CLAUDE_PLUGIN_ROOT}/reference/x.md, \"x.md section N[, Heading]\", \"x.md, Heading\".",
+        epilog="Exit codes: 0 no dead reference, 1 a dead reference, 2 unusable input.")
+    parser.add_argument("paths", nargs="*", help="files or folders to scan (default: plugin)")
+    parser.add_argument("--reference-dir", default=str(ROOT / "plugin" / "reference"),
+                        help="the reference folder (default: %(default)s)")
+    args = parser.parse_args()
+
+    reference_dir = Path(args.reference_dir)
+    if not reference_dir.is_dir():
+        fail(f"no reference folder {reference_dir}")
+    paths = [Path(p) for p in args.paths] or [ROOT / "plugin"]
+    for path in paths:
+        if not path.exists():
+            fail(f"no file or folder {path}")
+    dead = check([p.resolve() for p in paths], reference_dir.resolve())
+    for line in dead:
+        print(line)
+    if dead:
+        print(f"reference-links: {len(dead)} dead references", file=sys.stderr)
+        return 1
+    print("reference-links: ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

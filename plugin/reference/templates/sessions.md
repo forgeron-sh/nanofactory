@@ -1,5 +1,5 @@
 <!-- Template of the day's Sessions document: one document per day, in the drive of the team's `Sessions` system
-     project (METHOD section 3, System projects, and section 8, The session report; protocol section 3a).
+     project (records.md, System projects, and `telemetry.md`, The session report; work.md, Events and their writes).
      Title: `Sessions · YYYY-MM-DD`, the day of the session's start, UTC. `nf-session` creates the document with this
      body when the day's has none, then only appends rows (save_document with a patch: append, or insert after the
      header row), never rewrites the table: agents run in parallel.

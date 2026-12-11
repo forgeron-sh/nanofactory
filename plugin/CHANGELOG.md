@@ -2,6 +2,15 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.22.0
+
+The reference is a short core and topic files, with no rule lost (Nanofactory P-NF-27: NF-122, NF-123, NF-124; decision NF-121). No rule changes and no sentence is reworded. Repositories and teams that cite the old files act once: migration in [`reference/migrations.md`](reference/migrations.md).
+
+- **The layout**: `protocol.md`, `writing.md` and `checklist.md` are gone; their text and that of `METHOD.md` and `review.md` is moved word for word into `core.md` (principles, entities, labels, fields, statuses, owner-only moves, the binding rules of the write protocol) and sixteen topic files (`records.md`, `ticket.md`, `work.md`, `delta.md`, `landing.md`, `proof.md`, `delivery.md`, `design-gate.md`, `dates-updates.md`, `decide.md`, `review.md`, `telemetry.md`, `reports.md`, `snapshot.md`, `audit.md`, `setup.md`), plus `notes.md` for the sources of the writing rules. Only headings are new.
+- **`METHOD.md` is the map**: what Nanofactory is, then one line per file of the reference. It stays the entry point a repository's `AGENTS.md` names.
+- **References name a file and a heading** ("`ticket.md`, Writing it"), since the new files have no numbered sections. Every skill, reference file, template and plugin script is repointed; the reading lines of the skills name the topic files that hold what they used to read.
+- **Checks of the move** (repository only, not in the plugin): `scripts/reference-links` fails on a reference in `plugin/` to a file or section that does not exist, and runs first in `scripts/lint`; `scripts/reference-inventory`, with `scripts/reference-map.json`, showed each of the 1074 units of the old files in exactly one new file, and is kept with its tests, which run it against the last commit before the move.
+
 ## 0.21.0
 
 A `Feature` delivery settles its design before its execution tickets (Nanofactory NF-107, decision NF-109). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).

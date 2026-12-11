@@ -1,0 +1,7 @@
+{
+  "METHOD.md": ["METHOD.md", "core.md", "records.md", "ticket.md", "work.md", "delta.md", "landing.md", "proof.md", "delivery.md", "design-gate.md", "dates-updates.md", "decide.md", "review.md", "telemetry.md", "reports.md", "audit.md", "setup.md"],
+  "protocol.md": ["core.md", "records.md", "ticket.md", "work.md", "landing.md", "delivery.md", "dates-updates.md", "decide.md", "review.md", "telemetry.md", "reports.md", "snapshot.md", "audit.md"],
+  "writing.md": ["core.md", "ticket.md", "delivery.md", "decide.md", "notes.md"],
+  "checklist.md": ["core.md", "ticket.md", "work.md", "delivery.md", "decide.md"],
+  "review.md": ["review.md"]
+}

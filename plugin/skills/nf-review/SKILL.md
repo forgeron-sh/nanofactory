@@ -16,4 +16,4 @@ Follow `${CLAUDE_PLUGIN_ROOT}/reference/review.md` exactly. In short:
 
 Last step, after the `Review` document is written: run `nf-session` (role `reviewer`, the ticket, its pull request, the `Areas`, round 1 or 2). It posts the **Session** comment on the ticket and appends the row; it is the only thing you write besides the `Review`.
 
-Do not edit code, tests, the ticket or any status: the author does. Non-blocking findings go under "Non-blocking"; the author files them as `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` section 3 (Findings) says.
+Do not edit code, tests, the ticket or any status: the author does. Non-blocking findings go under "Non-blocking"; the author files them as `${CLAUDE_PLUGIN_ROOT}/reference/work.md` (Findings) says.

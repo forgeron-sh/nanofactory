@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Convert a terminal capture with ANSI colours into the spans of templates/proof.html.
 
-A proof page shows captures that are never edited (METHOD section 4, The end of a delivery). Converting them by
+A proof page shows captures that are never edited (proof.md, The proof). Converting them by
 hand would mean retyping them; this script does it mechanically, so the text inside <pre> is the output as it came.
 
     CLICOLOR_FORCE=1 FORCE_COLOR=1 <command> > capture.ansi 2>&1; echo "exit $?"

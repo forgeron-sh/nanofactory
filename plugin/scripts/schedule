@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tell where each active project and initiative stands against its committed date, and date the undated.
 
-Reads the planning snapshot (protocol.md, The planning snapshot) with the reader and the figures of the
+Reads the planning snapshot (snapshot.md, The planning snapshot) with the reader and the figures of the
 sibling script `velocity`: Vmax, the provisional value, the shares, the working calendar. Nothing here reads
 Linear, the network or the clock: the same snapshot gives the same lines. For each active project and each
 initiative it prints the planned-to-date on a straight line in working days, the done-to-date in planned
@@ -49,7 +49,7 @@ CANCELED = "Canceled"
 IN_PROGRESS = "In Progress"
 MAX_SPAN_DAYS = 3660
 
-# The fields this script reads beyond those of `velocity`, by object. protocol.md, The planning snapshot,
+# The fields this script reads beyond those of `velocity`, by object. snapshot.md, The planning snapshot,
 # marks each of them in its `schedule` column, with those of `velocity.READS` that this script uses
 # through it: a test compares the two.
 READS = {

@@ -1,5 +1,5 @@
 <!-- Template of the Calibration document: one document, fixed title `Calibration`, in the drive of the team NF's
-     `Planning` system project (METHOD section 3, System projects, and Planned points). It serves every team of the
+     `Planning` system project (records.md, System projects, and ticket.md, Planned points). It serves every team of the
      workspace, and it is the only record of the formula of points (decision NF-75 point 7).
      Written by planning (`nf-plan`), never by the agent that codes a ticket. Read by `nf-session`
      (the formula of the Points comment), by `nf-wrapup` (the formula version and the bias) and by `nf-health`

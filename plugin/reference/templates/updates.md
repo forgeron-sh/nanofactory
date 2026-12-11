@@ -1,4 +1,4 @@
-<!-- Templates of the updates of a project (a delivery) and of an initiative (METHOD.md section 4, "Updates and statuses").
+<!-- Templates of the updates of a project (a delivery) and of an initiative (dates-updates.md, Updates and statuses).
      Written by planning, only when something happened: no update without news, never one per ticket.
      Line 1: the event, alone, in bold. Then an empty line and what happened, in plain sentences a person reads without
      context. Then the facts, one per line, each with its label. A fact with nothing to say is left out.

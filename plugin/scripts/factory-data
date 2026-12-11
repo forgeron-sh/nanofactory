@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the versioned data of the factory's reports from a planning snapshot and from GitHub.
 
-Reads the planning snapshot (protocol.md, The planning snapshot), reuses the readers and the figures of the
+Reads the planning snapshot (snapshot.md, The planning snapshot), reuses the readers and the figures of the
 sibling scripts `velocity` and `schedule`, adds from GitHub the pull requests merged and the workflow runs
 on main per day (`gh api`, as `session-facts` does), and prints one JSON document (NF-100, which amends
 NF-92): the productivity per working day and the planning productivity, the milestones of each delivery
@@ -64,9 +64,9 @@ NOT_MEASURED = "not measured"
 # The sections of the document that hold figures: each carries its source and date in `sources`.
 SECTIONS = ("productivity", "milestones", "projects", "health", "positions", "calibration", "github")
 META = {"format", "version", "as_of", "time_zone", "sources"}
-SNAPSHOT_SOURCE = "planning snapshot (protocol.md, The planning snapshot)"
+SNAPSHOT_SOURCE = "planning snapshot (snapshot.md, The planning snapshot)"
 
-# The fields this script reads beyond those of `velocity` and `schedule`, by object. protocol.md, The
+# The fields this script reads beyond those of `velocity` and `schedule`, by object. snapshot.md, The
 # planning snapshot, lists each of them: a test compares the two. A read of anything else goes through
 # `get` and fails.
 READS = {

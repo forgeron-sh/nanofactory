@@ -1,6 +1,6 @@
 """Tests of the wrap-up (NF-97, decision NF-100): `nf-wrapup` replaces `nf-daily`, and what it writes decides nothing.
 
-They read the text agents read (the page template, the document and index templates, the skill, METHOD section 4)
+They read the text agents read (the page template, the document and index templates, the skill, reports.md)
 and check that the page reads the fields `factory-data` prints. The render in Chromium at 1280 and 400 px stays a step
 of the skill (a browser is not a dependency of CI).
 """
@@ -19,7 +19,7 @@ PAGE = TEMPLATES / "wrapup.html"
 DOCUMENT = TEMPLATES / "wrapup-document.md"
 INDEX = TEMPLATES / "wrapups.md"
 SKILL = PLUGIN / "skills" / "nf-wrapup" / "SKILL.md"
-METHOD = PLUGIN / "reference" / "METHOD.md"
+METHOD = PLUGIN / "reference" / "reports.md"
 CHANGELOG = PLUGIN / "CHANGELOG.md"
 
 # What a wrap-up never produces (NF-100): a decisions section, a cycle, a kick-off, a budget, points aimed.
@@ -142,7 +142,7 @@ class DocumentAndIndex(unittest.TestCase):
 class MethodSection(unittest.TestCase):
     def setUp(self):
         text = read(METHOD)
-        self.method = section(text, "### Milestones, productivity, the wrap-up and Health", "\n## 5. ")
+        self.method = section(text, "## Milestones, productivity, the wrap-up and Health", "\n### What is retired")
 
     def test_the_wrap_up_lists_its_sections_in_their_place(self):
         self.assertIn("what was done, by milestone; the productivity of the day in the history of working days; "

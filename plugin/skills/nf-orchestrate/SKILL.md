@@ -5,15 +5,15 @@ description: Orchestrate the tickets of the deliveries in progress through other
 
 # Orchestrate tickets
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` (sections 3, 4, 6, 10), `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` and `${CLAUDE_PLUGIN_ROOT}/reference/checklist.md` first if they are not in context. You dispatch, watch, audit and merge. You do not code a ticket yourself, and you never make an owner-only move (protocol section 6).
+Read `${CLAUDE_PLUGIN_ROOT}/reference/core.md`, `${CLAUDE_PLUGIN_ROOT}/reference/records.md`, `${CLAUDE_PLUGIN_ROOT}/reference/work.md` and `${CLAUDE_PLUGIN_ROOT}/reference/landing.md` first if they are not in context. You dispatch, watch, audit and merge. You do not code a ticket yourself, and you never make an owner-only move (core.md, Owner-only moves).
 
 ## Each cycle
 
 1. **Audit.** Run `nf-audit` on the team. Apply the fixes it may make alone; a drift it only reports goes into the digest, and a ticket it concerns does not run until it is fixed.
 2. **Main is green.** Read the CI of the default branch's last commit (`gh api`). If it is red, the next ticket is the one that makes it green: make it ready (`nf-next`) and run it alone before anything else. A landing merged since the last cycle is the first suspect: say so in the digest.
-3. **Take stock.** The `Foundation` and `Feature` projects `In Progress`, each with its branch `delivery/...` and its delivery pull request (draft or not); their tickets by status, the landing tickets apart; the one-shot fixes without a project (`METHOD.md` section 3); and the ticket branches on `origin` (METHOD section 2): a branch means the ticket is taken.
+3. **Take stock.** The `Foundation` and `Feature` projects `In Progress`, each with its branch `delivery/...` and its delivery pull request (draft or not); their tickets by status, the landing tickets apart; the one-shot fixes without a project (`ticket.md`, Ticket, points and sub-issues); and the ticket branches on `origin` (setup.md, Where things are): a branch means the ticket is taken.
 4. **Fill the queue.** If fewer tickets are `Todo` than you can run, make the next ones ready with `nf-next`.
-5. **Choose what runs now.** Among tickets `Todo` whose *blocked by* are all closed (`Landing` or `Done`) and that have no branch yet, and tickets `Problem` whose last comment is **Handed over** (they resume), take those whose `Scope` and `Areas` clearly concern other parts of the code than the running tickets **of the same delivery**; tickets of different deliveries run side by side whatever their scopes, each on its delivery's branch (METHOD section 10). In doubt inside a delivery, one after the other. Landing tickets are not chosen here: step 10. Write in the digest why you ran two tickets side by side when it was a judgement call.
+5. **Choose what runs now.** Among tickets `Todo` whose *blocked by* are all closed (`Landing` or `Done`) and that have no branch yet, and tickets `Problem` whose last comment is **Handed over** (they resume), take those whose `Scope` and `Areas` clearly concern other parts of the code than the running tickets **of the same delivery**; tickets of different deliveries run side by side whatever their scopes, each on its delivery's branch (landing.md, Orchestration, delivery branches and landing). In doubt inside a delivery, one after the other. Landing tickets are not chosen here: step 10. Write in the digest why you ran two tickets side by side when it was a judgement call.
 6. **Launch.** One agent per ticket, each in its own worktree, with this prompt: the ticket identifier, the workspace, "use the skill nf-run and follow the protocol it names", the branch name, its base (the delivery's branch, or the default branch for a standalone ticket), and the budget left. The agent claims by pushing its branch, or resumes it; if it reports the branch existed for a ticket it was to claim, drop it from this cycle. Launching a ticket again after a **Handed over** is normal.
 7. **Reviews.** When a ticket goes `In Review`, launch a fresh sub-agent with the skill `nf-review`, the ticket and the pull request. Never the agent that wrote the code.
 8. **Collect.** For each agent that ends, read the ticket: status, last comment, and the telemetry of its **Done** (`Not verified`, `Outside the scope`, `New tickets`, `Time`, `Cause`). A finished agent whose ticket does not say so is a drift: run `nf-audit` on it.
@@ -26,7 +26,7 @@ Stop when the deliveries you run have landed, when nothing can run without the o
 
 ## The merge rule
 
-You merge only into a delivery branch, and a standalone ticket into the default branch (METHOD section 10, The merge rules). You may merge a ticket's pull request alone when all hold:
+You merge only into a delivery branch, and a standalone ticket into the default branch (landing.md, The merge rules). You may merge a ticket's pull request alone when all hold:
 
 - the ticket is `afk`;
 - it has no review label;

@@ -1,4 +1,4 @@
-<!-- Template of the team's index of research: one document of the team, with the fixed title "Research" (METHOD section 5).
+<!-- Template of the team's index of research: one document of the team, with the fixed title "Research" (decide.md, Research: studies, spikes and benches).
      Planning adds a line when a delivery that produced research ends, in the same step as its Delivery summary.
      One line per project, never one per spike: the project's Delivery summary lists its spikes and benches.
      The research documents themselves live in their project's drive. -->

@@ -1,6 +1,6 @@
 # The Nanofactory plugin
 
-The method as a Claude Code plugin: the skills `nf-*` and the files they read in `reference/` (the method, the protocol, the review, the checklist, the templates, the migrations). A repository that uses it keeps one section of its `AGENTS.md`, nothing else.
+The method as a Claude Code plugin: the skills `nf-*` and the files they read in `reference/` (`METHOD.md` and its map of the files, `core.md` and the topic files, the templates, the migrations). A repository that uses it keeps one section of its `AGENTS.md`, nothing else.
 
 ## In a repository
 
@@ -11,7 +11,7 @@ claude plugin marketplace add forgeronsh/nanofactory
 claude plugin install nanofactory@nanofactory
 ```
 
-Skills are then `/nanofactory:nf-setup`, `/nanofactory:nf-run` and so on. `nf-setup` writes the section of `AGENTS.md` (METHOD section 2).
+Skills are then `/nanofactory:nf-setup`, `/nanofactory:nf-run` and so on. `nf-setup` writes the section of `AGENTS.md` (setup.md, Where things are).
 
 To offer the plugin to everyone who opens the repository, `.claude/settings.json` may declare it. Claude Code reads these keys only in a folder the person trusts, and each person still installs the plugin once:
 

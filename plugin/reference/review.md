@@ -1,14 +1,20 @@
 # The targeted review
 
+## The targeted review
+
+A second, fresh session reviews the ticket only when it carries a review label:
+
+The procedure is in `review.md`: one pass aimed at the riskiest invariant the ticket names; a finding blocks only with a test that fails on the reviewed commit, and a defect in the ticket's own work blocks as `review.md` says (`work.md`, Findings); one second round of fixes; then a human decides. Without a trigger there is no review: CI, the checklist and the audit are enough.
+
 Part of the `nanofactory` Claude Code plugin; the paths in this file are relative to its folder, the plugin's `reference/`.
 
 A targeted review exists because, in the repositories this method comes from, an independent reviewer found defects that the author's own tests did not: a path that escaped its directory, a token printed in a diagnostic, a wrong cache key, files deleted before a cache miss. It also exists in a narrow form because open-ended adversarial reviews, without a stopping rule, cost more session time than the code itself: in Minifactory, four of eight blocking findings did not deserve a round of their own and cost four of the five extra rounds, each one a new crafted variant of a finding already made.
 
 ## When
 
-Only when the ticket carries at least one review label (`review:fs`, `review:secrets`, `review:input`, `review:concurrency`, `review:contract`, `review:data`, `review:merge`; see `METHOD.md` section 7). The agent that works the ticket may add a trigger it discovers, with a **Progress** comment that says why; it may not remove one.
+Only when the ticket carries at least one review label (`review:fs`, `review:secrets`, `review:input`, `review:concurrency`, `review:contract`, `review:data`, `review:merge`; see `ticket.md`, Review triggers). The agent that works the ticket may add a trigger it discovers, with a **Progress** comment that says why; it may not remove one.
 
-A landing with `review:merge` (`METHOD.md` section 10, The landing) is reviewed under every rule of this file: its riskiest invariant is that the merged result keeps the acceptance of both deliveries; its blocking findings need a failing test from a realistic actor, verified once more, naming their class; its second round is reviewed by a fresh session.
+A landing with `review:merge` (`landing.md`, The landing) is reviewed under every rule of this file: its riskiest invariant is that the merged result keeps the acceptance of both deliveries; its blocking findings need a failing test from a realistic actor, verified once more, naming their class; its second round is reviewed by a fresh session.
 
 ## Who
 
@@ -34,7 +40,7 @@ A finding blocks only with a test that fails on the reviewed commit: an input or
 
 The input must come from a realistic actor: say in one sentence who produces it and through what path. Normal use (the documented interface, a crash, a concurrent run, a supported tool version) and plausible misuse (a hand-edited file, a typo, an allowed configuration value) can block. A crafted input (an object built byte by byte, a caller written to defeat its own gate) blocks only when the ticket's invariant names that adversary, or when it crosses a trust boundary to a dangerous operation (a command run, a path escape, a secret shown).
 
-A defect in the ticket's own work (`METHOD.md` section 3, Findings) is blocking when its fix fits in the ticket's remaining budget. When it does not fit, it is still blocking if it breaks the riskiest invariant; otherwise it goes under "Non-blocking" and becomes a ticket. A non-blocking finding is filed by the author as `METHOD.md` section 3, Findings, says, if it is worth keeping.
+A defect in the ticket's own work (`work.md`, Findings) is blocking when its fix fits in the ticket's remaining budget. When it does not fit, it is still blocking if it breaks the riskiest invariant; otherwise it goes under "Non-blocking" and becomes a ticket. A non-blocking finding is filed by the author as `work.md`, Findings, says, if it is worth keeping.
 
 Each blocking finding names the class, not the instance: when one input fails, list its siblings that the ticket puts in scope (other folders, kinds, paths, callers, states), and ask for a test of each. A finding that tests only the input found sends the second round to its neighbour. One finding per cause: two symptoms with one cause are one finding. More than three blocking findings is a sign that a non-blocking one was promoted: check each against this section again. A cheap fix does not make a finding blocking.
 

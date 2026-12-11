@@ -114,10 +114,10 @@ One exception: under the owner's **Design delegated** comment on a project, the 
 
 1. **Plan** (`nf-plan`). Keep the plan true: the deliveries the owner started (`delivery.md`, Initiative, pitch and delivery). Shape a pitch when a delivery needs one. Sort `Triage`. When a delivery has landed, read the **Done** comments of its tickets and of the one-shot fixes closed since the last delivery landed.
 2. **Make the next tickets ready** (`nf-next`): `ticket.md`, Ticket, points and sub-issues, and A. Before a ticket is `Todo`.
-3. **Claim** (`nf-run`): `work.md`, Events and their writes. Open the draft pull request, with its final title, in the same minute as the branch is pushed.
+3. **Claim** (`nf-run`): `events.md`, Events and their writes. Open the draft pull request, with its final title, in the same minute as the branch is pushed.
 4. **Work** (`nf-run`). Push a commit at each step that has a result: the tests, written and failing; the code that makes them pass; each fix of a review round; the base branch merged in. Past the `Budget`, stop: **Handed over**, `Problem`.
 5. **Review, only if a trigger applies** (`nf-review`): `review.md`.
-6. **Close** (`nf-run`): `work.md`, B. Before a ticket is closed (`Landing`), and Events and their writes; then the merge (`landing.md`, The merge rules).
+6. **Close** (`nf-run`): `work.md`, B. Before a ticket is closed (`Landing`), and `events.md`, Events and their writes; then the merge (`landing.md`, The merge rules).
 7. **Land** (`nf-land`): `landing.md`, The landing, and Landing a ticket.
 
 ## What Nanofactory leaves out, on purpose
@@ -132,7 +132,7 @@ One exception: under the owner's **Design delegated** comment on a project, the 
 
 Only the agents and the owner update Linear; there is no integration with GitHub. This protocol binds every agent that touches a ticket, a decision or the plan. A skipped step is a defect, like a failing test.
 
-1. **Write before you go on.** Write each event of `work.md`, Events and their writes, to Linear in the step it happens, before the next action, never "at the end".
+1. **Write before you go on.** Write each event of `events.md`, Events and their writes, to Linear in the step it happens, before the next action, never "at the end".
 2. **Read back.** After each write, read the record again (`get_issue`, `list_comments`, or the document) and check its status, labels, relations and text. Fix a difference at once, or stop (When Linear cannot be written).
 3. **Append, never rewrite.** Never edit or delete a comment. A ticket's description is its contract: only the owner edits it while the ticket is `In Progress`, `In Review`, `Human` or `Problem` (Owner-only moves). Never edit an accepted decision.
 4. **Written for a person.** The owner reads a comment first: it opens with what happened in one sentence, then gives its evidence (a commit, a command and its outcome, a link). A ticket has two to five comments: **Started**, perhaps one or two **Progress**, **Done**; not one per command.

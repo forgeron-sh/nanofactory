@@ -11,7 +11,7 @@ The figures of the report are measured by `${CLAUDE_PLUGIN_ROOT}/scripts/session
 
 ## 1. Measure
 
-Read the two parts of `telemetry.md` titled The session report: the one inside Telemetry: the end of the Done comment, and the section.
+Read `telemetry.md`, The session report.
 
 Run the script twice with the same arguments, once per format, and keep both outputs (they carry the same fingerprint):
 

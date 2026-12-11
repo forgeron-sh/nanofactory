@@ -41,7 +41,7 @@ Decision NF-100 (reports.md, Milestones, productivity, the wrap-up and Health). 
 
 ### The wrap-up and Health
 
-A wrap-up writes what `work.md`, Events and their writes says and decides nothing: it sets no due date, moves no milestone, and records no plan to compare with. Its window is the working day, from midnight to now in the team's time zone; a day with no wrap-up is not caught up (rule Y2). `nf-health` writes no Linear record.
+A wrap-up writes what `events.md`, Events and their writes says and decides nothing: it sets no due date, moves no milestone, and records no plan to compare with. Its window is the working day, from midnight to now in the team's time zone; a day with no wrap-up is not caught up (rule Y2). `nf-health` writes no Linear record.
 
 ### What is retired
 

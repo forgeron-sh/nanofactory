@@ -40,7 +40,7 @@ Read `landing.md`, Two tiers of checks, and, when a failure needs a new ticket (
 
 ## Review, only with review:merge
 
-Comment **Progress** saying the review is asked, set `In Review`, and ask for a fresh `nf-review` on the landing ticket and the delivery pull request (read `review.md` whole at this step): its riskiest invariant is that the merged result keeps the acceptance of both deliveries. The review follows `${CLAUDE_PLUGIN_ROOT}/reference/review.md` like every targeted review (NF-112): realistic actor, verified findings, the class named, the second round by a fresh session. Fix its blocking findings in one second round at most. A reviewed landing is merged by the owner: comment **Blocked** asking for the merge, status `Human`, and resume after it with **Resumed**.
+Comment **Progress** saying the review is asked, set `In Review`, and ask for a fresh `nf-review` on the landing ticket and the delivery pull request (read `review.md` whole at this step): its riskiest invariant is that the merged result keeps the acceptance of both deliveries. The review follows `${CLAUDE_PLUGIN_ROOT}/reference/reviewer.md` like every targeted review (NF-112): realistic actor, verified findings, the class named, the second round by a fresh session. Fix its blocking findings in one second round at most. A reviewed landing is merged by the owner: comment **Blocked** asking for the merge, status `Human`, and resume after it with **Resumed**.
 
 ## Merge the delivery
 

@@ -1,10 +1,10 @@
 <!-- Template of a ticket: an issue of kind Defect, Risk, Debt, Task, Request or Question, with a priority or none.
      Found while working another ticket: status Triage, "related to" it, no project; Details may wait until it is made ready.
      Todo, ready to be worked, only when its acceptance and the Budget and Scope of Details are written and it fits one pull request.
-     Native: project (the delivery), Mode label (afk | hitl), review labels (review:fs ...), "blocked by" the tickets it waits for, due date (set when it goes Todo, METHOD section 3, Dates),
-     Planned points of a work ticket (Task, Defect, Debt): the Estimate field, set by planning when it goes Todo, never by the coder, by analogy with an anchor of the `Calibration` document; the `Points` line of Details names the anchor. 21 means split (METHOD section 3, Planned points).
+     Native: project (the delivery), Mode label (afk | hitl), review labels (review:fs ...), "blocked by" the tickets it waits for, due date (set when it goes Todo, dates-updates.md, Dates),
+     Planned points of a work ticket (Task, Defect, Debt): the Estimate field, set by planning when it goes Todo, never by the coder, by analogy with an anchor of the `Calibration` document; the `Points` line of Details names the anchor. 21 means split (ticket.md, Planned points).
      "related to" the ticket or decision it comes from. A Question that stops a ticket "blocks" it.
-     Nobody edits this description while the ticket is worked. How to write and size it: reference/writing.md section 2.
+     Nobody edits this description while the ticket is worked. How to write and size it: reference/ticket.md, Writing it.
      The title states what will be true, in a short sentence. -->
 ## What
 

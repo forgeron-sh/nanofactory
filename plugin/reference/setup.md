@@ -14,9 +14,9 @@ The work of this repository lives in Linear with the Nanofactory method, from th
 - Use the plugin's skills: `nf-run` to work a ticket, `nf-next`, `nf-plan`, `nf-decide`, `nf-bench`, `nf-review`, `nf-orchestrate`, `nf-audit`, `nf-setup`. Without the plugin, read `plugin/reference/METHOD.md` of `forgeronsh/nanofactory` before any work.
 ```
 
-The repository's check is the one its `AGENTS.md` names before a push; its light check, when `AGENTS.md` names one beside it (as `check:push` beside `check`), is the light tier of section 10, and a repository that names only one check runs it in both tiers.
+The repository's check is the one its `AGENTS.md` names before a push; its light check, when `AGENTS.md` names one beside it (as `check:push` beside `check`), is the light tier of `landing.md`, Orchestration, delivery branches and landing, and a repository that names only one check runs it in both tiers.
 
-A repository that needs something else says so in a document of its team titled `Configuration`, in plain text, one fact per line; skills read it when it exists. `Configuration` also says where proof pages are published and in which language they are written (section 4, The proof), in two lines: `Proof pages: <where, and who shares them>` and `Proof pages language: <the owner's language>`. Nothing else of the method is in the repository: no copy of the skills or the reference, no script.
+A repository that needs something else says so in a document of its team titled `Configuration`, in plain text, one fact per line; skills read it when it exists. `Configuration` also says where proof pages are published and in which language they are written (`proof.md`, The proof), in two lines: `Proof pages: <where, and who shares them>` and `Proof pages language: <the owner's language>`. Nothing else of the method is in the repository: no copy of the skills or the reference, no script.
 
 ## The checks
 
@@ -56,4 +56,4 @@ Each view carries a description, which tells a person who opens it what it answe
 | *Landing* | Tickets closed whose work is not yet on main with its records true. A ticket of a delivery waits here for its delivery's landing; a standalone ticket is landed by nf-land within a working day of its merge. |
 | *Product roadmap* | The deliveries planned, active and completed on a timeline, grouped by initiative, with progress, health, start and target dates; drafts and canceled ones are left out. Each carries its type: Foundation, Feature or Study. |
 
-A ticket *At risk* is not a drift: it says where to look. A ticket past its due date is started, cut or re-dated in writing (section 3, Dates); a session that died leaves its ticket `In Progress` and untouched; a finding that rots in `Triage` shows in the view *Triage* and is reported by `nf-audit` (Q1).
+A ticket *At risk* is not a drift: it says where to look. A ticket past its due date is started, cut or re-dated in writing (`dates-updates.md`, Dates); a session that died leaves its ticket `In Progress` and untouched; a finding that rots in `Triage` shows in the view *Triage* and is reported by `nf-audit` (Q1).

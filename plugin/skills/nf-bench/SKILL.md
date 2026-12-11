@@ -5,7 +5,7 @@ description: Run a bench, a measured choice between options, recorded in Linear 
 
 # Run a bench
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` section 5 and `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team; the bench branch is `bench/<ID>-<slug>` unless the team's `Configuration` document says otherwise (METHOD section 2).
+Read `${CLAUDE_PLUGIN_ROOT}/reference/decide.md` (Research: studies, spikes and benches), `${CLAUDE_PLUGIN_ROOT}/reference/core.md` and `${CLAUDE_PLUGIN_ROOT}/reference/records.md` first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team; the bench branch is `bench/<ID>-<slug>` unless the team's `Configuration` document says otherwise (setup.md, Where things are).
 
 1. **Frame.** An issue of kind `Bench`, description from `${CLAUDE_PLUGIN_ROOT}/reference/templates/bench.md`: the problem, who asked and for what, the constraints taken from accepted decisions and the `Architecture` document, the criteria weighted `must`, `high`, `low`, a timebox. Status `In Progress`.
 2. **Research.** List candidates. Drop those that break a constraint, with the reason. What is learnt and worth keeping becomes `Research:` documents (`nf-decide`), never files in the repository (METHOD principle 10).

@@ -1,6 +1,6 @@
 """Tests of the wrap-up (NF-97, decision NF-100): `nf-wrapup` replaces `nf-daily`, and what it writes decides nothing.
 
-They read the text agents read (the page template, the document and index templates, the skill, METHOD section 4)
+They read the text agents read (the page template, the document and index templates, the skill, reports.md)
 and check that the page reads the fields `factory-data` prints. The render in Chromium at 1280 and 400 px stays a step
 of the skill (a browser is not a dependency of CI).
 """

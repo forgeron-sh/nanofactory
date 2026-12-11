@@ -5,7 +5,7 @@ description: End an agent session with its measured report (Nanofactory method) 
 
 # Report the session
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` section 8 (The session report) and `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` (the **Session** comment, and the Sessions document) first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team. Every Linear call names that workspace.
+Read `${CLAUDE_PLUGIN_ROOT}/reference/telemetry.md` (The session report) and `${CLAUDE_PLUGIN_ROOT}/reference/records.md` (the **Session** comment, and the Sessions document) first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team. Every Linear call names that workspace.
 
 The figures of the report are measured by `${CLAUDE_PLUGIN_ROOT}/scripts/session-facts`, from the transcript and GitHub. You write none of them, correct none, and add none: the only text of yours is the Brief line. The report is the last thing you do, after the final status of the ticket is set: it never changes a status, a ticket or a pull request.
 
@@ -33,7 +33,7 @@ On the ticket (the one named by `--ticket`), a comment whose first line is the k
 
 ## 4. Append the row
 
-1. The project: in `list_projects` for the team, the project `Sessions` (label `system`). If it is missing, create it: name `Sessions`, label `system`, no start date, no target date, no issue, a one-line summary (METHOD section 3, System projects). Never a second one. If the label `system` does not exist, stop and say so: that is `nf-setup`.
+1. The project: in `list_projects` for the team, the project `Sessions` (label `system`). If it is missing, create it: name `Sessions`, label `system`, no start date, no target date, no issue, a one-line summary (records.md, System projects). Never a second one. If the label `system` does not exist, stop and say so: that is `nf-setup`.
 2. The document: in the project's drive (`list_documents` with the project), the one titled `Sessions · YYYY-MM-DD`, the day of the session's start in UTC, the first cell of the row. If it is missing, create it from `${CLAUDE_PLUGIN_ROOT}/reference/templates/sessions.md` (without its opening HTML comment, the date filled in).
 3. Append the row: read the document, then `save_document` with `patch` that **appends** the row line after the last line of the table (`append`, or `insert_after` anchored on the last row or on the table's separator line). Never rewrite the table, never send the whole content: agents run in parallel, and a rewrite loses the rows of the others. Read the document back and check that your row is there, once; if the patch could not be applied because the document moved, read it again and patch again.
 
@@ -45,7 +45,7 @@ Only when this session closed its ticket: the ticket is `Landing` or `Done` (rea
 
 Read, with every Linear call naming the workspace:
 
-1. **The rows of the ticket**: in the `Sessions · YYYY-MM-DD` documents of the `Sessions` project (METHOD section 8), every row whose `Ticket` cell is this ticket, the one you just appended included, from each day the ticket's sessions started (the days of the **Session** comments on the ticket). Copy the table lines of the coder and reviewer rows, unchanged, into a file in your scratch directory, under the header of the day's document. Planner rows are ignored by the script.
+1. **The rows of the ticket**: in the `Sessions · YYYY-MM-DD` documents of the `Sessions` project (telemetry.md, The session report), every row whose `Ticket` cell is this ticket, the one you just appended included, from each day the ticket's sessions started (the days of the **Session** comments on the ticket). Copy the table lines of the coder and reviewer rows, unchanged, into a file in your scratch directory, under the header of the day's document. Planner rows are ignored by the script.
 2. **The review rounds**: the highest `Round` in the details of the ticket's `Review` document (`Round: 2` after a second round), or 1 when the ticket has no `Review` document. `--rounds` is the rounds held, the first included.
 3. **The current formula**: the newest `Version vN` section of the `Calibration` document of the `Planning` system project of team NF, whose fenced JSON block you copy unchanged into a file. If the workspace has no `Planning` project or no `Calibration`, post nothing and say so in the Output line.
 4. **The planned points**: the ticket's Estimate field.

@@ -5,15 +5,15 @@ description: Frame, run and close a spike in Linear (Nanofactory method) - one q
 
 # Run a spike
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` section 5 and `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team; the spike branch is `spike/<ID>-<slug>` unless the team's `Configuration` document says otherwise (METHOD section 2).
+Read `${CLAUDE_PLUGIN_ROOT}/reference/decide.md` (Research: studies, spikes and benches), `${CLAUDE_PLUGIN_ROOT}/reference/core.md` and `${CLAUDE_PLUGIN_ROOT}/reference/records.md` first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team; the spike branch is `spike/<ID>-<slug>` unless the team's `Configuration` document says otherwise (setup.md, Where things are).
 
 A spike that chooses between options is a bench (`nf-bench`). A question answered by reading alone is a `Research:` document (`nf-decide`).
 
 ## 1. Frame
 
 1. Search the team's issues of kind `Spike` and `Bench`, its `Research` index and the `Research:` documents it leads to, for the same question; build on what exists rather than repeat it.
-2. An issue of kind `Spike`, titled with its question and a question mark (`${CLAUDE_PLUGIN_ROOT}/reference/writing.md` section 4), description from `${CLAUDE_PLUGIN_ROOT}/reference/templates/spike.md`: one question, the hypothesis, the baseline, the criteria (gates and measures with thresholds), the protocol, the `Type` and the `Budget`. It belongs to a delivery of the team, usually the `Study` of the initiative it serves, or the `Design` milestone of a `Feature` delivery whose design it settles (`METHOD.md` section 3, The design gate: a `concept` spike for each visible interface the delivery adds or changes, such as a command with its flags and output); *related to* what it feeds.
-3. Lint it with checklist C of `${CLAUDE_PLUGIN_ROOT}/reference/checklist.md`. In `afk` mode, set `Todo`. In `hitl` mode, set `Human` and ask the owner to approve the criteria; set `Todo` once they have.
+2. An issue of kind `Spike`, titled with its question and a question mark (`${CLAUDE_PLUGIN_ROOT}/reference/decide.md`, The spike), description from `${CLAUDE_PLUGIN_ROOT}/reference/templates/spike.md`: one question, the hypothesis, the baseline, the criteria (gates and measures with thresholds), the protocol, the `Type` and the `Budget`. It belongs to a delivery of the team, usually the `Study` of the initiative it serves, or the `Design` milestone of a `Feature` delivery whose design it settles (`design-gate.md`, The design gate: a `concept` spike for each visible interface the delivery adds or changes, such as a command with its flags and output); *related to* what it feeds.
+3. Lint it with checklist C of `${CLAUDE_PLUGIN_ROOT}/reference/decide.md`. In `afk` mode, set `Todo`. In `hitl` mode, set `Human` and ask the owner to approve the criteria; set `Todo` once they have.
 
 ## 2. Run
 

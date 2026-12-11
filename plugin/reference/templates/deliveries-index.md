@@ -1,5 +1,5 @@
 <!-- Template of the team's index of what was delivered: one document of the team, with the fixed title
-     "Deliveries" (METHOD section 2, Drives), beside Product, Architecture and Research (NF-61).
+     "Deliveries" (records.md, Drives), beside Product, Architecture and Research (NF-61).
      Planning adds a line when a delivery or an initiative is completed, in the same step as its summary.
      One line per completed delivery and initiative, newest first. Nothing else: the record is the summary. -->
 ## Delivered

@@ -11,6 +11,11 @@ in the new files as many times as in the old ones (once, unless the old text alr
 missing, more is duplicated, and an occurrence in a new file outside the old file's targets is misplaced.
 Text of the new files that is no unit of the old text (a new heading, a map line) is ignored.
 
+A unit is compared with its addresses masked: a reference to a file of the reference, to a section by number or
+to a heading of the old or the new files (`protocol.md` section 5; METHOD section 3, Dates; (section 10);
+`work.md`, Findings) counts as one token, and so do several in a row. Repointing a reference to the file and
+heading its text moved to (NF-124) leaves the unit the same; any other change to its words does not.
+
 The mapping is a JSON object, paths relative to the old and the new folder:
   {"METHOD.md": ["METHOD.md", "core.md", "work.md"], "protocol.md": ["records.md", "telemetry.md"]}
 Without --map, each old file maps to itself (the identity, which must pass on an unchanged tree).
@@ -44,6 +49,67 @@ QUOTE = re.compile(r"^\s*>\s?")
 # A sentence ends with . ! or ?, maybe closed by a bracket or a quote, before a space and a capital, a mark or
 # a bracket that starts the next one.
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z`*(\[\"“_])|(?<=[.!?][)\"”’*])\s+(?=[A-Z`*(\[\"“_])")
+
+
+RUN_IN = re.compile(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)?\*\*([^*]+?)\*\*")
+NUMBERED = re.compile(r"^(?:\d+|[A-Z])(?:\.|\s)\s*")
+SECTIONS = r"sections?\s+(?:\d+|[A-Z])\b(?:(?:,\s*|,?\s+and\s+)\d+\b)*"
+TOKEN = "\u00a7"
+
+
+def anchors(texts):
+    """The headings and bold run-in labels of the texts, lower case, with and without their number."""
+    found = set()
+    for text in texts:
+        for line in text.splitlines():
+            heading = re.match(r"^#{1,6}\s+(.*?)\s*#*\s*$", line)
+            label = heading.group(1) if heading else (RUN_IN.match(line).group(1) if RUN_IN.match(line) else None)
+            if label:
+                label = " ".join(re.sub(r"[`*_]", "", label).split()).rstrip(".:").lower()
+                found.update({label, NUMBERED.sub("", label), label.split(":", 1)[0].strip()})
+    return sorted((a for a in found if a), key=len, reverse=True)
+
+
+def masker(stems, known):
+    """A function that masks the addresses of a unit's text, for the files named by stems and the anchors
+    known."""
+    names = "|".join(sorted(stems, key=len, reverse=True))
+    file_md = rf"`?(?:\$\{{CLAUDE_PLUGIN_ROOT\}}/)?(?:reference/)?(?:{names})\.md`?"
+    file_bare = rf"`?(?:{names})`?(?=,?\s+sections?\s)"
+    link = r"(?<=\])\((?:[\w./-]+\.md)?#[\w-]+\)"  # [Sources](#sources), [Sources](notes.md#sources)
+    address = re.compile(rf"(?:(?:{file_md}|{file_bare})(?:,?\s+{SECTIONS})?|(?<![\w.`/-]){SECTIONS}|{link})")
+    run = re.compile(rf"{TOKEN}(?:(?:,\s*|\s+)(?:and\s+)?{TOKEN})+")
+
+    def mask(text):
+        out, at = [], 0
+        for found in address.finditer(text):
+            if found.start() < at:
+                continue
+            out.append(text[at:found.start()])
+            at = found.end()
+            rest = text[at:]
+            comma = re.match(r",\s+", rest)
+            if comma and not address.match(rest, comma.end()):  # an anchor, not the next address
+                after = " ".join(re.sub(r"[`*_]", "", rest[comma.end():comma.end() + 200]).split()).lower()
+                for anchor in known:
+                    if after.startswith(anchor) and not after[len(anchor):len(anchor) + 1].isalnum():
+                        # Consume the anchor in the original text: as many characters as it spans there.
+                        consumed, seen = comma.end(), 0
+                        while seen < len(anchor) and consumed < len(rest):
+                            if rest[consumed] not in "`*_" and not (rest[consumed].isspace() and
+                                                                    rest[consumed - 1].isspace()):
+                                seen += 1
+                            consumed += 1
+                        at += consumed
+                        break
+            numbered = re.match(r",?\s+rules?\s+\d+\b", text[at:])  # (section 1, rule 9): the rule moved too
+            if numbered:
+                at += numbered.end()
+            out.append(TOKEN)
+        out.append(text[at:])
+        return run.sub(TOKEN, "".join(out))
+
+    return mask
 
 
 def fail(message):
@@ -204,19 +270,25 @@ def main():
         except OSError as error:
             fail(f"cannot read the new file {name}: {error.strerror}")
 
-    # Every occurrence of a unit's text, in the old and in the new files.
+    # Every occurrence of a unit's text, its addresses masked, in the old and in the new files.
+    stems = {Path(n).stem for n in list(mapping) + new_names} | {p.stem for p in new_dir.glob("*.md")}
+    mask = masker(stems, anchors([read_old(n, old_dir, args.old_ref) for n in mapping]
+                                 + [(new_dir / n).read_text(encoding="utf-8") for n in new_names]))
     in_old, in_new = defaultdict(list), defaultdict(list)
+    shown = {}
     for name, found in old.items():
         for line, kind, text in found:
-            in_old[text].append((name, line, kind))
+            in_old[mask(text)].append((name, line, kind))
+            shown.setdefault(mask(text), text)
     for name, found in new.items():
         for line, _, text in found:
-            if text in in_old:
-                in_new[text].append((name, line))
+            if mask(text) in in_old:
+                in_new[mask(text)].append((name, line))
 
     problems = []
-    for text, places in in_old.items():
-        where = in_new.get(text, [])
+    for key, places in in_old.items():
+        text = shown[key]
+        where = in_new.get(key, [])
         name, line, kind = places[0]
         if len(where) < len(places):
             problems.append(f"missing: {name}:{line} {kind}, {len(places)} in the old text, {len(where)} in the "

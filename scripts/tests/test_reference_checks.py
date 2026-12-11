@@ -1,7 +1,8 @@
-"""Tests of scripts/reference-inventory and scripts/reference-links (NF-122), on synthetic reference files.
+"""Tests of scripts/reference-inventory and scripts/reference-links (NF-122, NF-124), on synthetic reference files.
 
 Each test writes its old and new files, or its reference and the files that point to it, into a temporary folder
-and runs the script. One test runs each script on the real tree: the inventory with the identity mapping must pass.
+and runs the script. Two tests run on the real tree: the inventory with the mapping of the move, and the links
+with no dead reference; one runs scripts/lint on a copy with a dead reference.
 """
 
 import json
@@ -179,6 +180,66 @@ class Links(unittest.TestCase):
         done = self.check("As `METHOD.md`, The landing, says.\n")
         self.assertEqual(done.returncode, 1)
         self.assertIn("METHOD.md has no heading The landing", done.stdout)
+
+    def test_a_file_name_without_md_is_checked(self):
+        done = self.check("As METHOD section 10 says, and protocol section 2.\n")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("METHOD section 10: METHOD.md has no section 10", done.stdout)
+        self.assertIn("protocol section 2: no file protocol.md in the reference", done.stdout)
+
+    def test_every_number_of_a_plural_reference_is_checked(self):
+        done = self.check("Read `METHOD.md` sections 3, 4 and 10.\n")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("METHOD.md has no section 10", done.stdout)
+
+    def test_a_bare_section_names_its_own_file(self):
+        (self.reference / "work.md").write_text(
+            "# Work\n\n## 1. Rules\n\nAs section 1, Rules, says; and (section 2).\n", encoding="utf-8")
+        done = self.check("As (section 3, Dates) says.\n")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("work.md:5: section 2: this file has no section 2", done.stdout)
+        self.assertIn("SKILL.md:1: section 3, Dates: this file has no section 3", done.stdout)
+        self.assertNotIn("section 1, Rules", done.stdout)
+
+    def test_a_heading_with_commas_passes_and_a_part_of_it_fails(self):
+        (self.reference / "landing.md").write_text(
+            "# Landing\n\n## Orchestration, delivery branches and landing\n", encoding="utf-8")
+        done = self.check("As `landing.md`, Orchestration, delivery branches and landing, says.\n")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        done = self.check("As `landing.md`, Orchestration, says.\n")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("landing.md has no heading Orchestration", done.stdout)
+
+    def test_the_changelog_and_the_migrations_are_not_scanned(self):
+        (self.plugin / "CHANGELOG.md").write_text("Moved from `writing.md` section 2.\n", encoding="utf-8")
+        (self.reference / "migrations.md").write_text("As METHOD section 10 said.\n", encoding="utf-8")
+        done = self.check("Nothing.\n")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+    def test_the_current_tree_has_no_dead_reference(self):
+        done = run(LINKS)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+
+class Lint(unittest.TestCase):
+    def test_lint_fails_on_a_dead_reference_before_anything_else(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scripts").mkdir()
+            for name in ("lint", "reference-links"):
+                target = root / "scripts" / name
+                target.write_text((ROOT / "scripts" / name).read_text(encoding="utf-8"), encoding="utf-8")
+                target.chmod(0o755)
+            (root / "plugin" / "reference").mkdir(parents=True)
+            (root / "plugin" / "reference" / "core.md").write_text(REFERENCE, encoding="utf-8")
+            skill = root / "plugin" / "skills" / "nf-run" / "SKILL.md"
+            skill.parent.mkdir(parents=True)
+            skill.write_text("Read `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` first.\n", encoding="utf-8")
+            done = subprocess.run(["sh", str(root / "scripts" / "lint")], capture_output=True, text=True,
+                                  check=False)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("no file protocol.md in the reference", done.stdout)
+        self.assertNotIn("lint: ok", done.stdout)
 
 
 if __name__ == "__main__":

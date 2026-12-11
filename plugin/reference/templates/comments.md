@@ -1,4 +1,4 @@
-<!-- Templates of an agent's comments (protocol.md section 2). Copy the shape of the kind you write, not the example values.
+<!-- Templates of an agent's comments (records.md, Comments). Copy the shape of the kind you write, not the example values.
      Line 1: the kind, alone, in bold. Then an empty line and what happened, in plain sentences a person reads without
      context. Then the facts, one per line, each with its label, in the order shown. A fact with nothing to say is left out:
      no "none" lines, except where marked. Write the plain form: the service escapes it (protocol rule 9).

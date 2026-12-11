@@ -5,11 +5,11 @@
      Its type is its project label in the group Delivery: Foundation, Feature (the default) or Study. A Study's exit criteria
      are its questions, one per spike or bench.
      Its name states its outcome and carries no version: the version is chosen at release. Its order among the team's
-     deliveries is its project priority. How it is written and sized: writing.md section 5; checklist D before Planned.
-     The last exit criterion is always its Updates line (METHOD section 3): what the delivery will update in Product
+     deliveries is its project priority. How it is written and sized: delivery.md, The delivery; checklist D before Planned.
+     The last exit criterion is always its Updates line (delta.md, Product, architecture and the delta): what the delivery will update in Product
      (features and their proofs, glossary terms) and in Architecture (sections), or "none". It comes from the pitch's
      Product delta and from the deltas of the decisions the delivery applies. A delivery does not close with one undone.
-     A Feature delivery's first milestone is Design, unless its Design line says none or settled by (METHOD section 3,
+     A Feature delivery's first milestone is Design, unless its Design line says none or settled by (design-gate.md,
      The design gate): its execution tickets are not Todo before every issue of Design is closed with an answer. -->
 ## Exit criteria
 

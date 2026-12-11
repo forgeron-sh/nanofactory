@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compute velocity, the maximum sustainable velocity and the estimation bias from a planning snapshot.
 
-The snapshot is JSON that an agent writes from what it read in Linear (protocol.md, The planning
+The snapshot is JSON that an agent writes from what it read in Linear (snapshot.md, The planning
 snapshot). Nothing here reads Linear, the network or the clock: the same snapshot gives the same
 figures. Every figure prints with what it is over (days or tickets) and a label: `measured`,
 `provisional`, `not estimable`, or `not enough data` for the bias. Standard library only.
@@ -36,7 +36,7 @@ BIAS_MIN_TICKETS = 10
 DEFAULT_TOTAL = 1.0
 SNAPSHOT_VERSION = 1
 
-# Every field this script reads, by object. protocol.md, The planning snapshot, must list each of
+# Every field this script reads, by object. snapshot.md, The planning snapshot, must list each of
 # them: a test compares the two. A read of anything else goes through `get` and fails.
 READS = {
     "snapshot": ("version", "as_of", "tickets", "projects", "allocation", "calendar"),

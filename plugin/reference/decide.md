@@ -4,9 +4,9 @@
 
 **Decision.** An issue of kind `Decision`: what is decided, why, what was set aside, consequences, and a `## Delta` of the `Product` and `Architecture` documents. Details: `Kind` (`product`, `architecture`, `process`), `Gain`, `Risk`, `Size` (`XS` to `XL`, with what it means here), `Review if`, `From` (a pitch, a bench, a question, a ticket, or the owner). Planning applies the delta once the owner accepts it. An accepted decision is never edited: a later one supersedes it (*duplicate of*) or amends it (*related to*, and an **Amended** comment on the older one).
 
-**Bench.** A measured choice between options (section 5).
+**Bench.** A measured choice between options (`decide.md`, Research: studies, spikes and benches).
 
-**Spike.** One question answered within a timebox, with criteria fixed before it runs, closed by a verdict (section 5).
+**Spike.** One question answered within a timebox, with criteria fixed before it runs, closed by a verdict (`decide.md`, Research: studies, spikes and benches).
 
 **Research.** A document titled `Research: ...`, in the drive of the project that produced it (NF-48): what was learnt, with sources and dates. Research born outside any delivery (a watch, a one-off analysis) stays in the team's drive. Details: `Kind` (`benchmark`, `survey`, `study`, `watch`, `spike`, `concept`), `Checked` (the date the sources were last checked), `Feeds`. Stale when `Checked` is too old for what it feeds.
 
@@ -18,7 +18,7 @@ A choice between real options goes through `nf-decide`. If it needs measuring, `
 
 Research is work like any other: framed before it runs, recorded as it goes, closed by a result a person can use. Three shapes, from the widest:
 
-- a **study** is a delivery of type `Study` that answers the questions of an initiative (section 3, The chain);
+- a **study** is a delivery of type `Study` that answers the questions of an initiative (`delivery.md`, Initiative, pitch and delivery);
 - a **spike** answers one question: can it be done, how much, what should it look like;
 - a **bench** chooses between options, with measures. A bench often follows a spike that showed the options are feasible.
 
@@ -26,14 +26,14 @@ What is learnt and worth keeping, whatever produced it, is a `Research: ...` doc
 
 ### The study
 
-A study is a project with the label `Study`, in the initiative whose questions it answers. Its exit criteria are those questions, one checkbox each, answered when the spike or bench that carries it is `Done`. It may run beside the active delivery (section 3). When it ends, its `Delivery summary` lists each question with its verdict, its `Research` document and the decisions or pitches it feeds, then the `Feature` deliveries it proposes (`templates/delivery-summary.md`). Its decisions are proposed with `nf-decide`; the owner accepts them as any other.
+A study is a project with the label `Study`, in the initiative whose questions it answers. Its exit criteria are those questions, one checkbox each, answered when the spike or bench that carries it is `Done`. It may run beside the active delivery (`delivery.md`, Initiative, pitch and delivery). When it ends, its `Delivery summary` lists each question with its verdict, its `Research` document and the decisions or pitches it feeds, then the `Feature` deliveries it proposes (`templates/delivery-summary.md`). Its decisions are proposed with `nf-decide`; the owner accepts them as any other.
 
 ### The spike
 
 A spike is an issue of kind `Spike`, described from `templates/spike.md`:
 
 - **one question**, and the hypothesis it tests;
-- its **type**, in its details: `feasibility` (can it be done, at what cost, under which conditions), `measure` (how much, where does the time go) or `concept` (what should it look like: a prototype, a mock-up, screens; the one a `Feature` delivery's `Design` milestone holds for a visible interface, section 3, The design gate);
+- its **type**, in its details: `feasibility` (can it be done, at what cost, under which conditions), `measure` (how much, where does the time go) or `concept` (what should it look like: a prototype, a mock-up, screens; the one a `Feature` delivery's `Design` milestone holds for a visible interface, `design-gate.md`, The design gate);
 - a **baseline**: the status quo or a named alternative, so that the spike can conclude "change nothing";
 - its **criteria**: gates that pass or fail, and measures with a metric and a threshold;
 - its **protocol**: what is built, on which data, how many runs, what is measured;
@@ -63,11 +63,11 @@ The steps: **frame**; **research** (candidates that break a constraint are dropp
 
 ## The decision
 
-A decision settles one choice. Its title says what is decided, as a sentence that stays true once accepted ("Every delivery has a type"), not the question ("Should deliveries have a type?"). Its points are numbered so that the tickets that apply it can name them, and a point that needs no other is a ticket of its own (section 2, How to split). It never holds the work that applies it: that work is written in tickets of a delivery, which name the decision in `Decisions`.
+A decision settles one choice. Its title says what is decided, as a sentence that stays true once accepted ("Every delivery has a type"), not the question ("Should deliveries have a type?"). Its points are numbered so that the tickets that apply it can name them, and a point that needs no other is a ticket of its own (`ticket.md`, How to split). It never holds the work that applies it: that work is written in tickets of a delivery, which name the decision in `Decisions`.
 
 ## The spike
 
-A spike answers one question (METHOD section 5). Its title is that question, ending with a question mark: "Can a snapshot of the target rebuild a worktree in under five seconds?", not "Target snapshot" or "Spike: caching". A second question is a second spike. Its timebox is its `Budget`, and its criteria are fixed before it runs (checklist C): a criterion that proves wrong is a finding, never a silent edit.
+A spike answers one question (decide.md, Research: studies, spikes and benches). Its title is that question, ending with a question mark: "Can a snapshot of the target rebuild a worktree in under five seconds?", not "Target snapshot" or "Spike: caching". A second question is a second spike. Its timebox is its `Budget`, and its criteria are fixed before it runs (checklist C): a criterion that proves wrong is a finding, never a silent edit.
 
 ## C. Before a spike is `Todo`
 

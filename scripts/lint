@@ -5,6 +5,10 @@
 set -eu
 cd "$(dirname "$0")/.."
 
+# Every reference to a reference file, a section or a heading names one that exists (NF-124): a dead
+# reference is a rule a skill no longer reaches.
+./scripts/reference-links
+
 # The marketplace and the plugin: Claude Code validates their manifests and skills. The version
 # is the one the former check workflow pinned; Node comes from .prototools.
 claude() { npx --yes "@anthropic-ai/claude-code@2.1.340" "$@"; }

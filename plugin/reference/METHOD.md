@@ -4,7 +4,7 @@ Nanofactory is a work method for a repository built by an owner and agents. The 
 
 The method aims for short rounds with agents working in parallel: small tickets, each one branch and one pull request, closed as soon as its acceptance holds. It keeps rigour where it pays: written decisions, tickets with runnable acceptance, measured choices (the bench), an independent review of risky tickets only, and a record that is never behind the work.
 
-Part of the `nanofactory` Claude Code plugin; the paths in this file are relative to its folder, the plugin's `reference/`. A repository keeps none of these files, only a section of its `AGENTS.md` (section 2); the method changes in `forgeronsh/nanofactory`, and a repository gets it by updating the plugin.
+Part of the `nanofactory` Claude Code plugin; the paths in this file are relative to its folder, the plugin's `reference/`. A repository keeps none of these files, only a section of its `AGENTS.md` (`setup.md`, Where things are); the method changes in `forgeronsh/nanofactory`, and a repository gets it by updating the plugin.
 
 ## The files of the reference
 

@@ -18,7 +18,7 @@ A ticket too large for one pull request is not `Todo`: planning splits it into s
 - `review:concurrency`: locks, caches and their keys, processes, parallel runs;
 - `review:contract`: a public API, a format or a schema that others rely on;
 - `review:data`: anything that can lose or corrupt user data;
-- `review:merge`: a landing that resolved a conflict in code, beyond lockfiles, generated files, a changelog or a version (section 10, The landing). `nf-land` sets it when that happens; the reviewer checks that the merged result keeps the acceptance of both deliveries, under the same rules as every targeted review (`review.md`, NF-112).
+- `review:merge`: a landing that resolved a conflict in code, beyond lockfiles, generated files, a changelog or a version (`landing.md`, The landing). `nf-land` sets it when that happens; the reviewer checks that the merged result keeps the acceptance of both deliveries, under the same rules as every targeted review (`review.md`, NF-112).
 
 ## One concern: the split test
 
@@ -33,7 +33,7 @@ Signals that a ticket holds more than one concern. Any one of them is a reason t
 - it has more than six acceptance checks (BMAD asks for three to six completion checks);
 - its pull request would change more than about 400 lines outside generated files and tests. This is a heuristic: Google's practice calls about 100 lines usually reasonable and 1000 usually too large, and SmartBear reports that review finds fewer defects beyond 200 to 400 lines (a vendor figure).
 
-The planned points confirm the signal: a ticket that planning would put at 21 is too large, whatever its budget says (METHOD section 3, Planned points). The budget stays at most 120 minutes of agent time, and 60 is the default (METHOD principle 3). In the owner's repositories, coder time was mostly 15 to 90 minutes per mission, and the outliers (145 to 270 minutes) were bundles of several concerns (flow logs of codebase and minifactory).
+The planned points confirm the signal: a ticket that planning would put at 21 is too large, whatever its budget says (ticket.md, Planned points). The budget stays at most 120 minutes of agent time, and 60 is the default (METHOD principle 3). In the owner's repositories, coder time was mostly 15 to 90 minutes per mission, and the outliers (145 to 270 minutes) were bundles of several concerns (flow logs of codebase and minifactory).
 
 **Example.** NF-39 (Nanofactory 0.8.0) passed its budget and still held three concerns: typed deliveries and studies, the spike and its verdicts, then setup and release, plus an observation of the service outside its decision. A reviewer could have accepted the spike and refused the two projects `In Progress`: three tickets, and a fourth, tiny one for the observation.
 
@@ -53,11 +53,11 @@ Use one of these patterns (Humanizing Work, Stackforge, Shape Up), and prefer th
 - **performance later**: make it right, then make it fast, in a second ticket;
 - **a spike first** when the unknown is large: the ticket comes after its verdict (`nf-spike`).
 
-The tickets of a split are linked by *blocked by* when the order matters; a ticket too large for one pull request becomes their parent and is never worked itself (METHOD section 3).
+The tickets of a split are linked by *blocked by* when the order matters; a ticket too large for one pull request becomes their parent and is never worked itself (ticket.md, Ticket, points and sub-issues).
 
 ## Review findings
 
-A review's findings that become tickets (METHOD section 3, Findings) are never bundled into one "hardening" ticket. Write one ticket per finding, or one per invariant that several findings break. In minifactory, MIS-0005 took ten findings of one review in five milestones and cost about 270 minutes, seven sessions and four reviews before a person closed it (minifactory `work/flow-log.md`).
+A review's findings that become tickets (work.md, Findings) are never bundled into one "hardening" ticket. Write one ticket per finding, or one per invariant that several findings break. In minifactory, MIS-0005 took ten findings of one review in five milestones and cost about 270 minutes, seven sessions and four reviews before a person closed it (minifactory `work/flow-log.md`).
 
 ## Writing it
 
@@ -82,22 +82,22 @@ The defects that blocked work most often in the owner's repositories were defect
 
 Most blocked work in the repositories this method comes from was blocked by a defect of the contract, not of the code. Check each line; fix the ticket before it is worked.
 
-- [ ] Its title states what will be true, in a short sentence, with no "and" and no colon followed by a list (`writing.md` section 1).
+- [ ] Its title states what will be true, in a short sentence, with no "and" and no colon followed by a list (`core.md`, Principles for every level).
 - [ ] It says what is wrong or wanted so that someone else could tell whether it is done, and how it serves the delivery when it has one.
-- [ ] It is one concern: no reviewer could accept one part of its pull request and refuse another (the split test, `writing.md` section 2), and it is not smaller than what a reviewer can judge alone.
+- [ ] It is one concern: no reviewer could accept one part of its pull request and refuse another (the split test, `ticket.md`, Writing it), and it is not smaller than what a reviewer can judge alone.
 - [ ] It holds no open question: each one is a `Question` ticket that *blocks* it, or a decision.
 - [ ] It says what and why, not a step-by-step plan.
-- [ ] It is in a delivery of the team `In Progress` (a `Foundation` or `Feature` project, with its branch) and in the milestone it serves; or it is a one-shot fix (METHOD section 3) that no delivery of its team fits, and has no project.
+- [ ] It is in a delivery of the team `In Progress` (a `Foundation` or `Feature` project, with its branch) and in the milestone it serves; or it is a one-shot fix (ticket.md, Ticket, points and sub-issues) that no delivery of its team fits, and has no project.
 - [ ] Its acceptance has one to six checks, each passing or failing, and every check is a command or an observation that exists today in this repository (no command to be invented, no check that only works after the merge).
 - [ ] It fits in one pull request that a person reads in a few minutes; otherwise it is split into sub-issues, and those are the tickets made ready.
 - [ ] `Budget` is set, in minutes (60 by default), and fits the work; more than two hours means two tickets.
-- [ ] Its due date is set: the day it is made ready plus one working day per open ticket it is *blocked by*, in chain, or the day the owner is asked to act by (METHOD section 3, Dates).
-- [ ] Its planned points are set, for a work ticket (`Task`, `Defect`, `Debt`): the Estimate field holds a value of 1, 2, 3, 5, 8 or 13, set by planning by analogy and never by the coder, the `Points` line of its details names the anchor it is like (`Points: 3, like NF-69`), and it is not 21: planned points of 21 mean split (METHOD section 3, Planned points).
+- [ ] Its due date is set: the day it is made ready plus one working day per open ticket it is *blocked by*, in chain, or the day the owner is asked to act by (dates-updates.md, Dates).
+- [ ] Its planned points are set, for a work ticket (`Task`, `Defect`, `Debt`): the Estimate field holds a value of 1, 2, 3, 5, 8 or 13, set by planning by analogy and never by the coder, the `Points` line of its details names the anchor it is like (`Points: 3, like NF-69`), and it is not 21: planned points of 21 mean split (ticket.md, Planned points).
 - [ ] `Scope` says, in words, the part of the code the ticket may change; `Areas` locate it, including the lockfile, golden files, schemas and documentation the change makes false.
 - [ ] Out of scope is written when a reasonable agent might do more than asked.
 - [ ] Every issue in `Decisions` is a `Done` decision. None is `In Review`, `Canceled` or `Duplicate`.
-- [ ] In a `Feature` delivery, its design gate holds: every issue of its `Design` milestone is closed with an answer, or its `Design:` line says `none` or `settled by` (METHOD section 3, The design gate). Without it, audit G1.
+- [ ] In a `Feature` delivery, its design gate holds: every issue of its `Design` milestone is closed with an answer, or its `Design:` line says `none` or `settled by` (design-gate.md, The design gate). Without it, audit G1.
 - [ ] The tickets it is *blocked by* are closed (`Landing` or `Done`), or will be before it starts.
-- [ ] Its review labels name the triggers that apply (`METHOD.md` section 7), or there are none; with one, the riskiest invariant is written in one sentence.
+- [ ] Its review labels name the triggers that apply (`ticket.md`, Review triggers), or there are none; with one, the riskiest invariant is written in one sentence.
 - [ ] `Mode` is `afk`, or `hitl` with the decision a person must take named.
 - [ ] The `## Details` list is the last section and gives at least `Budget` (in minutes) and `Scope`, and `Points` for a work ticket.

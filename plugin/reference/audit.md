@@ -2,7 +2,7 @@
 
 ## The checks
 
-- **`nf-audit`** compares Linear with git and GitHub: every rule of `protocol.md` section 7. It cannot run in CI (it needs the agent's connector); it runs at each orchestrator cycle, at the end of each ticket and of each delivery.
+- **`nf-audit`** compares Linear with git and GitHub: every rule of `audit.md`, What `nf-audit` checks. It cannot run in CI (it needs the agent's connector); it runs at each orchestrator cycle, at the end of each ticket and of each delivery.
 
 ## What `nf-audit` checks
 
@@ -24,7 +24,7 @@ Rules P1 to P8 concern deliveries and initiatives: a system project (label `syst
 | P7 | A project `In Progress` without a start date and a target date, or `Planned` without a target date; or an initiative `Planned` or `Active` without a target date; or a target date passed while the project or initiative is open and has no update since | report |
 | P8 | A delivery is `Completed` with an **Updates** line in its description and an item of it not applied: a feature row not updated, a proof page missing or `owed`, a term or a section of `Architecture` not changed; or its `Delivery summary` has no `Updates` section. A delivery with no **Updates** line (completed before 0.16.0) is exempt | report |
 | K1 | An issue has no `Kind` label, or two | report |
-| T1 | A ticket is `Todo` or later without a project while it is not a one-shot fix (kind `Defect` or `Debt`, `Budget` of 30 minutes or less, no review label: METHOD section 3), without the `Budget` and `Scope` of its details, or without an acceptance | report |
+| T1 | A ticket is `Todo` or later without a project while it is not a one-shot fix (kind `Defect` or `Debt`, `Budget` of 30 minutes or less, no review label: ticket.md, Ticket, points and sub-issues), without the `Budget` and `Scope` of its details, or without an acceptance | report |
 | T2 | A ticket's branch exists on `origin` and the ticket is `Backlog` or `Todo` | report (a claim not recorded) |
 | T3 | A ticket is `In Progress`, `In Review`, `Human` or `Problem` without **Started**, or without its branch on `origin` (for a landing ticket, its delivery's branch) while its **Started** does not say `Branch: none, Linear only`; or it is `In Progress` and its last agent comment is **Handed over** without **Resumed** after it | report |
 | T4 | A ticket is `Human` and its last agent comment is not **Blocked**, or `Problem` and it is not **Handed over** | report |

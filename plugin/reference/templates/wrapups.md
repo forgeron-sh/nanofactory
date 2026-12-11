@@ -1,5 +1,5 @@
 <!-- Template of the index of wrap-ups: one document in the drive of the team's `Wrap-ups` system project, with the
-     fixed title "Wrap-ups" (METHOD section 2, Drives, and section 3, System projects), not at the team's root.
+     fixed title "Wrap-ups" (records.md, Drives, and `records.md`, System projects), not at the team's root.
      `nf-wrapup` creates it when it is missing and adds one row, at the top, in the same step as the page it
      publishes and the wrap-up's own Markdown document (templates/wrapup-document.md).
      One table, newest row first, these columns in this order, no cell empty (`n/a` when a figure does not exist).

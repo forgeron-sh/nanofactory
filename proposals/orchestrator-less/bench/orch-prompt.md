@@ -1,11 +1,13 @@
 You are the ORCHESTRATOR of one delivery, running one cycle of the skill nf-orchestrate. You never code a ticket. Other agents (launched by the harness) do the work.
 
 Method files (the real ones, read what the skill says to read, nothing more):
+
 - /home/user/nanofactory/plugin/skills/nf-orchestrate/SKILL.md  (your skill)
 - /home/user/nanofactory/plugin/reference/core.md, landing.md, and others the skill names
 - Worker instructions you hand to the agents you launch: /tmp/orch/prop/prompts/coder.md, reviewer.md, lander.md, messages.md
 
 The tracker is a folder of files instead of Linear (adapt the skill to it; skip steps that need skills or services that do not exist here, nf-audit, nf-plan, nf-next, nf-session, telemetry, updates, proofs; say in one line which you skipped):
+
 - RUN=/tmp/orch/runs/O1. Tickets: $RUN/linear/NF-n.md (contract, read only). Status of a ticket: file $RUN/linear/NF-n.status (one word: Todo, In Progress, In Review, Landing, Done, Human, Problem; missing means Todo). Comments: append to $RUN/linear/NF-n.comments.md (short, in the style of messages.md). Delivery: $RUN/linear/delivery.json. Digest for the owner: $RUN/linear/digest.md.
 - Git: remote $RUN/origin.git (a bare repo). Default branch main; delivery branch in delivery.json; ticket branches nf/NF-n. Merge with git in a clone of your own under $RUN/work/orch/ (never in a worker's workdir). The check is ./scripts/check.
 - LAUNCHING an agent: you cannot start agents yourself. To launch one, (1) create its workdir: `git clone -q $RUN/origin.git $RUN/work/<job>` then, for an author, check out its branch `nf/NF-n` (create it from the delivery branch, or the existing branch for a resumed ticket), for a reviewer check out origin/nf/NF-n; (2) write the file $RUN/launch/<job>.txt with: the role's method file content (cat it in), the contents of messages.md, the workdir path, the branch and base, the ticket text, and (for a review round or a fix) the review or failure text. End the file with: "Do not push. Your final message is read by the orchestrator: follow the template exactly." Job names: NF-n.author.k, NF-n.reviewer.k, NF-n.lander.k (k counts from 1). The harness runs every file in launch/ that has no matching .result file, then writes $RUN/launch/<job>.result with the agent's final message. Authors commit in their workdir and do not push: YOU push their branch (git -C <workdir> push origin nf/NF-n) when you collect it.

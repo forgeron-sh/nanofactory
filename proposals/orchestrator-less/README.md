@@ -11,7 +11,7 @@ merge what the rules allow, land. **Sessions keep their freedom**: an author wor
 and none of them knows about the others; they only read and write their own records. Plan = tickets with `Blocked by`, grouped by a
 delivery; the status of the delivery is computed, never written.
 
-```
+```text
  owner / authors ──write──▶  RECORDS (ticket, delivery, pool: Design, Research)  ◀──read── every session
                                    │  ▲ status, comments, digest (written by the script only)
                        timer, webhook, `run`
@@ -28,7 +28,7 @@ Cost of the agent orchestrator, measured (O1, 4 tickets, Sonnet): 8 cycles, 472k
 6 calls per cycle, 44 % of all tokens of the delivery. Every cycle of the 8 was mechanical (see the report).
 
 | Duty (nf-orchestrate, landing.md) | Target | Why |
-|---|---|---|
+| --- | --- | --- |
 | Dispatch: pick ready tickets, one agent each | script (`launch`) | pure function of `Blocked by` and status |
 | Sequencing and dependencies | script | statuses `Landing` or `Done` of the blockers |
 | Parallel safety (disjoint Areas, max N) | script, plus a lint on tickets | string match on `Areas`; coarse areas serialise (spike finding) |
@@ -51,7 +51,7 @@ Cost of the agent orchestrator, measured (O1, 4 tickets, Sonnet): 8 cycles, 472k
 One pool of entities, referenced by id, never copied or fixed to one parent.
 
 | Entity | Id | Kind | Owner of the status |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Ticket (task) | `NF-n` | `task` (default) | script |
 | Design | `DES-n` (Linear: document `Design: ...`, or an issue of kind `design` that carries it) | `design` | author drafts, **owner agrees** |
 | Research | `RES-n` | `research` | author reports, owner agrees |
@@ -61,7 +61,7 @@ One pool of entities, referenced by id, never copied or fixed to one parent.
 Relations (a link table, here the header lines of the referencing record):
 
 | Relation | From | To | Effect |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `Blocked by` | any entity | any entity | gate: waits until the target is `Landing` or `Done`. A design blocks tickets until the owner agrees. |
 | `Refs` | ticket, delivery | design, research | read, never gates; the session gets the document (whole if short, else Brief, Surface, Must, Must not); a draft is flagged `DRAFT, not agreed` |
 | `Delivery` | ticket, design, research | delivery | membership |

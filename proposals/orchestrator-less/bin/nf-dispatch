@@ -324,7 +324,7 @@ def landing(c, run_cmd):
             c.set(lt, "In Progress", "Landing needs an agent: main merged into the delivery branch fails.")
             make_job(c, lt, "lander", f"\nLanding failed in the script:\n{log}\nMerge origin/{c.d['base']} into the delivery branch ({c.d['branch']}), fix, run the check, push the delivery branch, finish with the Done template.\n")
         else:
-            c.digest("Landing failed twice or has no landing ticket: needs a person."); 
+            c.digest("Landing failed twice or has no landing ticket: needs a person.");
             if lt: c.set(lt, "Human", "Landing failed twice.")
         return
     git(["push", "-q", "origin", "HEAD:" + c.d["branch"]], w)

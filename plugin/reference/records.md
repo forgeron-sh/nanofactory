@@ -13,7 +13,7 @@ The documents attached to a level are that level's **drive**: where its delivera
 | **Ticket** | `Review`, a deliverable proper to that ticket (an analysis, a diagnosis, a comparison), working notes | the agent that works the ticket; the reviewer for `Review` |
 
 - A file that is not text (an image, an archive, a PDF, raw outputs) stays where it was made, or on the `spike/` or `bench/` branch that produced it, never merged and never on the default branch; the document links to it by commit, not by branch.
-- A document's title starts with what it is: `Deliverable: ...`, `Spec: ...`, `Note: ...`, `Research: ...`, `Pitch: ...`.
+- A document's title starts with what it is: `Deliverable: ...`, `Spec: ...`, `Note: ...`, `Research: ...`, `Pitch: ...`, `Design: ...`.
 - These titles are fixed: `Product`, `Architecture`, `Research` (the team's index of research), `Deliveries` (the team's index of what was delivered), `Wrap-ups` (the index of the `Wrap-ups` system project), `Calibration` and `Allocation` (the two documents of the `Planning` system project), `Review`, `Frame`, `Rounds`, `Delivery summary` and `Initiative summary`.
 - A wrap-up's document is titled `Wrap-up · scope · YYYY-MM-DD`; a day's sessions document is `Sessions · YYYY-MM-DD`.
 - A document titled `Daily · scope · YYYY-MM-DD` is a wrap-up under its first title: read it as one, and never rename it.

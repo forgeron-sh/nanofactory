@@ -23,13 +23,14 @@ A `Feature` delivery settles its design before its execution tickets: no `Task`,
 
 ## The Design line
 
-The delivery's details say how its gate is met, in one of three forms:
+The delivery's details say how its gate is met, in one of four forms:
 
 | Line | When |
 | --- | --- |
 | `Design: milestone` | the delivery has a `Design` milestone |
 | `Design: none,` and the reason | it has no design question: it applies decisions already accepted, or changes nothing a person sees or a program reads; the owner reads the line when they start it |
 | `Design: settled by` and the projects or decisions | other work settled it; every decision named is `Done` |
+| `Design: document`, with a `Designs:` line | design documents frame it; every document of the line is `agreed` (`designs.md`, The gate) |
 
 | Kind of work | Gate |
 | --- | --- |

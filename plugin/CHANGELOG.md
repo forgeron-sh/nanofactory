@@ -2,6 +2,16 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.24.0
+
+Each rule is written once, simply (Nanofactory P-NF-29: NF-130, NF-131, NF-132, NF-133, NF-134; decisions NF-121 and NF-120). Every rule is kept, and four change by the owner's answers of NF-120. Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).
+
+- **`writing.md`** holds the rules the reference and the skills are written by: full sentences, one rule per line, tables, present tense, no history, exact names, a Why line only when needed, and how a rewrite is checked for drift.
+- **`core.md` and every topic file are rewritten** by those rules, each rule kept once and pointed to from elsewhere; history and decision tags leave the reference (`migrations.md` aside), and the rules written as history read as present rules.
+- **Topics split by side**: the events table moves from `work.md` to `events.md`; the reviewer's procedure and the `Review` document move from `review.md` (the author's side) to `reviewer.md`, which `nf-review` reads; `reports.md` is split into Productivity, The wrap-up, Health, The working calendar and Names not to use; `design-gate.md` into The Design milestone, The Design line and The gate. Every audit row and checklist line names the section of the rule it checks.
+- **NF-120's answers**: only the owner edits the description of a ticket that is `In Progress`, `In Review`, `Human` or `Problem` (`core.md`, Owner-only moves); a targeted review still `not_valid` after its second round is **Handed over** and `Problem` (`review.md`, Rounds); a non-blocking review finding is always a ticket in `Triage` (`work.md`, Findings); the **Points** comment is posted when the ticket is `Landing` or `Done` (`telemetry.md`, The points comment).
+- **Skills as steps**: each of the 14 `SKILL.md` bodies is what the skill is for, its inputs, what it reads, then numbered steps that name the action, the file and section that hold its rule, and the output. Rules found only in a skill move to their topic.
+
 ## 0.23.0
 
 Each skill step reads only the topics it needs (Nanofactory P-NF-28: NF-126, NF-127, NF-128; decision NF-121). No rule changes. Nothing to migrate.

@@ -54,6 +54,15 @@ class Renames(unittest.TestCase):
             if path.is_file() and path.suffix in (".md", ".html", ".json") and path.name not in ("migrations.md", "CHANGELOG.md"):
                 self.assertNotIn("nf-daily", read(path), path)
 
+    def test_dailies_is_named_only_by_the_migration_and_the_changelog(self):
+        for path in PLUGIN.rglob("*"):
+            if path.is_file() and path.suffix in (".md", ".html", ".json") and path.name not in ("migrations.md", "CHANGELOG.md"):
+                self.assertNotIn("Dailies", read(path), path)
+
+    def test_the_migration_says_that_dailies_is_renamed_wrap_ups(self):
+        text = read(PLUGIN / "reference" / "migrations.md")
+        self.assertRegex(text, r"`Dailies` is renamed `Wrap-ups`")
+
     def test_the_migration_says_that_nf_daily_is_renamed(self):
         text = read(PLUGIN / "reference" / "migrations.md")
         self.assertRegex(text, r"`nf-daily` is renamed `nf-wrapup`")
@@ -144,8 +153,8 @@ class MethodSection(unittest.TestCase):
         self.assertIn("scripts/factory-data", self.method)
         self.assertNotIn("Decisions for the next working day", self.method)
 
-    def test_the_wrap_up_is_stored_in_the_dailies_system_project(self):
-        self.assertRegex(self.method, r"`Dailies`\*\* system project")
+    def test_the_wrap_up_is_stored_in_the_wrap_ups_system_project(self):
+        self.assertRegex(self.method, r"`Wrap-ups`\*\* system project")
 
 
 class Changelog(unittest.TestCase):

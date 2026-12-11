@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""Check that moving the reference into new files loses and duplicates nothing (NF-121 point 7).
+
+The old files (by default plugin/reference/{METHOD,protocol,writing,checklist,review}.md) are split into units:
+a sentence of a paragraph, a list item, a checklist line, a table row, a code block, an HTML comment. Headings
+are not units: the move is free to rename and renumber them. Whitespace is normalised and the number of an
+ordered list item is dropped, so a unit moved word for word is the same unit wherever it lands.
+
+A mapping names, for each old file, the new files its text moves into. Every unit of the old text must appear
+in the new files as many times as in the old ones (once, unless the old text already repeats it): fewer is
+missing, more is duplicated, and an occurrence in a new file outside the old file's targets is misplaced.
+Text of the new files that is no unit of the old text (a new heading, a map line) is ignored.
+
+The mapping is a JSON object, paths relative to the old and the new folder:
+  {"METHOD.md": ["METHOD.md", "core.md", "work.md"], "protocol.md": ["records.md", "telemetry.md"]}
+Without --map, each old file maps to itself (the identity, which must pass on an unchanged tree).
+The old text is read from --old-dir, or from git with --old-ref (e.g. main), so it can be checked after the
+old files are gone.
+
+Prints the count of units per old file, then each unit missing, duplicated or misplaced.
+Standard library only. Exit codes: 0 every unit in place, 1 a unit missing, duplicated or misplaced,
+2 an input is unusable.
+"""
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REFERENCE = "plugin/reference"
+OLD_FILES = ("METHOD.md", "protocol.md", "writing.md", "checklist.md", "review.md")
+
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
+HEADING = re.compile(r"^#{1,6}\s")
+TABLE_ROW = re.compile(r"^\s*\|")
+TABLE_RULE = re.compile(r"^:?-{3,}:?$")
+LIST_ITEM = re.compile(r"^(\s*)(?:[-*+]|\d+[.)])\s+(.*)$")
+CHECKBOX = re.compile(r"^\[[ xX]\]\s")
+QUOTE = re.compile(r"^\s*>\s?")
+# A sentence ends with . ! or ?, maybe closed by a bracket or a quote, before a space and a capital, a mark or
+# a bracket that starts the next one.
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z`*(\[\"“_])|(?<=[.!?][)\"”’*])\s+(?=[A-Z`*(\[\"“_])")
+
+
+def fail(message):
+    print(f"reference-inventory: {message}", file=sys.stderr)
+    sys.exit(2)
+
+
+def normalise(text):
+    return " ".join(text.split())
+
+
+def sentences(text):
+    return [s for s in (normalise(p) for p in SENTENCE_END.split(normalise(text))) if s]
+
+
+def closes(opening, line):
+    """A fence closes with the same mark, at least as many times as it opened, and nothing after."""
+    mark = re.escape(opening[0])
+    return re.fullmatch(rf"\s*{mark}{{{len(opening)},}}\s*", line) is not None
+
+
+def units(text):
+    """The units of one Markdown text, in order: (line, kind, normalised text)."""
+    found = []
+    lines = text.splitlines()
+    paragraph, item = None, None  # (first line, [lines]); (first line, indent, [lines])
+
+    def flush():
+        nonlocal paragraph, item
+        if paragraph:
+            start, body = paragraph
+            found.extend((start, "sentence", s) for s in sentences(" ".join(body)))
+        if item:
+            start, _, body = item
+            joined = normalise(" ".join(body))
+            if joined:
+                found.append((start, "checklist line" if CHECKBOX.match(joined) else "list item", joined))
+        paragraph, item = None, None
+
+    i = 0
+    while i < len(lines):
+        number, line = i + 1, lines[i]
+        fence = FENCE.match(line)
+        if fence:
+            flush()
+            block = [line]
+            i += 1
+            while i < len(lines):
+                block.append(lines[i])
+                i += 1
+                if closes(fence.group(1), lines[i - 1]):
+                    break
+            found.append((number, "code block", normalise("\n".join(block))))
+            continue
+        if line.strip().startswith("<!--"):
+            flush()
+            block = [line]
+            while "-->" not in block[-1] and i + 1 < len(lines):
+                i += 1
+                block.append(lines[i])
+            found.append((number, "comment", normalise("\n".join(block))))
+            i += 1
+            continue
+        i += 1
+        if not line.strip():
+            flush()
+        elif HEADING.match(line):
+            flush()
+        elif TABLE_ROW.match(line):
+            flush()
+            cells = [normalise(c) for c in line.strip().strip("|").split("|")]
+            if not all(TABLE_RULE.match(c) for c in cells):
+                found.append((number, "table row", "| " + " | ".join(cells) + " |"))
+        elif LIST_ITEM.match(line):
+            flush()
+            indent, body = LIST_ITEM.match(line).groups()
+            item = (number, len(indent), [body])
+        elif item and (line.startswith(" ") or line.startswith("\t")):
+            item[2].append(line)
+        else:
+            if item:
+                flush()
+            text = QUOTE.sub("", line)
+            if paragraph:
+                paragraph[1].append(text)
+            else:
+                paragraph = (number, [text])
+    flush()
+    return found
+
+
+def read_old(name, old_dir, old_ref):
+    if old_ref:
+        done = subprocess.run(["git", "-C", str(ROOT), "show", f"{old_ref}:{REFERENCE}/{name}"],
+                              capture_output=True, text=True, check=False)
+        if done.returncode:
+            fail(f"cannot read {name} at {old_ref}: {done.stderr.strip()}")
+        return done.stdout
+    try:
+        return (old_dir / name).read_text(encoding="utf-8")
+    except OSError as error:
+        fail(f"cannot read the old file {name}: {error.strerror}")
+
+
+def read_mapping(path):
+    if path is None:
+        return {name: [name] for name in OLD_FILES}
+    try:
+        mapping = json.loads(Path(path).read_text(encoding="utf-8"))
+    except OSError as error:
+        fail(f"cannot read the mapping: {error.strerror}")
+    except json.JSONDecodeError as error:
+        fail(f"the mapping is not JSON: {error}")
+    if not isinstance(mapping, dict) or not mapping or not all(
+            isinstance(k, str) and isinstance(v, list) and v and all(isinstance(t, str) for t in v)
+            for k, v in mapping.items()):
+        fail("the mapping must be an object of old file to a non-empty list of new files")
+    return mapping
+
+
+def short(text, width=110):
+    return text if len(text) <= width else text[:width - 3] + "..."
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="reference-inventory",
+        description="Check that every unit (sentence, list item, checklist line, table row, code block, comment) "
+                    "of the old reference files appears exactly once in the new files they map to.",
+        epilog="Exit codes: 0 every unit in place, 1 a unit missing, duplicated or misplaced, 2 unusable input.")
+    parser.add_argument("--map", help="JSON object: old file -> list of new files (default: the identity on "
+                                      + ", ".join(OLD_FILES) + ")")
+    parser.add_argument("--old-dir", default=str(ROOT / REFERENCE), help="folder of the old files "
+                                                                         "(default: %(default)s)")
+    parser.add_argument("--old-ref", help=f"read the old files from git at this revision ({REFERENCE}/...) "
+                                          "instead of --old-dir")
+    parser.add_argument("--new-dir", default=str(ROOT / REFERENCE), help="folder of the new files "
+                                                                         "(default: %(default)s)")
+    parser.add_argument("--list", action="store_true", help="print every unit of the old files, one per line "
+                                                            "(file:line kind: text), and check nothing")
+    args = parser.parse_args()
+
+    mapping = read_mapping(args.map)
+    old_dir, new_dir = Path(args.old_dir), Path(args.new_dir)
+
+    old = {name: units(read_old(name, old_dir, args.old_ref)) for name in mapping}
+    if args.list:
+        for name, found in old.items():
+            for line, kind, text in found:
+                print(f"{name}:{line} {kind}: {text}")
+        return 0
+
+    new_names = sorted({target for targets in mapping.values() for target in targets})
+    new = {}
+    for name in new_names:
+        try:
+            new[name] = units((new_dir / name).read_text(encoding="utf-8"))
+        except OSError as error:
+            fail(f"cannot read the new file {name}: {error.strerror}")
+
+    # Every occurrence of a unit's text, in the old and in the new files.
+    in_old, in_new = defaultdict(list), defaultdict(list)
+    for name, found in old.items():
+        for line, kind, text in found:
+            in_old[text].append((name, line, kind))
+    for name, found in new.items():
+        for line, _, text in found:
+            if text in in_old:
+                in_new[text].append((name, line))
+
+    problems = []
+    for text, places in in_old.items():
+        where = in_new.get(text, [])
+        name, line, kind = places[0]
+        if len(where) < len(places):
+            problems.append(f"missing: {name}:{line} {kind}, {len(places)} in the old text, {len(where)} in the "
+                            f"new: {short(text)}")
+        elif len(where) > len(places):
+            seen = ", ".join(f"{n}:{ln}" for n, ln in where)
+            problems.append(f"duplicated: {name}:{line} {kind}, {len(places)} in the old text, {len(where)} in "
+                            f"the new ({seen}): {short(text)}")
+        targets = {t for n, _, _ in places for t in mapping[n]}
+        for target, target_line in where:
+            if target not in targets:
+                problems.append(f"misplaced: {name}:{line} {kind} found in {target}:{target_line}, not a file "
+                                f"{name} maps to: {short(text)}")
+
+    total = 0
+    for name, found in old.items():
+        total += len(found)
+        print(f"{name}: {len(found)} units")
+    print(f"total: {total} units in {len(old)} old files, {len(new)} new files")
+    for problem in problems:
+        print(problem)
+    if problems:
+        print(f"reference-inventory: {len(problems)} units not in place", file=sys.stderr)
+        return 1
+    print("reference-inventory: ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -37,7 +37,7 @@ Rules of a measured run: score runs one at a time (parallel Rust scoring produce
 Every run gives raw numbers. Each objective becomes a score from 0 to 10; a task's score is the mean over its runs; a method's score is the mean over tasks.
 
 | Objective | Measure | 10 | 0 | Weight |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | success | hidden tests pass (run passes or not) | pass | fail | 30 |
 | reliability | all runs of a task pass (pass^k, as in tau-bench) | all pass | one fails | 15 |
 | cost | tokens of the author plus of the review, log scale | 60k or less | 200k or more | 20 |

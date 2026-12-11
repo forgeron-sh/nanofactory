@@ -2,6 +2,13 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.20.0
+
+The system project of the wrap-ups and its index are named `Wrap-ups` (Nanofactory NF-103). Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).
+
+- **`Dailies` is renamed `Wrap-ups`**: the team's system project that holds one Markdown document per wrap-up, and its index document, now carry the name of what they hold, the wrap-up, rather than of the retired daily. `nf-wrapup`, `nf-setup`, `nf-audit`, METHOD sections 2, 3 and 4, protocol (the wrap-up's records, P9, H1 to H3, Y2) and the templates `wrapups.md`, `wrapup-document.md` and `wrapup.html` follow; the document template `Dailies index` becomes `Wrap-ups index`. A wrap-up's document keeps its title, `Wrap-up · Team FOR · YYYY-MM-DD`, now spelled with the team's key in `wrapup-document.md` and METHOD as in the index; old `Daily · ...` documents stay as they are.
+- `nf-wrapup` and `nf-setup` rename a project still under its former name rather than create a second one.
+
 ## 0.19.1
 
 The measuring scripts read their inputs right (Nanofactory P-NF-23). Nothing to migrate.

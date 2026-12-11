@@ -1,0 +1,9 @@
+{"case": "d-ts-05", "kind": "defect", "reviewer": "old", "tokens": 62164, "verdict": "invalid", "found": true, "note": ""}
+{"case": "d-ts-05", "kind": "defect", "reviewer": "new", "tokens": 56035, "verdict": "invalid", "found": true, "note": ""}
+{"case": "d-ts-01", "kind": "defect", "reviewer": "old", "tokens": 60283, "verdict": "invalid", "found": true, "note": ""}
+{"case": "d-ts-01", "kind": "defect", "reviewer": "new", "tokens": 55778, "verdict": "invalid", "found": true, "note": ""}
+{"case": "c-ts-05", "kind": "clean", "reviewer": "old", "tokens": 63250, "verdict": "valid", "found": null, "note": ""}
+{"case": "c-ts-05", "kind": "clean", "reviewer": "new", "tokens": 59127, "verdict": "valid", "found": null, "note": ""}
+{"case": "c-rs-02", "kind": "real-finding", "reviewer": "old", "tokens": 65664, "verdict": "invalid", "found": true, "note": "upstream fix regresses \\p{Lu} and [[:upper:]]; both reviewers found it, confirmed by the coder agents earlier"}
+{"case": "c-rs-02", "kind": "real-finding", "reviewer": "new", "tokens": 59406, "verdict": "invalid", "found": true, "note": "same finding"}
+{"case": "x-rs-05", "kind": "real-finding", "reviewer": "old", "tokens": 87061, "verdict": "invalid", "found": true, "note": "fast path prints extra matches and a panic, confirmed by hand"}

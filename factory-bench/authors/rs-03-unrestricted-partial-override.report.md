@@ -1,0 +1,1 @@
+`fd -u` is documented as `-H -I`, but `fd -u --ignore` only prints `a.txt` and hides `.hidden.txt` (and `ignored.txt` is listed in `.ignore`). `fd -u --no-hidden` does the same, it should behave like `fd -I`. Repro: `touch a.txt .hidden.txt ignored.txt; echo ignored.txt > .ignore; fd -u --ignore`.

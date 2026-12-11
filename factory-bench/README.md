@@ -70,3 +70,17 @@ See `notes/typescript.md`, `notes/rust.md` and the table in `results/first-data/
 ## Method files
 
 The prompts in `prompts/` point to the method under test: `old` reads `plugin/` of this repository, `new` reads `proposals/after-method/` of branch `claude/project-thread-e4d4e6` (checked out with `git worktree add /tmp/afterwt origin/claude/project-thread-e4d4e6`, the path written in `prompts/new_*.md`). To test another variant, copy a prompt file, point it at the variant's folder, and give it a new method name when recording.
+
+## Roles and mixes
+
+The same tasks evaluate each role alone, so a method can be improved one role at a time and roles can be mixed (`report.py roles runs.jsonl results/roles`).
+
+| Role | What it is judged on | Data |
+| --- | --- | --- |
+| coder | its result before any review: hidden tests, tokens of its own phase, time, scope, message length (weights 35, 30, 15, 10, 10) | `runs.jsonl`, coder prompt per method |
+| reviewer | frozen diffs: `bench case-prepare <case> <dir>` builds a repo with a fixed diff (reviews/<case>.diff) and a neutral "done" claim; defect cases are validated (visible check passes, hidden tests fail), clean cases the other way round. Scores: detection 50, no false alarm 30, cost 20 | `reviews/`, `results/roles/reviews.jsonl` |
+| author | what its ticket allows a fixed coder to do: hidden pass 50, coder tokens 30, ticket length 20. The author gets a short user report (`authors/<task>.report.md`) and read-only access to the repo | `authors/`, `results/roles/authors.jsonl` |
+
+A mix is a cell (author, coder, reviewer), each one of old, new, raw. Data of a cell: the author writes `ticket-out.md`; `bench prepare` then `cp ticket-out.md RUN/linear/<task>.md`; a coder with its prompt works it; `bench score` gives the hidden result; the reviewer reviews the coder's branch (copy the run directory first, each reviewer writes its own `Review.md`). Main effects are read by comparing cells that differ in one role only. A full 2 x 2 x 2 on 3 tasks costs about 24 author or coder phases and 12 reviews (roughly 2 million tokens); the first sample here ran only the cells needed to validate the machinery (see `results/roles/roles.md`).
+
+To add a reviewer case from a real fix: apply the fix to the base commit, remove one half of it (or one guard), keep the tests of the remaining half, save `reviews/<id>.diff` and `reviews/<id>.json` (task, kind, keywords), then `bench case-validate <id>`. Upstream fixes are not guaranteed clean: two upstream Rust fixes had a real residual bug that reviewers found, so a clean case needs a reference oracle (hidden tests are not enough).

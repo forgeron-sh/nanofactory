@@ -5,6 +5,7 @@
       scores the run directory with the hidden tests (bench score) and appends one line to runs.jsonl
   report.py report <runs.jsonl> [--md out.md]       scores per method, per tier, per language, per task
   report.py ab <runs.jsonl> <methodA> <methodB>      paired comparison task by task, with a bootstrap interval
+  report.py roles <runs.jsonl> <roles-dir>           score of each role alone (coder, reviewer, author) and the coder x reviewer mix
 
 Scale: every objective is 0 to 10, from measurable data only. See README.md ("Scoring").
 """
@@ -12,7 +13,7 @@ import json, math, os, random, subprocess, sys, pathlib, collections, statistics
 
 HERE = pathlib.Path(__file__).resolve().parent
 # anchors of the log scales: (value giving 10, value giving 0)
-ANCHORS = {"tokens": (60_000, 200_000), "seconds": (30, 300), "words": (60, 250)}
+ANCHORS = {"tokens": (60_000, 200_000), "seconds": (30, 300), "words": (60, 250), "words2": (150, 500)}
 WEIGHTS = {"success": 30, "reliability": 15, "cost": 20, "speed": 10, "scope": 10, "messages": 5, "review": 10}
 
 def logscore(x, key):
@@ -136,9 +137,79 @@ def record(a):
            "lines": j["metrics"]["lines"], "tests_touched": len(j["metrics"]["test_files_touched"]), "hidden_tail": j["hidden"]["tail"][-300:]}
     open(out, "a").write(json.dumps(row) + "\n"); print(json.dumps({k: v for k, v in row.items() if k != "hidden_tail"}))
 
-if __name__ == "__main__":
+def _main():
     a = sys.argv[1:]
     if a[:1] == ["record"]: record(a[1:])
     elif a[:1] == ["report"]: report(a[1], a[a.index("--md") + 1] if "--md" in a else None)
     elif a[:1] == ["ab"]: ab(a[1], a[2], a[3])
+    elif a[:1] == ["roles"]: roles(a[1], a[2])
     else: print(__doc__)
+
+# ---------------------------------------------------------------- roles
+def mean(v): v = list(v); return st.mean(v) if v else float("nan")
+
+def reviewer_scores(rows):
+    """a reviewer judged on FROZEN diffs: defect cases (known defect, hidden tests fail) and clean cases."""
+    out = {}
+    for rv in sorted({r["reviewer"] for r in rows}):
+        rs = [r for r in rows if r["reviewer"] == rv]
+        d = [r for r in rs if r["kind"] == "defect"]; c = [r for r in rs if r["kind"] == "clean"]
+        s = {"detection": 10 * mean(r["found"] for r in d) if d else None,
+             "no false alarm": 10 * (1 - mean(r["verdict"] == "invalid" for r in c)) if c else None,
+             "cost": mean(logscore(r["tokens"], "tokens") for r in rs)}
+        w = {"detection": 50, "no false alarm": 30, "cost": 20}
+        s["score"] = sum(w[k] * v for k, v in s.items() if v is not None) / sum(w[k] for k, v in s.items() if v is not None)
+        s["_n"] = len(rs); s["_real_findings_on_upstream"] = sum(r["kind"] == "real-finding" and r["found"] for r in rs)
+        out[rv] = s
+    return out
+
+def author_scores(rows):
+    """an author judged by what its ticket allows a FIXED coder to do: hidden pass, coder cost, ticket length."""
+    out = {}
+    for a in sorted({r["author"] for r in rows}):
+        rs = [r for r in rows if r["author"] == a]
+        s = {"coder success": 10 * mean(r["coder_pass"] for r in rs),
+             "coder cost": mean(logscore(r["coder_tokens"], "tokens") if r["coder_pass"] else 0.0 for r in rs),
+             "ticket length": mean(logscore(r["ticket_words"], "words2") for r in rs)}
+        w = {"coder success": 50, "coder cost": 30, "ticket length": 20}
+        s["score"] = sum(w[k] * v for k, v in s.items()) / 100; s["_n"] = len(rs)
+        out[a] = s
+    return out
+
+def coder_scores(runs):
+    """a coder judged on its result BEFORE review: success, cost of its own phase, speed, scope, messages."""
+    out = {}
+    for m in sorted({r["method"] for r in runs}):
+        rs = [dict(r, review_rounds=None, review_tokens=0) for r in runs if r["method"] == m]
+        a = aggregate(rs); w = {"success": 35, "cost": 30, "speed": 15, "scope": 10, "messages": 10}
+        keys = [k for k in w if k in a]
+        a["score"] = sum(w[k] * a[k] for k in keys) / sum(w[k] for k in keys); out[m] = a
+    return out
+
+def roles(first, d):
+    d = pathlib.Path(d); L = ["# Factory Bench by role", ""]
+    runs = load(first)
+    L += ["## Coder (judged before review, 6 tasks, fixed tickets)", "", "| coder | score | success | cost | speed | scope | messages |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    for m, a in coder_scores(runs).items():
+        L.append(f"| {m} | {a['score']:.1f} | " + " | ".join(f"{a[k]:.1f}" if k in a else "n/a" for k in ("success", "cost", "speed", "scope", "messages")) + " |")
+    rv = [json.loads(l) for l in open(d / "reviews.jsonl")]
+    L += ["", "## Reviewer (judged on frozen diffs: 2 known defects, 1 clean, 2 upstream fixes with real findings)", "", "| reviewer | score | detection | no false alarm | cost | real findings on upstream fixes |", "| --- | --- | --- | --- | --- | --- |"]
+    for m, s in reviewer_scores(rv).items():
+        L.append(f"| {m} | {s['score']:.1f} | {s['detection']:.1f} | {s['no false alarm']:.1f} | {s['cost']:.1f} | {s['_real_findings_on_upstream']} |")
+    au = [json.loads(l) for l in open(d / "authors.jsonl")]
+    L += ["", "## Author (ticket writing, judged by a fixed coder, new method)", "", "| author | score | coder success | coder cost | ticket length |", "| --- | --- | --- | --- | --- |"]
+    for m, s in author_scores(au).items():
+        L.append(f"| {m} | {s['score']:.1f} | {s['coder success']:.1f} | {s['coder cost']:.1f} | {s['ticket length']:.1f} |")
+    mx = [json.loads(l) for l in open(d / "mix.jsonl")]
+    L += ["", "## Mix coder x reviewer (tier 4 outputs, run 1)", "", "| coder \\ reviewer | old | new |", "| --- | --- | --- |"]
+    for c in ("old", "new"):
+        cells = []
+        for r in ("old", "new"):
+            x = [m for m in mx if m["coder"] == c and m["reviewer"] == r]
+            cells.append(f"{sum(m['verdict']=='valid' for m in x)}/{len(x)} valid, {mean(m['review_tokens'] for m in x)/1000:.0f}k tokens review")
+        L.append(f"| {c} | " + " | ".join(cells) + " |")
+    L += ["", "Mix cells still to run for a full 2 x 2 x 2 (author x coder x reviewer): see README, section Roles and mixes."]
+    txt = "\n".join(L); (d / "roles.md").write_text(txt + "\n"); print(txt)
+
+if __name__ == "__main__":
+    _main()

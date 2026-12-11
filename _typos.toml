@@ -7,4 +7,4 @@ extend-ignore-re = ["\\bMIS-[0-9]+"]
 iy = "iy"
 
 [files]
-extend-exclude = ["factory-bench/tasks/*/hidden/*", "factory-bench/results/*", "LICENSE", "bun.lock", "Cargo.lock"]
+extend-exclude = ["factory-bench/tasks/*/hidden/*", "factory-bench/results/*", "factory-bench/reviews/*", "LICENSE", "bun.lock", "Cargo.lock"]

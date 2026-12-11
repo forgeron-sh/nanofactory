@@ -17,3 +17,4 @@ ignores:
   - "factory-bench/prompts/**"
   - "factory-bench/notes/**"
   - "factory-bench/results/**"
+  - "factory-bench/authors/**"

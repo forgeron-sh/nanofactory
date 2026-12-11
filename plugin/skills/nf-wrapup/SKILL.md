@@ -18,7 +18,7 @@ This skill reads no core: each step below names the files and sections of the re
 5. **Fill** `${CLAUDE_PLUGIN_ROOT}/reference/templates/wrapup.html` as its comment says, after reading `reports.md`, The wrap-up: the script's output unchanged in `fd`, the block `day`, the words `L`, `<html lang>` and `<title>`; delete the comment.
 6. **Check** the page as `proof.md`, The proof, The page, says, with a short Playwright script. Fix and recheck; never publish a page that fails.
 7. Reads nothing new. **Publish** where `Proof pages` says, named by scope and date so that a second wrap-up the same day does not overwrite the first.
-8. **The project.** Read `records.md`, System projects and What the service keeps. Create the `Wrap-ups` system project if missing (`save_project`, System projects), or add its missing label `system`; never a second one. A team that holds it under its former name renames it and its index first (read `migrations.md`, From 0.19.1 to 0.20.0, only then). Read it back.
+8. **The project.** Read `records.md`, System projects and What the service keeps. Create the `Wrap-ups` system project if missing (`save_project`, System projects), or add its missing label `system`; never a second one. A team that holds it under its former name is handed to `nf-migrate`: say so to the owner, and stop. Read it back.
 9. **The document.** Reads nothing new. In its drive, the document from `${CLAUDE_PLUGIN_ROOT}/reference/templates/wrapup-document.md` (The wrap-up, Its document). Read it back.
 10. **Index.** Reads nothing new. One row at the top of the `Wrap-ups` index, from `${CLAUDE_PLUGIN_ROOT}/reference/templates/wrapups.md`, created when missing (The wrap-up, The index). Read it back and check the row.
 

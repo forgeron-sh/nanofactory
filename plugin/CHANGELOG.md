@@ -2,6 +2,15 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.25.0
+
+`nf-migrate` brings a team up to the plugin's version (Nanofactory P-NF-30: NF-136, NF-137; decision NF-121). Every team acts once: migration in [`skills/nf-migrate/migrations.md`](skills/nf-migrate/migrations.md).
+
+- **The skill `nf-migrate`** reads the team's `Method version` line, or places a team without it by the markers of a version; lists the migration steps between that version and the plugin's; checks which already hold; shows the owner the plan in three lists (automatic, for the owner, in the repository); applies the approved steps with every record read back; runs `nf-audit`; and writes the new `Method version` line. `nf-setup` and `nf-wrapup` hand an existing team, a record in an old layout and a repository older than 0.6.0 over to it.
+- **The migrations leave the reference**: `reference/migrations.md` moves to `skills/nf-migrate/migrations.md`, read only by `nf-migrate`, with a new section Markers of a version. `METHOD.md` says where they are.
+- **The `Method version` line** of a team's `Configuration` (`Method version: x.y.z (YYYY-MM-DD)`) is defined in `setup.md`, Where things are; `nf-setup` writes it when it sets a team up and `nf-migrate` rewrites it after a migration.
+- **Audit**: new rule A3 (the line missing, or older than the plugin's version; fix: run `nf-migrate`). The exemptions of G1, L1 and T18, and the ticket already `Done` of `landing.md`, Landing a ticket, are dated from the line: its date is the team's cut-off, and a team without the line has no exemption.
+
 ## 0.24.0
 
 Each rule is written once, simply (Nanofactory P-NF-29: NF-130, NF-131, NF-132, NF-133, NF-134; decisions NF-121 and NF-120). Every rule is kept, and four change by the owner's answers of NF-120. Every team acts once: migration in [`reference/migrations.md`](reference/migrations.md).

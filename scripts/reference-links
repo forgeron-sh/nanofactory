@@ -11,7 +11,7 @@ These forms are checked, in every text file under the given paths (default plugi
   section N[, Heading]                   with no file before it, in a Markdown file: that file's own section N.
 An anchor is a heading or a bold run-in label that opens a line (**Landing a ticket.**); it matches when the
 text after the comma starts with it, case and backticks aside (a heading may hold commas). CHANGELOG.md and
-migrations.md are not scanned: they describe past versions, in the names those versions had. x.md is resolved in the reference folder, after
+migrations.md (plugin/skills/nf-migrate/) are not scanned: they describe past versions, in the names those versions had. x.md is resolved in the reference folder, after
 what precedes "reference/" in its path; names of files outside the reference (AGENTS.md, CLAUDE.md, README.md,
 CHANGELOG.md, SKILL.md) and paths whose first folder is not one of the reference (docs/x.md) are left alone
 unless written under reference/.

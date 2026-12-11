@@ -7,6 +7,31 @@ claude plugin marketplace add forgeronsh/nanofactory#v0.6.0
 claude plugin install nanofactory@nanofactory
 ```
 
+## Markers of a version
+
+A team whose `Configuration` has no `Method version` line is placed by these markers, read in Linear: its version is at least the highest one whose marker holds, with every marker below it holding too. A marker whose record the team does not have yet (no project, no `Product`) holds. The markers give a lower bound, never an exact version.
+
+| Version | Marker |
+| --- | --- |
+| 0.21.0 | the team has the issue status `Landing` |
+| 0.20.0 | the team's system project of wrap-ups, if it has one, is named `Wrap-ups` |
+| 0.19.0 | the workspace's team NF has the system project `Planning`, with `Calibration` and `Allocation` in its drive |
+| 0.18.0 | the workspace has the project label `system`, and the team's system projects carry it |
+| 0.16.0 | the Features table of `Product` has the column `Proof` |
+| 0.15.0 | `Configuration` has the lines `Proof pages` and `Proof pages language`, and the team has the document `Deliveries` |
+| 0.11.0 | the team has the document `Research`, or no `Research: ...` document |
+| 0.8.0 | every project of the team has a label of the group `Delivery` |
+
+## From 0.24.0 to 0.25.0
+
+The skill `nf-migrate` brings a team up to the plugin's version, and a team's `Configuration` says which version it follows (P-NF-30, decision NF-121). The migrations are now in `skills/nf-migrate/migrations.md`, read only by `nf-migrate`.
+
+In Linear, once per team: run `nf-migrate`. It places the team by the markers of a version, applies what the sections below this one still ask, and writes the line `Method version: 0.25.0 (YYYY-MM-DD)` in `Configuration` (`setup.md`, Where things are). Until then audit rule A3 reports the team, and the exemptions of G1, L1 and T18 do not apply to it: the date of the line is the team's cut-off for them.
+
+In the repository, once: if the method section of `AGENTS.md` lists the plugin's skills, add `nf-migrate` to the list, after `nf-setup`. A repository that cites `reference/migrations.md` repoints it to `skills/nf-migrate/migrations.md`.
+
+From now on `nf-setup` writes the `Method version` line when it sets a team up, and `nf-migrate` rewrites it after each migration.
+
 ## From 0.23.0 to 0.24.0
 
 The reference and the skills are rewritten simply, every rule kept (P-NF-29, decisions NF-121 and NF-120). The method section of `AGENTS.md` does not change.

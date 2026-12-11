@@ -1,6 +1,6 @@
 # The Nanofactory plugin
 
-The method as a Claude Code plugin: the skills `nf-*` and the files they read in `reference/` (`METHOD.md` and its map of the files, `core.md` and the topic files, the templates, the migrations). A repository that uses it keeps one section of its `AGENTS.md`, nothing else.
+The method as a Claude Code plugin: the skills `nf-*` and the files they read in `reference/` (`METHOD.md` and its map of the files, `core.md` and the topic files, the templates); the migrations are read only by `nf-migrate`, in its own folder. A repository that uses it keeps one section of its `AGENTS.md`, nothing else.
 
 ## In a repository
 

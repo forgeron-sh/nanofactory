@@ -10,5 +10,6 @@ cd "$(dirname "$0")/.."
 # plugin/scripts/velocity and plugin/scripts/schedule, on synthetic planning snapshots;
 # plugin/scripts/factory-data, on synthetic snapshots and a stub gh;
 # scripts/reference-inventory and scripts/reference-links, on synthetic reference files, the move in git and the real tree.
+# the Method version line of Configuration and audit rule A3, on the real reference.
 python3 -m unittest discover -s scripts/tests -p "test_*.py"
 echo "test: ok"

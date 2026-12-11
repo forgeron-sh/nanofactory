@@ -2,6 +2,10 @@
 
 Up to 0.5.1, the versions of the Codebase layer `nanofactory`; since 0.6.0, of the Claude Code plugin.
 
+## 0.25.1
+
+The release of 0.25.0. Its tag `v0.25.0` was made before `nf-migrate` reached `main`: it points at the commit of 0.24.0, and a protected tag cannot be moved. 0.25.1 holds what 0.25.0 says, with no other change. A team on the tag `v0.25.0` updates to `v0.25.1`; its migration is the one of 0.25.0.
+
 ## 0.25.0
 
 `nf-migrate` brings a team up to the plugin's version (Nanofactory P-NF-30: NF-136, NF-137; decision NF-121). Every team acts once: migration in [`skills/nf-migrate/migrations.md`](skills/nf-migrate/migrations.md).

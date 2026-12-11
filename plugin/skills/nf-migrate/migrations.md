@@ -22,6 +22,16 @@ A team whose `Configuration` has no `Method version` line is placed by these mar
 | 0.11.0 | the team has the document `Research`, or no `Research: ...` document |
 | 0.8.0 | every project of the team has a label of the group `Delivery` |
 
+## From 0.24.0 to 0.25.0
+
+The skill `nf-migrate` brings a team up to the plugin's version, and a team's `Configuration` says which version it follows (P-NF-30, decision NF-121). The migrations are now in `skills/nf-migrate/migrations.md`, read only by `nf-migrate`.
+
+In Linear, once per team: run `nf-migrate`. It places the team by the markers of a version, applies what the sections below this one still ask, and writes the line `Method version: 0.25.0 (YYYY-MM-DD)` in `Configuration` (`setup.md`, Where things are). Until then audit rule A3 reports the team, and the exemptions of G1, L1 and T18 do not apply to it: the date of the line is the team's cut-off for them.
+
+In the repository, once: if the method section of `AGENTS.md` lists the plugin's skills, add `nf-migrate` to the list, after `nf-setup`. A repository that cites `reference/migrations.md` repoints it to `skills/nf-migrate/migrations.md`.
+
+From now on `nf-setup` writes the `Method version` line when it sets a team up, and `nf-migrate` rewrites it after each migration.
+
 ## From 0.23.0 to 0.24.0
 
 The reference and the skills are rewritten simply, every rule kept (P-NF-29, decisions NF-121 and NF-120). The method section of `AGENTS.md` does not change.

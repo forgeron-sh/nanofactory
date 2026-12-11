@@ -11,7 +11,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] It is one concern: no reviewer could accept one part of its pull request and refuse another (the split test, `writing.md` section 2), and it is not smaller than what a reviewer can judge alone.
 - [ ] It holds no open question: each one is a `Question` ticket that *blocks* it, or a decision.
 - [ ] It says what and why, not a step-by-step plan.
-- [ ] It is in the team's active delivery, the `Foundation` or `Feature` project `In Progress`, and in the milestone it serves; or it is a one-shot fix (METHOD section 3) that no delivery of its team fits, and has no project.
+- [ ] It is in a delivery of the team `In Progress` (a `Foundation` or `Feature` project, with its branch) and in the milestone it serves; or it is a one-shot fix (METHOD section 3) that no delivery of its team fits, and has no project.
 - [ ] Its acceptance has one to six checks, each passing or failing, and every check is a command or an observation that exists today in this repository (no command to be invented, no check that only works after the merge).
 - [ ] It fits in one pull request that a person reads in a few minutes; otherwise it is split into sub-issues, and those are the tickets made ready.
 - [ ] `Budget` is set, in minutes (60 by default), and fits the work; more than two hours means two tickets.
@@ -39,7 +39,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] Every deliverable is a document in the drive it belongs to, with its title prefix, and is cited in the **Done** comment; a file that is not text stays on its spike or bench branch, or where it was made, and is linked by commit.
 - [ ] The comments follow `templates/comments.md`: **Started** (and a **Resumed** per later session), the **Progress** that matter, and **Done** with its checks and its telemetry.
 - [ ] The work wrote no record of planning: no project, initiative or pitch, and edited no project or team document it did not create. `Product` and `Architecture` only through the ticket's delta.
-- [ ] If the work finished or changed a feature, a term, the status line or a component, its delta is applied with `patch` and read back, **Delta applied** is commented on the ticket, and the **Done** has its `Updates` line (and `Proof owed` for a feature); otherwise there is no `Updates` line (METHOD section 3, The delta).
+- [ ] If the work finished or changed a feature, a term, the status line or a component, the **Done** has its `Updates` line (and `Proof owed` for a feature); a standalone ticket also applies its delta with `patch`, reads it back and comments **Delta applied**, while a ticket of a delivery leaves it owed to the landing; otherwise there is no `Updates` line (METHOD section 3, The delta).
 - [ ] `nf-audit` on this ticket prints nothing.
 - [ ] The pull request's title is in Conventional Commits and ends with the ticket's identifier in parentheses (`feat: configurations can include files (FOR-12)`); its body says what was verified and what was not.
 
@@ -66,6 +66,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] Its last exit criterion is its **Updates** line, naming the features of `Product` and their proofs, the glossary terms and the sections of `Architecture` it will update, or `none` (METHOD section 3).
 - [ ] Its risks and what is out of scope are written.
 - [ ] It holds milestones, each checked by checklist F, and its project dependencies are set without a cycle.
+- [ ] A `Foundation` or `Feature` delivery has its landing ticket (kind `Task`, label `landing`) in its last milestone, *blocked by* its other tickets (METHOD section 10, The landing).
 
 ## E. Before an initiative is `Proposed`
 

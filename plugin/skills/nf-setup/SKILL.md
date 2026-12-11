@@ -31,7 +31,7 @@ Read what exists first, and create only what is missing: never a duplicate, neve
    - the group `Kind` and its labels `Decision`, `Bench`, `Spike`, `Defect`, `Risk`, `Debt`, `Task`, `Request`, `Question`;
    - the group `Verdict` and its labels `confirmed`, `conditional`, `refuted`, `inconclusive`;
    - the group `Mode` and its labels `afk`, `hitl`;
-   - the labels `review:fs`, `review:secrets`, `review:input`, `review:concurrency`, `review:contract`, `review:data`.
+   - the labels `review:fs`, `review:secrets`, `review:input`, `review:concurrency`, `review:contract`, `review:data`, `review:merge`, and the plain label `landing` (a delivery's landing ticket, METHOD section 10).
    Check that a group is exclusive: adding a second `Kind` label to an issue must be refused. If it is not, tell the owner (`nf-audit` K1 then carries the rule alone).
 
    And the workspace **project** label group `Delivery`, exclusive, with `Foundation`, `Feature` and `Study` (`list_project_labels`, then `save_project_label`). Give every delivery of the team its type, asking the owner when it is not obvious: the first delivery of a repository is `Foundation`, research is `Study`, the rest `Feature`. And the plain project label `system` (METHOD section 3, System projects).

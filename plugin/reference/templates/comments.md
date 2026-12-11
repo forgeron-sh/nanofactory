@@ -97,6 +97,22 @@ The pull request is in main, merged by the orchestrator.
 
 Pull request: <https://github.com/forgeronsh/example/pull/42>, merged as 5c8d0a2
 
+A landing ticket's **Done** (`nf-land`) names the delivery's merge and always has its `Late finds` line, `none` when the heavy tier passed at once:
+
+```text
+**Done**
+
+P-FOR-3 is on main: two conflicts with P-FOR-2 resolved (lockfile, changelog), the heavy tier green at the second run, the proofs made at the merge commit.
+
+✓ Heavy tier green on the delivery pull request
+✓ Every delivery ticket Done and merged into delivery/P-FOR-3-sign-in
+
+Pull request: <https://github.com/forgeronsh/example/pull/40>, merged as 8e2b7c1
+Late finds: test (FOR-21, built on by FOR-23 and FOR-24), fixed in the landing.
+Updates: Product, row `sign in` finished (~), applied for FOR-21 and FOR-23. Proof made: sign in.
+Time: 48 of 60 min. Cause: none.
+```
+
 ## Answered
 
 **Answered**
@@ -119,7 +135,7 @@ FOR-24 amends this decision: unknown keys are now an error.
 
 The Architecture document now carries what this decision changes: unknown configuration keys are an error.
 
-<!-- Also written by a ticket on itself, before its Done, for the delta of its own work: "Product now carries what this
+<!-- Also written by a standalone ticket on itself, before its Done, and by a landing on each ticket of its delivery that owed one, for the delta of that work: "Product now carries what this
      ticket changed: the feature `config includes` is finished; its proof is owed." -->
 
 ## Audit fix

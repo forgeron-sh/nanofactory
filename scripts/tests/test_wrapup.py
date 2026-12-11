@@ -142,7 +142,7 @@ class DocumentAndIndex(unittest.TestCase):
 class MethodSection(unittest.TestCase):
     def setUp(self):
         text = read(METHOD)
-        self.method = section(text, "## Milestones, productivity, the wrap-up and Health", "\n### What is retired")
+        self.method = section(text, "## Milestones, productivity, the wrap-up and Health", "\n### Names not to use")
 
     def test_the_wrap_up_lists_its_sections_in_their_place(self):
         self.assertIn("what was done, by milestone; the productivity of the day in the history of working days; "

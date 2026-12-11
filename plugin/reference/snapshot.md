@@ -2,11 +2,11 @@
 
 ## The planning snapshot
 
-The scripts of `scripts/` that compute the figures of points, velocity, allocation and schedule (NF-75 point 16) read one JSON file, the planning snapshot. An agent writes it from what it read in Linear; no script reads Linear. The format is defined here, once, for every script. `scripts/velocity` and `scripts/schedule` read the fields marked `reads` in their column (`schedule` reuses the reader of `velocity`, so it reads every field `velocity` reads); a test of the repository fails when a script reads a field this section does not list or marks. A field a script does not read may be present: it is ignored.
+The scripts of `scripts/` that compute the figures of points, velocity, allocation and schedule read one JSON file, the planning snapshot. An agent writes it from what it read in Linear; no script reads Linear. The format is defined here, once, for every script. `scripts/velocity` and `scripts/schedule` read the fields marked `reads` in their column (`schedule` reuses the reader of `velocity`, so it reads every field `velocity` reads); a test of the repository fails when a script reads a field this section does not list or marks. A field a script does not read may be present: it is ignored.
 
 Dates are `YYYY-MM-DD`; a time is a UTC timestamp such as `2026-12-10T09:30:00Z`. A value that Linear does not hold is `null`, never invented. Points are on the scale 1, 2, 3, 5, 8, 13, 21.
 
-Since 0.19.0 (NF-92, NF-100) the allocation of shares per project and the pilot order are retired: no skill writes `allocation` any more, and a snapshot written without it holds an empty `weeks` and `days`, which every script reads as the total 1 and no share. The fields stay in this section until the scripts that read them are changed, so that no script reads a field the section does not list; the working calendar stays and is the only part of the `Allocation` document still written.
+No skill writes `allocation`. A snapshot without it has an empty `weeks` and `days`, which every script reads as the total 1 and no share. The fields stay listed here because scripts still read them, and no script reads a field this section does not list. The working calendar is the only part of the `Allocation` document that is written.
 
 ### The snapshot
 
@@ -30,7 +30,7 @@ Since 0.19.0 (NF-92, NF-100) the allocation of shares per project and the pilot 
 | `team` | string | the team's key | reads | reads |
 | `kind` | string | the Kind label; only `Task`, `Defect` and `Debt` are work | reads | reads |
 | `project` | string or null | the project's identifier, `P-NF-20` | reads | reads |
-| `status` | string | the ticket's status; `Landing` and `Done` count as done (NF-110) | reads | reads |
+| `status` | string | the ticket's status; `Landing` and `Done` count as done | reads | reads |
 | `planned_points` | number or null | the Estimate field | reads | reads |
 | `planned_afterwards` | boolean | true when a `Planned afterwards` comment is on the ticket | reads | reads |
 | `measured_points` | number or null | the points of its **Points** comment | reads | reads |
@@ -156,7 +156,7 @@ One entry per row of the `Sessions` documents.
 
 ### What `scripts/factory-data` does with it
 
-`scripts/factory-data` (NF-94, decision NF-100) reads the same snapshot through `velocity` and `schedule`, and the fields it adds (those marked `no | no` above), and prints one JSON document. Each section carries its source and date in `sources`; the `version` holds the build time and the first 12 hex digits of the SHA-256 of the document without its `version`, serialised with sorted keys. No figure of a report is computed anywhere else.
+`scripts/factory-data` reads the same snapshot through `velocity` and `schedule`, and the fields it adds (those marked `no | no` above), and prints one JSON document. Each section carries its source and date in `sources`; the `version` holds the build time and the first 12 hex digits of the SHA-256 of the document without its `version`, serialised with sorted keys. No figure of a report is computed anywhere else.
 
 - **`productivity`**: per working day (a day not worked is left out), the planned points of the work tickets closed (`Landing` or `Done`) that day, the agent hours (the `active_seconds` of the sessions that started that day) and their ratio. `planning` is the median of the last 15 working days with both points and hours, with the first and third quartiles; `provisional` under 3 days, `not estimable` with none.
 - **`milestones`**: per project not `Completed` or `Canceled`, its milestones in order, each with its outcome and done criterion (the `- Outcome:` and `- Done when:` lines of its description), its target date, the planned points (a ticket with no estimate counts 0), `to_estimate` when a ticket has none, `over_cap` above 20 points, `waits_for`, and against its target date the points left, the working days left, the agent hours needed at the planning productivity and per working day, and `overdue`. A milestone with no ticket is valid and is never done. It waits for the milestone that owns a ticket blocking one of its tickets (`relation`); a project dependency is a wait on that project being `Completed` (`dependency`, on every milestone of the project). When no relation joins two milestones of a project, each waits for the one before it (`order`). `available`: not done and every wait met. A milestone is completed when it has tickets and all are Done, on the day of the latest of their completions.
@@ -167,9 +167,9 @@ One entry per row of the `Sessions` documents.
 ### What `scripts/velocity` computes from it
 
 - **Active day**: a worked day (a working weekday, neither a day off nor skipped) on which a team, or the factory, completed at least one work ticket with planned points. Work completed on a day not worked, or with no planned points, is counted in "left out" and never in a day.
-- **Vmax and the provisional value**: NF-75 point 11 over the factory's active days whose total allocation (the day's entry, else the latest week's) is at least 0.5: the 75th percentile (linear interpolation) of the day's planned points over its total allocation, over the last 10 such days, measured from 5; with fewer, `not estimable` and the mean as the `provisional` value.
+- **Vmax and the provisional value**: over the factory's active days whose total allocation (the day's entry, else the latest week's) is at least 0.5: the 75th percentile (linear interpolation) of the day's planned points over its total allocation, over the last 10 such days, measured from 5; with fewer, `not estimable` and the mean as the `provisional` value.
 - **Share and expected throughput** of an active project on `as_of`: its set share, else an equal part of what the set shares leave of the total; times Vmax, or the provisional value with its label.
-- **Estimation bias** (NF-75 point 14): the median of the natural log of planned over measured points, the share exact and the share within one scale step, over closed (`Landing` or `Done`) work tickets with both values on the scale, not planned afterwards; from 10 tickets, otherwise `not enough data`.
+- **Estimation bias**: the median of the natural log of planned over measured points, the share exact and the share within one scale step, over closed (`Landing` or `Done`) work tickets with both values on the scale, not planned afterwards; from 10 tickets, otherwise `not enough data`.
 
 ### What `scripts/schedule` computes from it
 

@@ -23,7 +23,7 @@ Part of the `nanofactory` Claude Code plugin; the paths in this file are relativ
 - `review.md`: the targeted review, for its author.
 - `reviewer.md`: the targeted review, for its reviewer, and the `Review` document.
 - `telemetry.md`: the end of the Done comment, the session report, the points comment, planned and measured points.
-- `reports.md`: productivity, the wrap-up, its formulas, Health, the working calendar, and what is retired.
+- `reports.md`: productivity, the wrap-up, its formulas, Health, the working calendar, and the names not to use.
 - `snapshot.md`: the planning snapshot and what the scripts compute from it.
 - `audit.md`: the checks and the audit rules.
 - `setup.md`: the section of a repository's `AGENTS.md`, the `Configuration` document and the views.

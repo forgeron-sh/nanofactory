@@ -1,6 +1,6 @@
 <!-- Template of the Calibration document: one document, fixed title `Calibration`, in the drive of the team NF's
      `Planning` system project (records.md, System projects, and ticket.md, Planned points). It serves every team of the
-     workspace, and it is the only record of the formula of points (decision NF-75 point 7).
+     workspace, and it is the only record of the formula of points.
      Written by planning (`nf-plan`), never by the agent that codes a ticket. Read by `nf-session`
      (the formula of the Points comment), by `nf-wrapup` (the formula version and the bias) and by `nf-health`
      (the price per model of the bill).
@@ -16,7 +16,7 @@
      A ticket is named as an anchor in the `Points` line of the details of the tickets it serves.
      Estimation quality: from 10 tickets with prospective planned points (never those marked `Planned afterwards`),
      from `scripts/velocity`; before that, the words `not enough data`.
-     Price per model (NF-92 point 9): one row per model served, filled by the owner and never by an agent: the
+     Price per model: one row per model served, filled by the owner and never by an agent: the
      price of a million tokens of each kind, in the currency named, and the date the price was read. `nf-health`
      multiplies the tokens of the transcripts by it; a model with no row, or an empty cell, has its tokens shown and
      its cost said not measured. A price is never taken from memory. -->
@@ -25,9 +25,9 @@
 ## Version v1
 
 - Date: 2026-12-10
-- Set on: 22 tickets of team CB completed on 2026-12-10, measured under the formula below on whole-session durations, waits included (decision NF-75 point 5, calibration v1).
+- Set on: 22 tickets of team CB completed on 2026-12-10, measured under the formula below on whole-session durations, waits included (calibration v1).
 - Why: the first version. The research proposed 20 minutes per point; at that unit 17 of the 22 tickets fall to 1 point. At 5 minutes per point they spread over 1 to 13 and none reaches 21.
-- Next recalibration: after 30 more tickets measured on active time, or earlier when the anchors drift by more than one scale step (NF-75 point 8).
+- Next recalibration: after 30 more tickets measured on active time, or earlier when the anchors drift by more than one scale step.
 
 ```json
 {

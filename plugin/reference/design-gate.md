@@ -1,12 +1,55 @@
 # The design gate
 
+A `Feature` delivery settles its design before its execution tickets: no `Task`, `Defect` or `Debt` of it is `Todo` while a choice it builds on is still open.
+
+## The Design milestone
+
+- It is the delivery's first milestone, first in the project's order, named `Design`.
+- It holds the delivery's design issues, and no product code.
+- Its `- Outcome:` says what is settled; its `- Done when:` is that every issue of `Design` is closed with an answer.
+- Design issues carry no planned points.
+
+| Design issue | One for each |
+| --- | --- |
+| a decision of kind `architecture` | architectural choice the delivery depends on |
+| a decision of kind `product` | product or interface choice |
+| a spike of type `concept`, whose `Research` document shows the interface | visible interface the delivery adds or changes: a command with its flags and output, a screen, a file format others read |
+| a spike or a bench | question nobody can answer without trying or measuring |
+
+**Design runs one delivery ahead.** The `Design` of a delivery `Planned` may be worked before the owner starts it, while the deliveries in progress execute; only its execution tickets wait for the owner's go and for the gate. The owner accepts its decisions in the same sitting as they start the delivery, so that the gate costs no day of its own.
+
+**With milestones that do not land alone.** `Design` lands no code itself: it is done before the execution tickets branch from the delivery's branch, and the execution builds on it. Each `Feature` delivery in progress has its own `Design`, its own branch and its own landing.
+
+## The Design line
+
+The delivery's details say how its gate is met, in one of three forms:
+
+| Line | When |
+| --- | --- |
+| `Design: milestone` | the delivery has a `Design` milestone |
+| `Design: none,` and the reason | it has no design question: it applies decisions already accepted, or changes nothing a person sees or a program reads; the owner reads the line when they start it |
+| `Design: settled by` and the projects or decisions | other work settled it; every decision named is `Done` |
+
+| Kind of work | Gate |
+| --- | --- |
+| `Feature` delivery | the gate above |
+| `Foundation` delivery | no `Design` milestone unless it has a design question (`Design: none, from the template`) |
+| `Study` delivery | no gate: its content is design |
+| one-shot fix | no delivery, so no gate |
+
 ## The gate
 
-**The design gate** (NF-109). A `Feature` delivery settles its design before its execution tickets: no `Task`, `Defect` or `Debt` of it is `Todo` while a choice it builds on is still open.
+`Design` is done when each of its issues is closed with an answer:
 
-- **The `Design` milestone.** Its first milestone, first in the project's order, is named `Design`. It holds the delivery's design issues, and no product code: a decision of kind `architecture` for each architectural choice the delivery depends on, a decision of kind `product` for each product or interface choice, a spike of type `concept` for any visible interface the delivery adds or changes (a command with its flags and output, a screen, a file format others read), whose `Research` document shows it, and a spike or a bench for each question nobody can answer without trying or measuring. Its `- Outcome:` says what is settled; its `- Done when:` is that every issue of `Design` is closed with an answer. Design issues carry no planned points.
-- **The gate.** `Design` is done when each of its issues is closed with an answer: a decision `Done`, with its **Delta applied** when its delta is not empty, or `Canceled` or `Duplicate` with a successor that is `Done`; a spike `Done` with its `Verdict` and its `Research` document; a bench `Done`. What a `refuted` or `inconclusive` spike leaves open becomes a new design issue of `Design`. `nf-next` makes no execution ticket of the delivery `Todo` before; `nf-audit` reports a breach (rule G1).
-- **Design runs one delivery ahead.** The `Design` of a delivery `Planned` may be worked before the owner starts it, while the deliveries in progress execute: only its execution tickets wait for the owner's go and for the gate. The owner accepts its decisions in the same sitting as they start it, so that the gate costs no day of its own.
-- **Who passes it.** Nobody opens it by hand: it holds when the design issues are closed. The human acts inside it are those of the owner-only moves (Statuses above), the acceptance of decisions and the approval of `hitl` spike criteria; the owner may delegate the acceptance of small design decisions for one delivery with a **Design delegated** comment on its project, and each acceptance made under it carries an **Accepted under delegation** comment citing that comment.
-- **The `Design:` line.** The delivery's details say how its gate is met: `Design: milestone`; `Design: none,` and the reason, when it has no design question (it applies decisions already accepted, or changes nothing a person sees or a program reads; the owner reads the line when they start it); or `Design: settled by` and the projects or decisions that settled it, every decision `Done`. A `Foundation` has no `Design` milestone unless it has a design question (`Design: none, from the template`); a `Study` has no gate, its content is design; a one-shot fix has no delivery.
-- **With milestones that do not land alone.** `Design` is the first step of the delivery, done before its execution tickets branch from the delivery's branch: it lands no code itself, and the delivery's execution builds on it. The rule holds whether one or several `Feature` deliveries are in progress at once: each has its own `Design`, its own branch and its own landing.
+| Issue | Closed with an answer when |
+| --- | --- |
+| decision | `Done`, with its **Delta applied** when its delta is not empty; or `Canceled` or `Duplicate` with a successor that is `Done` |
+| spike | `Done`, with its `Verdict` and its `Research` document |
+| bench | `Done` |
+
+- What a `refuted` or `inconclusive` spike leaves open becomes a new design issue of `Design`.
+- `nf-next` makes no execution ticket of the delivery `Todo` before the gate holds; `nf-audit` reports a breach (rule G1).
+- Nobody opens the gate by hand: it holds when the design issues are closed.
+- The human acts inside it are the owner-only moves (`core.md`, Owner-only moves), the acceptance of decisions, and the approval of `hitl` spike criteria.
+
+**Delegation.** The owner may delegate the acceptance of small design decisions for one delivery with a **Design delegated** comment on its project. Each acceptance made under it carries an **Accepted under delegation** comment citing that comment.

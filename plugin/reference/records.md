@@ -15,7 +15,8 @@ The documents attached to a level are that level's **drive**: where its delivera
 - A file that is not text (an image, an archive, a PDF, raw outputs) stays where it was made, or on the `spike/` or `bench/` branch that produced it, never merged and never on the default branch; the document links to it by commit, not by branch.
 - A document's title starts with what it is: `Deliverable: ...`, `Spec: ...`, `Note: ...`, `Research: ...`, `Pitch: ...`.
 - These titles are fixed: `Product`, `Architecture`, `Research` (the team's index of research), `Deliveries` (the team's index of what was delivered), `Wrap-ups` (the index of the `Wrap-ups` system project), `Calibration` and `Allocation` (the two documents of the `Planning` system project), `Review`, `Frame`, `Rounds`, `Delivery summary` and `Initiative summary`.
-- A wrap-up's document is titled `Wrap-up · scope · YYYY-MM-DD` (an old daily's stays `Daily · scope · YYYY-MM-DD`); a day's sessions document is `Sessions · YYYY-MM-DD`.
+- A wrap-up's document is titled `Wrap-up · scope · YYYY-MM-DD`; a day's sessions document is `Sessions · YYYY-MM-DD`.
+- A document titled `Daily · scope · YYYY-MM-DD` is a wrap-up under its first title: read it as one, and never rename it.
 - A deliverable is cited in the **Done** comment of the ticket that produced it.
 - When a delivery ends, planning moves the deliverables of its tickets that outlive it to the project's or the team's drive; working notes stay with their ticket.
 - Linear cannot move a document between drives: to move one, copy it into the new drive, point every link to the copy, then archive the original.

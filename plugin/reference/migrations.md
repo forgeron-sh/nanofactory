@@ -7,6 +7,16 @@ claude plugin marketplace add forgeronsh/nanofactory#v0.6.0
 claude plugin install nanofactory@nanofactory
 ```
 
+## From 0.21.0 to 0.22.0
+
+The reference is split into a core and topic files (P-NF-27, decision NF-121). No rule changes, so nothing changes in how a team works, and the method section of `AGENTS.md` does not change: it names `plugin/reference/METHOD.md`, which is still the entry point and now the map of the files.
+
+What moved: `protocol.md`, `writing.md` and `checklist.md` no longer exist, and the numbered sections of `METHOD.md` are gone. Their text is in `core.md` and the topic files that `METHOD.md` lists, one line each. A section is now cited by file and heading, as "`setup.md`, Where things are" for the old "METHOD.md section 2".
+
+In a repository, once: search the files it keeps beside its code (notes, its own `AGENTS.md` beyond the method section, templates such as `forgeronsh/template`) for `METHOD.md section`, `METHOD section`, `protocol.md`, `writing.md` and `checklist.md`, and repoint each to the file and heading `METHOD.md` gives for it.
+
+In Linear, once per team and optional: the same search in the documents that are still read (`Configuration`, `Architecture`, `Product`, the document and project templates made from `templates/`, whose comments now cite files and headings). Closed tickets, decisions and summaries keep their old citations as history: they name the version they were written under.
+
 ## From 0.20.0 to 0.21.0
 
 Four changes: the design gate (NF-107, decision NF-109), the coder and the targeted review (NF-106, decision NF-112), delivery branches with their landing (NF-108, decision NF-111), and the ticket status `Landing` (NF-105, decision NF-110). Each repository and each team acts once, between deliveries if it can.

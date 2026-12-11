@@ -1,13 +1,13 @@
 ---
 name: nf-land
-description: Land a delivery on the default branch through its landing ticket - merge the default branch into the delivery branch and resolve the conflicts, loop on the heavy tier until it is green, merge the delivery, then apply the deltas owed, make the proofs and close the delivery (Nanofactory method). Use when the owner or an orchestrator says to land a delivery (a project, e.g. P-FOR-3) or to run its landing ticket, once the owner has taken the delivery pull request out of draft.
+description: Land a delivery on the default branch through its landing ticket - merge the default branch into the delivery branch and resolve the conflicts, loop on the heavy tier until it is green, merge the delivery, then apply the deltas owed, make the proofs, mark each ticket Landed and close the delivery; or land a standalone ticket after its merge (Nanofactory method). Use when the owner or an orchestrator says to land a delivery (a project, e.g. P-FOR-3) or to run its landing ticket, once the owner has taken the delivery pull request out of draft, or to land a standalone ticket (e.g. FOR-12) merged into the default branch.
 ---
 
 # Land a delivery
 
 Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` (sections 3, 4, 6 and 10), `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` and `${CLAUDE_PLUGIN_ROOT}/reference/checklist.md` first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team, and the repository's checks: its full check is the heavy tier.
 
-A landing is a ticket's work (decision NF-111): the landing ticket of the delivery (kind `Task`, label `landing`), worked in a fresh session, with its claim, comments, budget, review and session report as `nf-run` says, and three differences: its branch is the delivery branch, its pull request is the delivery pull request, and after the merge it writes the records of the end of the delivery, which only it and planning write. Every comment follows `${CLAUDE_PLUGIN_ROOT}/reference/templates/comments.md`.
+A landing is a ticket's work (decision NF-111): the landing ticket of the delivery (kind `Task`, label `delivery-landing`), worked in a fresh session, with its claim, comments, budget, review and session report as `nf-run` says, and three differences: its branch is the delivery branch, its pull request is the delivery pull request, and after the merge it writes the records of the end of the delivery, which only it and planning write. Its second use is smaller: landing a standalone ticket after its merge (Land a standalone ticket, at the end). Every comment follows `${CLAUDE_PLUGIN_ROOT}/reference/templates/comments.md`.
 
 ## Read
 
@@ -15,7 +15,7 @@ The landing ticket and its comments; the project (`get_project` with milestones 
 
 ## Start
 
-1. Check: the ticket has the label `landing`, is `Todo`, or `Problem` with **Handed over** last; every other ticket of the delivery is `Done` and its pull request merged into the delivery branch; the delivery pull request is **out of draft** (the owner's move: if it is a draft, stop and say so; never take it out yourself); no other landing ticket of the team is `In Progress`, `In Review`, `Human` or `Problem` (if one is, stop: landings go one at a time). Otherwise stop and say why.
+1. Check: the ticket has the label `delivery-landing`, is `Todo`, or `Problem` with **Handed over** last; every other ticket of the delivery is `Done` and its pull request merged into the delivery branch; the delivery pull request is **out of draft** (the owner's move: if it is a draft, stop and say so; never take it out yourself); no other landing ticket of the team is `In Progress`, `In Review`, `Human` or `Problem` (if one is, stop: landings go one at a time). Otherwise stop and say why.
 2. Push nothing to claim: check out the delivery branch. On the ticket: status `In Progress`, assignee `me`, links to the delivery branch and the delivery pull request, the comment **Started** (`Branch: delivery/P-FOR-3-slug`) or **Resumed**. Read it back. Note the time: the `Budget` counts all sessions.
 
 ## Merge the default branch in
@@ -34,7 +34,7 @@ The landing ticket and its comments; the project (`get_project` with milestones 
 
 ## Review, only with review:merge
 
-Comment **Progress** saying the review is asked, set `In Review`, and ask for a fresh `nf-review` on the landing ticket and the delivery pull request: its riskiest invariant is that the merged result keeps the acceptance of both deliveries. Fix its blocking findings in one second round at most. A reviewed landing is merged by the owner: comment **Blocked** asking for the merge, status `Human`, and resume after it with **Resumed**.
+Comment **Progress** saying the review is asked, set `In Review`, and ask for a fresh `nf-review` on the landing ticket and the delivery pull request: its riskiest invariant is that the merged result keeps the acceptance of both deliveries. The review follows `${CLAUDE_PLUGIN_ROOT}/reference/review.md` like every targeted review (NF-112): realistic actor, verified findings, the class named, the second round by a fresh session. Fix its blocking findings in one second round at most. A reviewed landing is merged by the owner: comment **Blocked** asking for the merge, status `Human`, and resume after it with **Resumed**.
 
 ## Merge the delivery
 
@@ -56,7 +56,7 @@ A feature proof is made when a feature is finished, and remade when a change to 
 
 ### Close the delivery
 
-1. **The deltas owed.** For each ticket of the delivery whose **Done** has an `Updates` line, apply its entries to `Product` and `Architecture` (`save_document` with `patch`, anchored on the lines it changes, read back), set a feature it finished or changed to its status with its `Proof` cell `owed`, and comment **Delta applied** on that ticket. Then check each exit criterion with evidence, the **Updates** line included: read it item by item. Make the feature proofs still `owed` (above), apply what is not yet applied (a term, a section of `Architecture`, a status), and read `Product` back. A delivery does not close with an update left undone: if one cannot be applied, say what is left, tell the owner, and keep the project `In Progress`. For a `Study`, each question is answered by a spike or bench `Done`, with its verdict and its `Research` document. If one fails, say so; do not lower it without the owner. The delivery is already on the default branch: what is left becomes a ticket, never a revert without the owner.
+1. **The deltas owed.** For each ticket of the delivery whose **Done** has an `Updates` line, apply its entries to `Product` and `Architecture` (`save_document` with `patch`, anchored on the lines it changes, read back), set a feature it finished or changed to its status with its `Proof` cell `owed`, and comment **Delta applied** on that ticket. Then comment **Landed** on every ticket of the delivery but the landing ticket (the merge commit, the deltas applied or none) and set it `Done` if it is not (until the team has the ticket status `Landing` of NF-110, its tickets are already `Done`, and **Landed** alone says they have landed). Then check each exit criterion with evidence, the **Updates** line included: read it item by item. Make the feature proofs still `owed` (above), apply what is not yet applied (a term, a section of `Architecture`, a status), and read `Product` back. A delivery does not close with an update left undone: if one cannot be applied, say what is left, tell the owner, and keep the project `In Progress`. For a `Study`, each question is answered by a spike or bench `Done`, with its verdict and its `Research` document. If one fails, say so; do not lower it without the owner. The delivery is already on the default branch: what is left becomes a ticket, never a revert without the owner.
 2. Read the planned and measured points of the delivery: run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/velocity --snapshot <file>` on a snapshot of the team and take the planned points of the delivery's tickets `Done` and the measured points beside them (the figures of the days it ran; `schedule` gives the same pair as done-to-date at the closing date); a figure that is not estimable stays so. Read the telemetry lines of the **Done** comments of its tickets, and of the team's one-shot fixes without a project closed since the last delivery ended (`METHOD.md` sections 3 and 8): time against budget, cause, review verdicts, tickets handed over past their budget. If a cause repeats, propose a decision on the method (`nf-decide`).
 3. Run `nf-audit` on the team; what it reports is fixed or listed for the owner.
 4. Gather the drive: the deliverables of its tickets (the `Deliverables` of their **Done** comments) that outlive the delivery are moved to the project's drive, or to the team's when they hold for the whole repository; Linear cannot move a document, so copy it into the new drive, point the links of the **Done** comments to the copy, then archive the original. Working notes stay with their ticket. `Research: ...` documents stay in the project's drive (NF-48). Then build its proof (`METHOD.md` section 4, The proof), below.
@@ -76,3 +76,13 @@ A feature proof is made when a feature is finished, and remade when a change to 
 3. **Last step: the session report.** Run `nf-session` for this session (role `coder`, the landing ticket, the delivery pull request, its `Areas`, `Budget`, round 1).
 
 Tell the owner, or the orchestrator, in a few lines: landed or not, the merge commit, the proof page, the late finds, and what waits on them.
+
+## Land a standalone ticket
+
+A standalone ticket (a one-shot fix without a project, `METHOD.md` section 3) has no landing ticket: it is landed on itself, after its pull request is merged into the default branch (`METHOD.md` section 10, Landing a ticket). Its session needs no claim: the ticket is closed, and its delta is all that is left.
+
+1. Check: the ticket has no project, its **Done** is written, and its pull request is merged into the default branch (`gh api`). If it is not merged, stop: there is nothing to land yet. If it has **Landed** already, stop: it has landed.
+2. If its **Merged** comment is missing, write it (by whom, the pull request and the merge commit).
+3. On the default branch at its merge commit, apply the entries of the `Updates` line of its **Done** to `Product` and `Architecture` (`save_document` with `patch`, anchored on the lines they change, read back), and comment **Delta applied**. No `Updates` line: nothing to apply. It owes no proof: a one-shot fix adds no feature.
+4. Comment **Landed** (the merge commit, the deltas applied or none) and set the ticket `Done` if it is not. Read it back.
+5. Run `nf-audit` on the ticket, then `nf-session` (role `coder`, the ticket, its pull request).

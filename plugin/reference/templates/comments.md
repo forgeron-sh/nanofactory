@@ -70,7 +70,7 @@ Time: 42 of 60 min. Cause: none.
 <!-- Done: the ✓ lines (✗ for a check that failed and was accepted by a person) cover every acceptance check, each naming the test or command that proves it.
      "Pull request" and the last line (Time, Cause) are always there; Review, Not verified, Outside the scope,
      New tickets, Deliverables and Updates only when they have something to say. Updates names the entries of the
-     ticket's delta applied to Product or Architecture, and "Proof owed: <feature>" when a feature was finished or changed. Write "2 sessions" after the minutes
+     ticket's delta to Product or Architecture, owed until nf-land applies them after the merge, and "Proof owed: <feature>" when a feature was finished or changed. Write "2 sessions" after the minutes
      when there was more than one: "Time: 80 of 90 min, 2 sessions. Cause: infra." The sentence says CI green, red or pending. -->
 
 A spike's **Done** has no pull request. It gives the verdict in the sentence, the criteria as ✓ and ✗ lines, then:
@@ -113,6 +113,19 @@ Updates: Product, row `sign in` finished (~), applied for FOR-21 and FOR-23. Pro
 Time: 48 of 60 min. Cause: none.
 ```
 
+## Landed
+
+**Landed**
+
+This ticket's work is on main with P-FOR-3, and the delta it owed is applied.
+
+Landed with: P-FOR-3, merged as 8e2b7c1
+Updates: Product, row `config includes` finished (~), glossary term `include` (+).
+
+<!-- Written by nf-land on each ticket of a delivery after the delivery's merge, and on a standalone ticket after its own merge
+     ("This ticket's work is on main, merged as 5c8d0a2; nothing was owed."). The landing ticket itself gets none.
+     Updates only when a delta was applied. -->
+
 ## Answered
 
 **Answered**
@@ -135,7 +148,7 @@ FOR-24 amends this decision: unknown keys are now an error.
 
 The Architecture document now carries what this decision changes: unknown configuration keys are an error.
 
-<!-- Also written by a standalone ticket on itself, before its Done, and by a landing on each ticket of its delivery that owed one, for the delta of that work: "Product now carries what this
+<!-- Also written by nf-land, after the merge into the default branch, on each ticket whose delta it applied (each ticket of a landed delivery that owed one, or a landed standalone ticket), for the delta of that work: "Product now carries what this
      ticket changed: the feature `config includes` is finished; its proof is owed." -->
 
 ## Design delegated

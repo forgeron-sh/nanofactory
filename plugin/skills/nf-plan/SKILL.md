@@ -1,11 +1,11 @@
 ---
 name: nf-plan
-description: Keep the plan true in Linear (Nanofactory method): initiatives, pitches, deliveries as projects with their branch and landing ticket, triage, product and architecture documents, project and initiative updates and statuses. Use when the owner asks to plan or re-plan, to add an initiative, shape a pitch or start a delivery, when a delivery has landed or a study ends, when a decision was accepted, or when the triage must be sorted. The landing of a delivery is nf-land's.
+description: Keep the plan true in Linear (Nanofactory method): initiatives, pitches, deliveries as projects with their branch and landing ticket, triage, product and architecture documents, project and initiative updates and statuses. Use when the owner asks to plan or re-plan, to add an initiative, shape a pitch or start a delivery, when a delivery has landed or a study ends, when a decision was accepted, or when the triage must be sorted. The landing of a delivery, and of a standalone ticket after its merge, is nf-land's.
 ---
 
 # Plan with Nanofactory
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` sections 3, 4 (with its updates and statuses) and 8, `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` and `${CLAUDE_PLUGIN_ROOT}/reference/writing.md` sections 1, 5 and 6 first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team. Planning is the only writer of projects, initiatives, pitches, `Product`, `Architecture` and the drives of the team, the initiatives and the projects (the work of a ticket may only add deliverables to a project's drive).
+Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` sections 3, 4 (with its updates and statuses) and 8, `${CLAUDE_PLUGIN_ROOT}/reference/protocol.md` and `${CLAUDE_PLUGIN_ROOT}/reference/writing.md` sections 1, 5 and 6 first if they are not in context. The `Work method: Nanofactory` section of `AGENTS.md` gives the workspace and the team. Planning is the only writer of projects, initiatives, pitches and the drives of the team, the initiatives and the projects (the work of a ticket may only add deliverables to a project's drive), and writes `Product` and `Architecture` for the delta of an accepted decision; `nf-land` writes them for the deltas of work that has landed.
 
 ## Keep the plan true
 
@@ -30,7 +30,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/reference/METHOD.md` sections 3, 4 (with its updates
 
 ## Apply an accepted decision
 
-When the owner has moved a decision to `Done` and its `## Delta` is not empty: apply each entry to the `Product` or `Architecture` document (`save_document` with `patch`), then comment **Delta applied** on the decision (documents, entries; `${CLAUDE_PLUGIN_ROOT}/reference/templates/comments.md`). An entry that does not apply cleanly is a question to the owner, not a guess. A ticket applies the delta of its own work itself at close (`nf-run`, Close; `METHOD.md` section 3, The delta): do not redo it, only read it.
+When the owner has moved a decision to `Done` and its `## Delta` is not empty: apply each entry to the `Product` or `Architecture` document (`save_document` with `patch`), then comment **Delta applied** on the decision (documents, entries; `${CLAUDE_PLUGIN_ROOT}/reference/templates/comments.md`). An entry that does not apply cleanly is a question to the owner, not a guess. The delta of a ticket's work is never applied at its close: `nf-land` applies it after the merge into the default branch (`METHOD.md` section 3, The delta). Do not apply it yourself, only read it.
 
 ## The end of a delivery: its landing
 

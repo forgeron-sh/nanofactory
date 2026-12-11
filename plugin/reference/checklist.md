@@ -41,8 +41,8 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] The targeted review, if any, is `valid`, or a human accepted the remaining findings.
 - [ ] Every deliverable is a document in the drive it belongs to, with its title prefix, and is cited in the **Done** comment; a file that is not text stays on its spike or bench branch, or where it was made, and is linked by commit.
 - [ ] The comments follow `templates/comments.md`: **Started** (and a **Resumed** per later session), the **Progress** that matter, and **Done** with its checks and its telemetry.
-- [ ] The work wrote no record of planning: no project, initiative or pitch, and edited no project or team document it did not create. `Product` and `Architecture` only through the ticket's delta.
-- [ ] If the work finished or changed a feature, a term, the status line or a component, the **Done** has its `Updates` line (and `Proof owed` for a feature); a standalone ticket also applies its delta with `patch`, reads it back and comments **Delta applied**, while a ticket of a delivery leaves it owed to the landing; otherwise there is no `Updates` line (METHOD section 3, The delta).
+- [ ] The work wrote no record of planning: no project, initiative or pitch, and edited no project or team document it did not create. `Product` and `Architecture` not at all: the ticket's delta is named, never applied at close.
+- [ ] If the work finished or changed a feature, a term, the status line or a component, the **Done** has its `Updates` line (and `Proof owed` for a feature); the entries are owed, applied after the merge by `nf-land` (by the delivery's landing for a ticket of a delivery, on the ticket itself for a standalone ticket); otherwise there is no `Updates` line (METHOD section 3, The delta).
 - [ ] `nf-audit` on this ticket prints nothing.
 - [ ] The pull request's title is in Conventional Commits and ends with the ticket's identifier in parentheses (`feat: configurations can include files (FOR-12)`); its body says what was verified and what was not.
 
@@ -70,7 +70,7 @@ Most blocked work in the repositories this method comes from was blocked by a de
 - [ ] Its risks and what is out of scope are written.
 - [ ] It holds milestones, each checked by checklist F, and its project dependencies are set without a cycle.
 - [ ] A `Feature` has its `Design:` line in its details: `milestone`, with a first milestone `Design` holding its decisions, a `concept` spike for any visible interface it adds or changes, and the spikes or benches of its open questions; or `none`, with the reason; or `settled by`, with the projects or decisions, every decision `Done` (METHOD section 3, The design gate). A `Foundation` with a design question has the same.
-- [ ] A `Foundation` or `Feature` delivery has its landing ticket (kind `Task`, label `landing`) in its last milestone, *blocked by* its other tickets (METHOD section 10, The landing).
+- [ ] A `Foundation` or `Feature` delivery has its landing ticket (kind `Task`, label `delivery-landing`) in its last milestone, *blocked by* its other tickets (METHOD section 10, The landing).
 
 ## E. Before an initiative is `Proposed`
 

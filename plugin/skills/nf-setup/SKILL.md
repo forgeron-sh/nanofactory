@@ -5,7 +5,7 @@ description: Set up Nanofactory for a repository with the owner, step by step, a
 
 # Set up Nanofactory, with the owner
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/setup.md`, `${CLAUDE_PLUGIN_ROOT}/reference/core.md` and `${CLAUDE_PLUGIN_ROOT}/reference/records.md` first if they are not in context.
+Read `${CLAUDE_PLUGIN_ROOT}/reference/core.md` and `${CLAUDE_PLUGIN_ROOT}/reference/setup.md` (Where things are, The checks, The views) once, at the start: every step applies `setup.md`. Each step below names the other files and sections of the reference it reads, at that step; read no other part of the reference. A file named without a path is in `${CLAUDE_PLUGIN_ROOT}/reference/`; a name in parentheses inside a rule says where that rule is written, and is not a reading instruction. A section of `migrations.md` named in a step is read only when the team or the repository holds the old layout it moves. A step that names nothing reads nothing new.
 
 ## 0. A guided conversation
 
@@ -13,7 +13,7 @@ The owner may know nothing of the method yet. Lead them, one short step at a tim
 
 1. **Look first, say what you see.** Read the repository (`AGENTS.md`, the CI, how the check runs) and the Linear workspaces the connector opens (`list_workspaces`, `list_teams`). Tell the owner in three or four lines what exists and what is missing.
 2. **Explain in a few lines** what Nanofactory will add: a team in Linear for this repository, deliveries as milestones, tickets as the unit of work, the comments the agents write, and the views of setup.md, The views. Offer to say more; do not lecture.
-3. **Ask only what you cannot find**, a few questions at a time, each with your proposal: the workspace; the team's key and name (propose one from the repository's name); the check command, if `AGENTS.md` names none (propose the one CI runs); whether the branch pattern of setup.md, Where things are fits (a cloud session may push only the branch it is given), and if not, what the `Configuration` document says; where proof pages are published and in which language (proof.md, The proof), for the two lines `Proof pages` and `Proof pages language` of `Configuration`.
+3. **Ask only what you cannot find**, after reading `landing.md`, Where things are (the branch patterns), a few questions at a time, each with your proposal: the workspace; the team's key and name (propose one from the repository's name); the check command, if `AGENTS.md` names none (propose the one CI runs); whether the branch pattern of landing.md, Where things are fits (a cloud session may push only the branch it is given), and if not, what the `Configuration` document says; where proof pages are published and in which language (proof.md, The proof), for the two lines `Proof pages` and `Proof pages language` of `Configuration`.
 4. **Show the plan** before any write: what you will create, what you will change, what only the owner can do. Wait for their go.
 5. **Do it** (sections 1 and 2), reading every record back, and report as you go in one line per step.
 6. **Hand over**: the views to open first (*Today*, *At risk*, *Waiting on a human*, and the roadmap in the favourites), what the owner must still do, and the first move: `nf-plan` to start a delivery, or `nf-next` to make its first tickets ready.
@@ -21,6 +21,8 @@ The owner may know nothing of the method yet. Lead them, one short step at a tim
 When the owner gave everything in one message, or asks to go fast, skip the questions and show the plan.
 
 ## 1. Check, then create what is missing
+
+Read `records.md`, What the service keeps, System projects and Drives.
 
 Read what exists first, and create only what is missing: never a duplicate, never a deletion or a rename. Keep a list of what you create; it goes to the owner at the end.
 
@@ -47,7 +49,7 @@ The service may refuse a text the Markdown is fine with (for instance bold text 
 
 ## 2. The repository
 
-If the repository holds records of the work (a `docs/` of studies or architecture, reports, decisions, plans), propose to move them to the team's drives as `reference/migrations.md` (From 0.9.0 to 0.10.0) says, before the first ticket. Write the section of setup.md, Where things are at the end of `AGENTS.md`, with the workspace and the team, and the line that names the check if `AGENTS.md` has none. Write the team document `Configuration` in plain text (one fact per line, written for a person) with the lines `Proof pages` and `Proof pages language`, and the branch patterns if those of setup.md, Where things are do not fit. Read both back.
+If the repository holds records of the work (a `docs/` of studies or architecture, reports, decisions, plans), propose to move them to the team's drives as `reference/migrations.md` (From 0.9.0 to 0.10.0) says, before the first ticket. Write the section of setup.md, Where things are at the end of `AGENTS.md`, with the workspace and the team, and the line that names the check if `AGENTS.md` has none. Write the team document `Configuration` in plain text (one fact per line, written for a person) with the lines `Proof pages` and `Proof pages language`, and the branch patterns if those of landing.md, Where things are do not fit. Read both back.
 
 A repository or a team set up by a Nanofactory older than 0.6.0 (a `.nanofactory/` or `work/` folder, copied `nf-*` skills, `nanofactory.toml`, issues labelled `Mission`) is not migrated by this version: tell the owner to migrate it first with the plugin at tag `v0.6.0` (`claude plugin marketplace add forgeronsh/nanofactory#v0.6.0`), whose `nf-setup` and `reference/migrations.md` cover it, and stop.
 

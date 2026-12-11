@@ -58,8 +58,8 @@ Time: 65 of 60 min
 
 Configurations can now include other files. The pull request is ready, CI is green.
 
-✓ cargo test -p parser passes (16 tests, 4 new)
-✓ The sample with an include loads
+✓ cargo test -p parser passes (16 tests, 4 new, failing before the code)
+✓ The sample with an include loads: test parser::include::loads_sample
 
 Pull request: <https://github.com/forgeronsh/example/pull/42>
 Review: valid (fs)
@@ -67,7 +67,7 @@ Not verified: Windows paths. Outside the scope: the CLI help text, to show the n
 Updates: Product, row `config includes` set to finished (~), glossary term `include` (+). Proof owed: config includes.
 Time: 42 of 60 min. Cause: none.
 
-<!-- Done: the ✓ lines (✗ for a check that failed and was accepted by a person) cover every acceptance check.
+<!-- Done: the ✓ lines (✗ for a check that failed and was accepted by a person) cover every acceptance check, each naming the test or command that proves it.
      "Pull request" and the last line (Time, Cause) are always there; Review, Not verified, Outside the scope,
      New tickets, Deliverables and Updates only when they have something to say. Updates names the entries of the
      ticket's delta applied to Product or Architecture, and "Proof owed: <feature>" when a feature was finished or changed. Write "2 sessions" after the minutes

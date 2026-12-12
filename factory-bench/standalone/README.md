@@ -8,7 +8,7 @@ organization repository creation there), so this folder holds what to push.
 
 1. Create the empty repository `forgeronsh/factorybench` (private at first).
 2. Copy the content of `factory-bench/` (without `standalone/`) to its root.
-3. Copy `standalone/LICENSE` and `standalone/.github/` to its root.
+3. Copy `standalone/LICENSE` and the CI template (`workflows/ci.yml.template` to `.github/workflows/ci.yml`, pin actions by SHA).
 4. Keep `tasks/*/hidden/` out of any public mirror (see ANTI-CONTAMINATION.md).
 
 ## Run the bench against a system

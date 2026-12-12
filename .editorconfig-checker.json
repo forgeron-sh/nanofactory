@@ -1,5 +1,5 @@
 {
-  "Exclude": ["^factory-bench/tasks/[^/]+/hidden/", "^factory-bench/reviews/", "^LICENSE$", "^bun\\.lock$", "^Cargo\\.lock$"],
+  "Exclude": ["^factory-bench/tasks/[^/]+/hidden/", "^factory-bench/reviews/", "^LICENSE$", "^factory-bench/standalone/LICENSE$", "^bun\\.lock$", "^Cargo\\.lock$"],
   "Disable": {
     "IndentSize": true
   }

@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Parse the Report line of an agent's final message (reference/messages.md, The Report line).
+
+Reads the message on stdin, prints one JSON object. The last line starting with "Report:" wins.
+A line that does not parse gives {"parsed": false}: it changes no indicator and blocks nothing.
+"""
+import json
+import re
+import sys
+
+RESULTS = {"done", "partial", "blocked"}
+CAUSES = {"none", "contract", "scope", "infra", "review-loop"}
+LINE = re.compile(
+    r"^Report:\s*(?P<result>\w+)\s*·\s*proof\s+(?P<ok>\d+)/(?P<all>\d+)\s*·\s*cause\s+(?P<cause>[\w-]+)"
+    r"\s*·\s*unverified\s+(?P<unverified>\d+)\s*·\s*new\s+(?P<new>\d+)\s*$"
+)
+
+
+def parse(text):
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip().startswith("Report:")]
+    if not lines:
+        return {"parsed": False}
+    m = LINE.match(lines[-1])
+    if not m or m["result"] not in RESULTS or m["cause"] not in CAUSES or int(m["ok"]) > int(m["all"]):
+        return {"parsed": False, "line": lines[-1]}
+    return {
+        "parsed": True,
+        "result": m["result"],
+        "proof_ok": int(m["ok"]),
+        "proof_all": int(m["all"]),
+        "cause": m["cause"],
+        "unverified": int(m["unverified"]),
+        "new": int(m["new"]),
+    }
+
+
+def first_word(text):
+    """The template of the message: Done, Stopped, Review valid, Review not valid, or unknown."""
+    for ln in text.splitlines():
+        s = ln.strip()
+        if not s:
+            continue
+        if s.startswith("**Done**"):
+            return "done"
+        if s.startswith("**Stopped**"):
+            return "stopped"
+        if s.startswith("**Review: valid**"):
+            return "review-valid"
+        if s.startswith("**Review: not valid"):
+            return "review-not-valid"
+        return "unknown"
+    return "unknown"
+
+
+if __name__ == "__main__":
+    body = sys.stdin.read()
+    out = parse(body)
+    out["template"] = first_word(body)
+    print(json.dumps(out))

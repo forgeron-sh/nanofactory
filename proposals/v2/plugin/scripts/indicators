@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""Compute the seven steering indicators of the factory from a ledger, and print one table.
+
+The ledger is one JSON object per ticket (`ledger.jsonl`), built by a script from Linear state changes,
+git/GitHub (reviews, CI, reverts) and the end-of-session line of the agent (`report-line.md`); the
+deliveries file holds the target date and the priority of each delivery. The agent writes nothing else.
+Nothing here writes to Linear or GitHub. Standard library only.
+
+  indicators dashboard LEDGER DELIVERIES [--today YYYY-MM-DD] [--json]
+  indicators bench RUNS.jsonl           (Factory Bench rows: method comparison)
+  indicators jobs RUNS.csv              (orchestrator-less job rows: cost and rounds per arm)
+
+Exit codes: 0 fine, 1 at least one alert, 2 bad input.
+"""
+import argparse, collections, csv, datetime as dt, json, statistics, sys
+
+WINDOW = 10          # working days looked back for every rate
+MIN_N = 5            # below this, a rate is shown with ~ and raises no alert
+PRICE = 6.0          # ASSUMED blended USD per million tokens, only for `jobs` and `bench`
+
+def d(s):
+    return dt.date.fromisoformat(s) if s else None
+
+def wdays(a, b):
+    """Working days from a to b (b excluded), at least 0."""
+    if a is None or b is None or b <= a:
+        return 0
+    return sum(1 for i in range((b - a).days) if (a + dt.timedelta(days=i)).weekday() < 5)
+
+def pct(x):
+    return "-" if x is None else f"{round(100 * x)}%"
+
+def p85(xs):
+    xs = sorted(xs)
+    return None if not xs else xs[min(len(xs) - 1, int(0.85 * len(xs)))]
+
+def rate(good, total):
+    return None if total == 0 else good / total
+
+def small(n):
+    return "~" if n < MIN_N else ""
+
+def load(path):
+    try:
+        return [json.loads(l) for l in open(path) if l.strip()]
+    except (OSError, ValueError) as e:
+        sys.exit(f"cannot read {path}: {e}") or 2
+
+def indicators(rows, dls, today):
+    """Return (per-delivery dict, factory dict, alerts)."""
+    lo = today
+    n = 0
+    while n < WINDOW:                      # first day of the window
+        lo -= dt.timedelta(days=1)
+        if lo.weekday() < 5:
+            n += 1
+    done = [r for r in rows if r["state"] == "Done" and d(r["done"]) > lo]
+    wip = [r for r in rows if r["state"] == "In Progress"]
+    alerts = []
+
+    def block(rs, wip_rs):
+        n = len(rs)
+        pts = sum(r["points"] for r in rs)
+        cyc = [max(0.5, wdays(d(r["started"]), d(r["done"]))) for r in rs]
+        return {
+            "n": n, "points": pts,
+            "throughput": pts / WINDOW,
+            "cycle_p85": p85(cyc),
+            "first_pass": rate(sum(1 for r in rs if r["ci_first_green"] and r["review_rounds"] == 1), n),
+            "escape": rate(sum(1 for r in rs if r["escape"]), n),
+            "usd_per_point": (sum(r["usd"] for r in rs) / pts) if pts else None,
+            "spec_cause": rate(sum(1 for r in rs if r["cause"] in ("contract", "scope")), n),
+            "causes": dict(collections.Counter(r["cause"] for r in rs if r["cause"] != "none")),
+            "agent_unverified": sum(r["unverified"] for r in rs),
+        }
+
+    fac = block(done, wip)
+    all_done_cyc = [max(0.5, wdays(d(r["started"]), d(r["done"]))) for r in rows if r["state"] == "Done"]
+    sle = p85(all_done_cyc) or 3
+    stuck = []
+    for r in wip:
+        age = wdays(d(r["started"]), today)
+        if age > 2 * sle:
+            stuck.append((r["id"], r["delivery"], age))
+    fac["sle_p85"] = sle
+    fac["stuck"] = stuck
+    # throughput trend: last 5 working days vs the 5 before
+    mid = today
+    k = 0
+    while k < 5:
+        mid -= dt.timedelta(days=1)
+        if mid.weekday() < 5:
+            k += 1
+    recent = sum(r["points"] for r in done if d(r["done"]) > mid)
+    before = sum(r["points"] for r in done if d(r["done"]) <= mid)
+    fac["the_recent"], fac["the_before"] = recent / 5, before / 5
+    med_cost = statistics.median([r["usd"] / r["points"] for r in rows if r["state"] == "Done"] or [0])
+    fac["median_usd_per_point_ticket"] = med_cost
+
+    per = {}
+    pace = max(fac["throughput"], 0.1)
+    for dl in dls:
+        rs = [r for r in done if r["delivery"] == dl["id"]]
+        allr = [r for r in rows if r["delivery"] == dl["id"]]
+        total = sum(r["points"] for r in allr)
+        got = sum(r["points"] for r in allr if r["state"] == "Done")
+        left = wdays(today, d(dl["target"]))
+        dpace = (sum(r["points"] for r in rs) / WINDOW) or 0.1
+        need = (total - got) / dpace
+        burn = 0 if total == got else (need / left if left else 99)
+        b = block(rs, [])
+        b.update(total=total, done_pts=got, left=left, burn=burn, priority=dl["priority"], target=dl["target"])
+        st = "done" if total == got else "off track" if burn > 2 else "at risk" if burn > 1 else "watch" if burn > 0.8 else "on track"
+        b["status"] = st
+        per[dl["id"]] = b
+        if st in ("at risk", "off track"):
+            alerts.append((st, dl["id"], f"burn {burn:.1f}: needs {need:.1f} working days at current pace, {left} left", "update At risk, owner chooses cut, reframe or extend (breaker)"))
+        if b["n"] >= 8 and b["first_pass"] is not None and fac["first_pass"] is not None and b["first_pass"] < fac["first_pass"] - 0.25:
+            alerts.append(("look", dl["id"], f"first pass {pct(b['first_pass'])} over {b['n']} tickets, factory {pct(fac['first_pass'])}", "Decisions line: read the review verdicts, the contract or the ticket template"))
+        if b["escape"] and b["n"] >= 1 and sum(1 for r in rs if r["escape"]) >= 1:
+            alerts.append(("stop", dl["id"], f"{sum(1 for r in rs if r['escape'])} merged ticket(s) reverted or fixed by a defect within 14 days", "no new bet in this delivery until the escape is read (like an error budget policy)"))
+        if b["n"] >= MIN_N and b["spec_cause"] is not None and b["spec_cause"] >= 0.25:
+            alerts.append(("look", dl["id"], f"contract or scope cause on {pct(b['spec_cause'])} of {b['n']} tickets", "Decisions line: tickets are under-specified, check the Spec and Contract gate"))
+        if b["n"] >= MIN_N and b["usd_per_point"] and med_cost and b["usd_per_point"] > 1.5 * med_cost:
+            alerts.append(("look", dl["id"], f"cost {b['usd_per_point']:.2f} USD per point, 1.5x the median {med_cost:.2f}", "Decisions line: oversized tickets or model choice"))
+    for tid, dl, age in stuck:
+        alerts.append(("stuck", dl, f"{tid} in progress for {age} working days (2 x p85 = {2 * sle:.1f})", "steer stuck rule: hand over or split"))
+    if fac["the_before"] and fac["the_recent"] < 0.5 * fac["the_before"]:
+        alerts.append(("look", "factory", f"throughput {fac['the_recent']:.1f} pt/day against {fac['the_before']:.1f} the 5 days before", "check blocked tickets waiting on a person"))
+    return per, fac, alerts
+
+def dashboard(a):
+    rows, dls = load(a.ledger), json.load(open(a.deliveries))
+    today = d(a.today)
+    per, fac, alerts = indicators(rows, dls, today)
+    if a.json:
+        print(json.dumps({"today": a.today, "factory": fac, "deliveries": per, "alerts": alerts}, indent=1, default=str))
+        return 1 if alerts else 0
+    print(f"Indicators {a.today}  (window {WINDOW} working days, ~ = fewer than {MIN_N} tickets)\n")
+    hdr = f"{'':8} {'status':10} {'pts':>7} {'burn':>5} {'pt/day':>6} {'cycle p85':>9} {'1st pass':>8} {'escape':>6} {'USD/pt':>6} {'spec cause':>10}"
+    print(hdr)
+    print("-" * len(hdr))
+    for k, b in per.items():
+        print(f"{k:8} {b['status']:10} {str(b['done_pts']) + '/' + str(b['total']):>7} {b['burn']:>5.1f} {b['throughput']:>6.1f} "
+              f"{(str(b['cycle_p85']) + 'd') if b['cycle_p85'] is not None else '-':>9} {pct(b['first_pass']) + small(b['n']):>8} "
+              f"{pct(b['escape']) + small(b['n']):>6} {(format(b['usd_per_point'], '.2f') if b['usd_per_point'] else '-'):>6} {pct(b['spec_cause']) + small(b['n']):>10}")
+    f = fac
+    print("-" * len(hdr))
+    print(f"{'factory':8} {'':10} {'':>7} {'':>5} {f['throughput']:>6.1f} {str(f['cycle_p85']) + 'd':>9} {pct(f['first_pass']) + small(f['n']):>8} "
+          f"{pct(f['escape']) + small(f['n']):>6} {f['usd_per_point']:>6.2f} {pct(f['spec_cause']) + small(f['n']):>10}")
+    print(f"\nSLE (p85 cycle, all done): {f['sle_p85']}d. Throughput last 5 days {f['the_recent']:.1f} vs the 5 before {f['the_before']:.1f} pt/day. "
+          f"Causes in window: {f['causes'] or 'none'}. Unverified items reported: {f['agent_unverified']}.")
+    print("\nAlerts" if alerts else "\nNo alert")
+    for lvl, who, why, act in alerts:
+        print(f"  [{lvl}] {who}: {why}\n         -> {act}")
+    return 1 if alerts else 0
+
+def bench(a):
+    rs = load(a.runs)
+    print(f"Factory Bench {len(rs)} runs (tokens priced at an ASSUMED {PRICE} USD per Mtok)\n")
+    print(f"{'method':8} {'runs':>4} {'pass':>5} {'pass^k':>7} {'tok/pass':>9} {'USD/pass':>8} {'sec med':>7} {'sec p85':>7} {'rev rounds':>10}")
+    for m in ("old", "raw", "new"):
+        x = [r for r in rs if r["method"] == m]
+        if not x:
+            continue
+        by = collections.defaultdict(list)
+        for r in x:
+            by[r["task"]].append(r["pass"])
+        passk = sum(all(v) for v in by.values()) / len(by)
+        ok = [r for r in x if r["pass"]]
+        tok = sum(r["tokens"] for r in x) / max(1, len(ok))
+        rr = [r["review_rounds"] for r in x if r.get("review_rounds") is not None]
+        print(f"{m:8} {len(x):>4} {pct(rate(len(ok), len(x))):>5} {pct(passk):>7} {tok:>9.0f} {tok * PRICE / 1e6:>8.2f} "
+              f"{statistics.median(r['seconds'] for r in x):>7.0f} {p85([r['seconds'] for r in x]):>7.0f} {(f'{statistics.mean(rr):.1f}' if rr else '-'):>10}")
+    return 0
+
+def jobs(a):
+    rows = list(csv.DictReader(open(a.runs)))
+    print(f"Orchestrator-less jobs (tokens priced at an ASSUMED {PRICE} USD per Mtok)\n")
+    print(f"{'arm':20} {'tickets':>7} {'jobs':>5} {'tokens':>9} {'tok/ticket':>10} {'USD/ticket':>10} {'overhead':>8} {'author rounds':>13}")
+    arms = collections.defaultdict(list)
+    for r in rows:
+        arms[r["arm"]].append(r)
+    for arm, rs in arms.items():
+        tix = {r["job"].split(".")[0] for r in rs if r["job"].startswith("NF-")}
+        if not tix:
+            continue
+        tot = sum(int(r["tokens"]) for r in rs)
+        over = sum(int(r["tokens"]) for r in rs if r["role"] == "orchestrator")
+        runs = {r["run"] for r in rs}
+        rounds = collections.Counter(r["job"] for r in rs if r["role"] == "author")
+        n_tix = len(tix) * len(runs)
+        extra = sum(1 for j, c in rounds.items() if int(j.split(".")[-1]) > 1) / max(1, len(runs))
+        print(f"{arm:20} {n_tix:>7} {len(rs):>5} {tot:>9} {tot / n_tix:>10.0f} {tot / n_tix * PRICE / 1e6:>10.2f} {pct(over / tot):>8} {1 + extra / len(tix):>13.2f}")
+    return 0
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    s = p.add_subparsers(dest="cmd", required=True)
+    x = s.add_parser("dashboard"); x.add_argument("ledger"); x.add_argument("deliveries")
+    x.add_argument("--today", default=dt.date.today().isoformat()); x.add_argument("--json", action="store_true")
+    x.set_defaults(f=dashboard)
+    y = s.add_parser("bench"); y.add_argument("runs"); y.set_defaults(f=bench)
+    z = s.add_parser("jobs"); z.add_argument("runs"); z.set_defaults(f=jobs)
+    a = p.parse_args()
+    try:
+        return a.f(a)
+    except (KeyError, ValueError, OSError) as e:
+        print(f"bad input: {e}", file=sys.stderr)
+        return 2
+
+if __name__ == "__main__":
+    sys.exit(main())

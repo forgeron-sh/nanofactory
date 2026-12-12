@@ -1,0 +1,2 @@
+healthy {'look: cost': '40/200', 'look: first pass': '4/200', 'look: spec cause': '11/200', 'stuck': '37/200'}
+planted {'look: cost': '40/200', 'look: first pass': '55/200', 'look: spec cause': '200/200', 'stop (escape)': '200/200', 'stuck': '199/200'}

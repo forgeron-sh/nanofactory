@@ -1,0 +1,23 @@
+[
+ {
+  "id": "P-FIX",
+  "title": "Checkout defects",
+  "priority": "Urgent",
+  "target": "2026-12-28",
+  "started": "2026-12-14"
+ },
+ {
+  "id": "P-AUTH",
+  "title": "Passkeys login",
+  "priority": "High",
+  "target": "2026-12-31",
+  "started": "2026-12-10"
+ },
+ {
+  "id": "P-BILL",
+  "title": "Invoices export",
+  "priority": "Medium",
+  "target": "2027-01-08",
+  "started": "2026-12-10"
+ }
+]

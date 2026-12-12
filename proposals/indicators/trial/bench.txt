@@ -1,0 +1,6 @@
+Factory Bench 36 runs (tokens priced at an ASSUMED 6.0 USD per Mtok)
+
+method   runs  pass  pass^k  tok/pass USD/pass sec med sec p85 rev rounds
+old        12  100%    100%    102655     0.62     161     271        1.0
+raw        12  100%    100%     65264     0.39      58     157          -
+new        12  100%    100%     69636     0.42     103     206        1.0

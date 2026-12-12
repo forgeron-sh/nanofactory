@@ -29,6 +29,35 @@ See `data/methods/C.txt`, section "Addendum (arm C)". Bounds: one fix attempt pe
 - Coder: Sonnet by default; Haiku for mechanical tickets with no concurrency or contested contract; Opus for tickets labelled concurrency or on retry after a blocking review.
 - Score per (model, task type): `V * p_pass - cost_per_resolved - lambda * time - L * escalation_rate`; reconcile with the Factory Bench formula when published.
 
+## Last round (hard real cases and cascade)
+
+Hard review cases are the real ones the Factory Bench thread froze (`factorybench-hidden/reviews`): two real defects (d-ts-01 unprintable input, d-ts-05 `withBase` left unfixed), one clean (c-ts-05) and one upstream fix with known residual bugs (x-rs-05). Sonnet, 2 runs per cell.
+
+| Arm | d-ts-01 | d-ts-05 | x-rs-05 | clean c-ts-05 | Hidden tests after |
+| --- | --- | --- | --- | --- | --- |
+| F flag only | 2/2 flagged | 2/2 flagged | 2/2 flagged (a panic and a context line bug) | n/a | 0/4 (nothing fixed, by design) |
+| C standard fix | 2/2 flagged and fixed | 2/2 flagged and fixed | not run | valid, no edit | 4/4 |
+| D fix all | 2/2 flagged and fixed | 2/2 flagged and fixed | not run | valid, no edit | 4/4 |
+
+Reviewer fixes passed the hidden tests in 8 of 8 runs on real defects, with a failing test committed first each time. Detection stays saturated even on real cases, so these cases do not separate C from D; the regression seen in cycle 1 (1 in 14 for D) is the only difference. Decision unchanged: keep C.
+
+Cascade, end to end (Haiku author, Haiku reviewer F, Sonnet fix on a blocking review, Opus on a second failure), 4 tasks x 3 runs:
+
+| Stage | Hidden strict pass | Notes |
+| --- | --- | --- |
+| Haiku author alone | 8/12 | contacts 0/3 (contested test), wallet 2/3 |
+| After Haiku review and Sonnet fix | 8/12 | 7 of 12 reviews blocked; 3 of those blocks were on code that already passed hidden tests (catalog, wallet) |
+| After Opus on the 3 still failing | 9/12 | wallet recovered; contacts r2 unchanged, r3 got worse (3/7) |
+
+Learned: the Haiku gate is noisy. It blocked 7 of 12, but only 1 of the 4 hidden failures was a real one it found and a Sonnet fix did not cure; it passed contacts r1 (a hidden failure). Escalation by blocking review is therefore not a reliable router. Routing by ticket label (concurrency goes straight to Opus) would have fixed wallet at the first pass. The contested contacts test is only passed by Opus authors, so it measures the ticket, not the cascade. Cost: about 75k tokens per Haiku review (base context dominates), so the cascade is cheap only if the gate sessions are not multiplied.
+
+## Final recommendation
+
+1. Adopt rule C (bounded reviewer fix of standard cases). It is the only change with evidence: same detection, fewer sessions, fixes passed independent review and hidden tests.
+2. Do not adopt a Haiku to Sonnet to Opus cascade yet. Route by ticket label instead: Sonnet by default, Opus for concurrency or security labelled tickets. Use Haiku as reviewer only after a harder reviewer set shows it equal.
+3. Do not spend more on method wording: no measured effect.
+4. Too expensive to set up now: real billed cost (needs input and output split on a real machine), a reviewer set with 30 or more hard cases, and a cascade study with tens of tasks.
+
 ## Limits
 
 n=1 to 3 per cell, 12 runs per author cell only detect large gaps; reviewer detection is saturated (needs harder cases); token counts are not billed cost; the contacts hidden test is contested; Haiku made stray calls to unrelated tools (tool hygiene to constrain).

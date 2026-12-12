@@ -1,0 +1,428 @@
+#!/usr/bin/env python3
+"""Steer the factory: rank what to start, size the work in progress, and flag what needs a person.
+
+PROPOSAL (nothing adopted). Reads the planning snapshot (plugin/reference/snapshot.md) plus a few optional
+fields (see README.md, "Snapshot fields added"). Reads no network and no clock: the same snapshot and the
+same flags give the same output. Prints one short digest (default) or one JSON document (--json).
+
+It decides nothing that is a judgement. It computes: the order of the ready tickets, how many may start,
+which deliveries are at risk, past their appetite or burning too fast, and which tickets are stuck. The bets,
+the cuts and the trade-offs stay with the owner: they come out as questions in "Decisions".
+
+Standard library only. Exit codes: 0 printed, 1 the snapshot cannot be read, 2 the snapshot is invalid.
+"""
+
+import argparse
+import datetime
+import json
+import math
+import statistics
+import sys
+
+WORK = {"Task", "Defect", "Debt"}
+DONE = {"Landing", "Done"}
+FLIGHT = {"In Progress", "In Review", "Human", "Problem"}
+REVIEW_QUEUE = {"In Review", "Human", "Problem"}
+PRIORITY_VALUE = {1: 8, 2: 5, 3: 3, 4: 2, 0: 1}  # Linear: 1 urgent .. 4 low, 0 none
+KIND_BONUS = {"Defect": 3, "Debt": 1, "Task": 0}
+DEFAULT_POINTS = 3
+
+
+class Invalid(Exception):
+    pass
+
+
+def day(text, where):
+    try:
+        return datetime.date.fromisoformat(text[:10])
+    except (TypeError, ValueError):
+        raise Invalid(f"{where}: not a date: {text!r}")
+
+
+class Calendar:
+    def __init__(self, snap):
+        cal = snap.get("calendar") or {}
+        self.weekdays = set(cal.get("working_weekdays") or [1, 2, 3, 4, 5])
+        self.off = {day(d, "calendar.days_off") for d in (cal.get("days_off") or [])}
+
+    def worked(self, d):
+        return d.isoweekday() in self.weekdays and d not in self.off
+
+    def between(self, a, b):
+        """Working days in (a, b]: after a, up to and including b. 0 when b <= a."""
+        n, d = 0, a
+        while d < b:
+            d += datetime.timedelta(days=1)
+            n += self.worked(d)
+        return n
+
+
+def load(path):
+    try:
+        with open(path) as handle:
+            snap = json.load(handle)
+    except (OSError, ValueError) as error:
+        print(f"steer: cannot read {path}: {error}", file=sys.stderr)
+        sys.exit(1)
+    try:
+        as_of = day(snap["as_of"], "as_of")
+        tickets = {}
+        for t in snap["tickets"]:
+            if t.get("kind") in WORK and t.get("status") != "Canceled":
+                tickets[t["identifier"]] = t
+        projects = {p["identifier"]: p for p in snap["projects"]}
+    except (KeyError, TypeError) as error:
+        raise Invalid(f"missing field {error}")
+    return snap, as_of, tickets, projects
+
+
+def points(t):
+    value = t.get("planned_points")
+    return value if value else DEFAULT_POINTS
+
+
+def median(values):
+    return statistics.median(values) if values else None
+
+
+def percentile(values, fraction):
+    if not values:
+        return None
+    ordered = sorted(values)
+    k = (len(ordered) - 1) * fraction
+    low, high = math.floor(k), math.ceil(k)
+    return ordered[low] + (ordered[high] - ordered[low]) * (k - low)
+
+
+def throughput(tickets, cal, as_of, window=15):
+    """Planned points closed per working day: the median of the last `window` working days with a closure."""
+    per_day = {}
+    for t in tickets.values():
+        if t.get("status") in DONE and t.get("planned_points") and t.get("completed_at"):
+            d = day(t["completed_at"], t["identifier"])
+            if d <= as_of and cal.worked(d):
+                per_day[d] = per_day.get(d, 0) + t["planned_points"]
+    days = sorted(per_day)[-window:]
+    values = [per_day[d] for d in days]
+    return (median(values), len(values)) if values else (None, 0)
+
+
+def cycle_times(tickets, cal, as_of, window_days=30):
+    out = []
+    for t in tickets.values():
+        if t.get("status") in DONE and t.get("started_at") and t.get("completed_at"):
+            a, b = day(t["started_at"], t["identifier"]), day(t["completed_at"], t["identifier"])
+            if (as_of - b).days <= window_days:
+                out.append(max(cal.between(a, b), 0.5))
+    return out
+
+
+def open_graph(tickets, project):
+    """Open tickets of one project and their open blockers (a closed blocker is satisfied)."""
+    open_ids = {i for i, t in tickets.items() if t.get("project") == project and t["status"] not in DONE}
+    blockers = {i: [b for b in tickets[i].get("blocked_by") or [] if b in open_ids] for i in open_ids}
+    children = {i: [] for i in open_ids}
+    for i, bs in blockers.items():
+        for b in bs:
+            children[b].append(i)
+    return open_ids, blockers, children
+
+
+def downstream(children, i, seen=None):
+    seen = set() if seen is None else seen
+    for c in children[i]:
+        if c not in seen:
+            seen.add(c)
+            downstream(children, c, seen)
+    return seen
+
+
+def critical_set(tickets, open_ids, blockers, children):
+    """Tickets on the longest chain of points (the critical path) of the open work of one project."""
+    memo_tail, memo_head = {}, {}
+
+    def tail(i):
+        if i not in memo_tail:
+            memo_tail[i] = points(tickets[i]) + max([tail(c) for c in children[i]] or [0])
+        return memo_tail[i]
+
+    def head(i):
+        if i not in memo_head:
+            memo_head[i] = points(tickets[i]) + max([head(b) for b in blockers[i]] or [0])
+        return memo_head[i]
+
+    longest = max([head(i) for i in open_ids] or [0])
+    return {i for i in open_ids if head(i) + tail(i) - points(tickets[i]) == longest}
+
+
+def time_criticality(ratio):
+    """T: how little slack the delivery has. ratio = days the work needs at the delivery's pace / days left."""
+    if ratio is None:
+        return 1
+    if ratio >= 1:
+        return 8
+    if ratio >= 0.8:
+        return 5
+    if ratio >= 0.5:
+        return 3
+    return 1
+
+
+def unblock_value(points_below):
+    for limit, value in ((0, 0), (2, 1), (5, 3), (8, 5)):
+        if points_below <= limit:
+            return value
+    return 8
+
+
+def project_state(snap, as_of, tickets, projects, cal, rate):
+    active = [p for p in projects.values() if p.get("status") == "In Progress"]
+    share = (rate / len(active)) if (rate and active) else None
+    states = {}
+    for p in active:
+        pid = p["identifier"]
+        own = [t for t in tickets.values() if t.get("project") == pid]
+        total = sum(points(t) for t in own)
+        done = sum(points(t) for t in own if t["status"] in DONE)
+        flight = sum(points(t) for t in own if t["status"] in FLIGHT)
+        remaining = total - done - 0.25 * flight  # an in-flight ticket counts three quarters, as schedule does
+        spent = sum(t.get("cost_usd") or 0 for t in own)
+        target = day(p["target_date"], pid) if p.get("target_date") else None
+        left = cal.between(as_of, target) + 1 if target else None  # today still counts
+        left_days = max(left, 0) if left is not None else None
+        needed = (remaining / share) if (share and remaining > 0) else (0 if remaining <= 0 else None)
+        if remaining <= 0:
+            ratio = 0
+        elif needed is None or left_days is None:
+            ratio = None
+        elif left_days == 0:
+            ratio = math.inf
+        else:
+            ratio = needed / left_days
+        start = day(p["start_date"], pid) if p.get("start_date") else None
+        appetite = p.get("appetite_days")
+        elapsed = (cal.between(start, as_of) + 1) if start else None
+        budget = p.get("budget_usd")
+        state = {
+            "project": pid, "title": p.get("title"), "priority": p.get("priority", 0),
+            "total_points": total, "done_points": done, "remaining_points": round(remaining, 2),
+            "done_share": round(done / total, 2) if total else None,
+            "target_date": p.get("target_date"), "days_left": left_days, "days_needed": None if needed is None else round(needed, 1),
+            "ratio": None if ratio is None else (round(ratio, 2) if ratio != math.inf else "inf"),
+            "appetite_days": appetite, "elapsed_days": elapsed,
+            "spent_usd": round(spent, 2) if spent else 0, "budget_usd": budget,
+            "spent_share": round(spent / budget, 2) if budget else None,
+            "_ratio": ratio,
+        }
+        flags = []
+        if remaining > 0 and appetite and elapsed is not None and elapsed > appetite:
+            flags.append("past_appetite")
+        if budget and spent >= budget and remaining > 0:
+            flags.append("past_budget")
+        elif budget and state["done_share"] is not None and spent / budget >= 0.4 and spent / budget - state["done_share"] > 0.25:
+            flags.append("burning_fast")
+        if ratio is not None and remaining > 0:
+            if ratio >= 1.25:
+                flags.append("off_track")
+            elif ratio >= 0.8:
+                flags.append("at_risk")
+        state["flags"] = flags
+        state["health"] = ("off track" if {"off_track", "past_appetite", "past_budget"} & set(flags)
+                           else "at risk" if {"at_risk", "burning_fast"} & set(flags) else "on track")
+        state["breaker"] = bool({"past_appetite", "past_budget"} & set(flags))
+        states[pid] = state
+    return states
+
+
+def score_ready(tickets, states, candidates):
+    """Score the candidate tickets: (V + T + U + K + C) / points. Each term is explained in the digest."""
+    rows = []
+    graphs = {}
+    for i in candidates:
+        t = tickets[i]
+        pid = t.get("project")
+        st = states[pid]
+        if pid not in graphs:
+            open_ids, blockers, children = open_graph(tickets, pid)
+            graphs[pid] = (open_ids, blockers, children, critical_set(tickets, open_ids, blockers, children))
+        open_ids, blockers, children, crit = graphs[pid]
+        below = sum(points(tickets[c]) for c in downstream(children, i)) if i in children else 0
+        v = PRIORITY_VALUE.get(st["priority"], 1)
+        tcrit = time_criticality(st["_ratio"] if st["_ratio"] != math.inf else 9)
+        u = unblock_value(below)
+        k = KIND_BONUS.get(t["kind"], 0)
+        c = 2 if (i in crit and len(open_ids) > 1) else 0
+        size = points(t)
+        rows.append({
+            "ticket": i, "project": pid, "score": round((v + tcrit + u + k + c) / size, 2),
+            "V": v, "T": tcrit, "U": u, "K": k, "C": c, "points": size,
+            "unpointed": not t.get("planned_points"), "created_at": t.get("created_at") or "",
+        })
+    rows.sort(key=lambda r: (-r["score"], r["created_at"], r["ticket"]))
+    return rows
+
+
+def bet_score(p, as_of, cal):
+    """A delivery not started yet: (V + T) / appetite. V from the owner's priority, T from the days to its target."""
+    appetite = p.get("appetite_days") or 1
+    v = PRIORITY_VALUE.get(p.get("priority", 0), 1)
+    t = 1
+    if p.get("target_date"):
+        days = cal.between(as_of, day(p["target_date"], p["identifier"]))
+        t = 8 if days <= appetite + 2 else 5 if days <= 3 * appetite + 5 else 3 if days <= 15 else 1
+    return round((v + t) / appetite, 2), v, t
+
+
+def steer(snap, as_of, tickets, projects, max_wip, review_cap, stuck_days, bets, hold=True, order="priority-first"):
+    cal = Calendar(snap)
+    rate, rate_n = throughput(tickets, cal, as_of)
+    cycles = cycle_times(tickets, cal, as_of)
+    states = project_state(snap, as_of, tickets, projects, cal, rate)
+    notes, decisions, alerts = [], [], []
+
+    # WIP limit: the configured capacity (runner slots, reviewers). Little's law (WIP = throughput x cycle time)
+    # only describes the WIP the factory has now, so it cannot give a limit by itself: it is used to predict the
+    # cycle time at the chosen WIP, and to say when the observed one is much longer (too much in flight).
+    wip_limit = max_wip
+    tickets_per_day = None
+    if len(cycles) >= 5:
+        closed = [t for t in tickets.values() if t["status"] in DONE and t.get("completed_at")
+                  and 0 <= (as_of - day(t["completed_at"], t["identifier"])).days <= 30]
+        span = max(cal.between(as_of - datetime.timedelta(days=30), as_of), 1)
+        tickets_per_day = len(closed) / span
+        expected = wip_limit / tickets_per_day if tickets_per_day else None
+        observed = statistics.median(cycles)
+        if expected and observed > 2 * expected:
+            alerts.append(f"median cycle time {observed:.1f} d is over twice what Little's law gives at WIP {wip_limit} ({expected:.1f} d): tickets wait, not work.")
+    else:
+        notes.append("fewer than 5 closed tickets with a start date: no cycle time yet, Little's law not applied")
+    wip_basis = "configured capacity"
+
+    running = [t for t in tickets.values() if t["status"] == "In Progress"]  # author slots; reviews are limited by the review queue
+    queue = [t for t in tickets.values() if t["status"] in REVIEW_QUEUE]
+    free = max(0, wip_limit - len(running))
+    gate = None
+    if review_cap and len(queue) >= review_cap:
+        free, gate = 0, f"{len(queue)} tickets wait on a review or a person (limit {review_cap}): finish before starting"
+
+    # Which tickets: Todo, every blocker closed, in an active delivery that is not past its breaker.
+    todo = [i for i, t in tickets.items() if t["status"] == "Todo" and t.get("project") in states
+            and all(b not in tickets or tickets[b]["status"] in DONE for b in t.get("blocked_by") or [])]
+    ready_all = score_ready(tickets, states, todo)
+    if order == "priority-first":  # the owner's priority decides, the score breaks ties inside a priority
+        ready_all.sort(key=lambda r: (states[r["project"]]["priority"] or 9, -r["score"], r["created_at"], r["ticket"]))
+    ready = [r for r in ready_all if not (hold and states[r["project"]]["breaker"])]
+    held = [r for r in ready_all if hold and states[r["project"]]["breaker"]]
+    launch = ready[:free]
+
+    # What to prepare for nf-next: Backlog tickets that become ready once the work in flight lands.
+    soon = [i for i, t in tickets.items() if t["status"] == "Backlog" and t.get("project") in states
+            and all(b not in tickets or tickets[b]["status"] in DONE | FLIGHT | {"Todo"} for b in t.get("blocked_by") or [])
+            and not states[t["project"]]["breaker"]]
+    prepare = score_ready(tickets, states, soon)[:3]
+
+    # Stuck and waiting tickets.
+    age_limit = max(stuck_days, percentile(cycles, 0.85) or 0)
+    for t in tickets.values():
+        since = t.get("status_since") or t.get("started_at")
+        if t["status"] in FLIGHT and since:
+            waited = cal.between(day(since, t["identifier"]), as_of)
+            if t["status"] in {"Human", "Problem"} and waited >= 1:
+                decisions.append(f"{t['identifier']} is `{t['status']}` for {waited} working day(s): it waits for a person.")
+            elif t["status"] in {"In Progress", "In Review"} and waited > age_limit:
+                alerts.append(f"{t['identifier']} `{t['status']}` for {waited} working days (limit {age_limit:g}): stuck, hand over or split?")
+
+    # Deliveries.
+    for st in states.values():
+        pid = st["project"]
+        own_open = [t for t in tickets.values() if t.get("project") == pid and t["status"] not in DONE]
+        if "past_appetite" in st["flags"]:
+            decisions.append(f"{pid} is past its appetite ({st['elapsed_days']} d of {st['appetite_days']}) with {st['remaining_points']} pts left: cut, re-shape or extend? Dispatch of {pid} is held.")
+        if "past_budget" in st["flags"]:
+            decisions.append(f"{pid} spent {st['spent_usd']} of {st['budget_usd']} USD with {st['remaining_points']} pts left: cut, re-shape or raise the budget? Dispatch of {pid} is held.")
+        if "burning_fast" in st["flags"]:
+            alerts.append(f"{pid} burns {int(st['spent_share']*100)} % of its budget for {int((st['done_share'] or 0)*100)} % of its points.")
+        if "off_track" in st["flags"] and not st["breaker"]:
+            decisions.append(f"{pid} is off track: needs {st['days_needed']} working days, has {st['days_left']}. Cut an optional criterion, move allocation or move the date?")
+        elif "at_risk" in st["flags"]:
+            alerts.append(f"{pid} is at risk: needs {st['days_needed']} working days, has {st['days_left']}.")
+        if own_open and not any(t["status"] in FLIGHT or t["status"] == "Todo" for t in own_open):
+            alerts.append(f"{pid} has {len(own_open)} open ticket(s) and none is Todo or running: run nf-next, or the chain waits on a blocker.")
+        elif own_open and not any(r["project"] == pid for r in ready_all) and not any(
+                t["status"] in {"In Progress", "In Review"} and t.get("project") == pid for t in own_open):
+            alerts.append(f"{pid} has nothing ready and nothing running: it waits on a person or a blocker.")
+
+    # A slot for a new bet: an active delivery nearly done, or fewer active deliveries than the cap.
+    bet_list = []
+    if bets:
+        for p in projects.values():
+            if p.get("status") in {"Backlog", "Planned"}:
+                score, v, t = bet_score(p, as_of, cal)
+                bet_list.append({"project": p["identifier"], "title": p.get("title"), "score": score, "V": v, "T": t, "appetite_days": p.get("appetite_days") or 1})
+        bet_list.sort(key=lambda b: (-b["score"], b["project"]))
+        closing = [s for s in states.values() if s["remaining_points"] <= 2 * max(len(running), 1) and s["remaining_points"] > 0]
+        if bet_list and (len(states) < bets or closing):
+            decisions.append(f"A slot opens: next bet by score is {bet_list[0]['project']} ({bet_list[0]['score']}). Bet on it, or choose another?")
+
+    return {
+        "as_of": as_of.isoformat(),
+        "rate_points_per_day": rate, "rate_days": rate_n,
+        "wip": {"limit": wip_limit, "basis": wip_basis, "running": len(running), "review_queue": len(queue), "review_cap": review_cap, "gate": gate},
+        "launch": launch, "held": held, "ready": ready, "prepare": prepare,
+        "deliveries": [{k: v for k, v in s.items() if not k.startswith("_")} for s in states.values()],
+        "decisions": decisions, "alerts": alerts, "notes": notes, "bets": bet_list[:3],
+    }
+
+
+def digest(r):
+    lines = [f"Steer {r['as_of']}"]
+    pace = f"{r['rate_points_per_day']:g} pts/day (median of {r['rate_days']} days)" if r["rate_points_per_day"] else "pace not estimable (no closed ticket)"
+    w = r["wip"]
+    lines.append(f"Pace {pace}. In flight {w['running']}/{w['limit']}. Waiting on review or a person {w['review_queue']}" + (f"/{w['review_cap']}." if w["review_cap"] else "."))
+    for d in r["deliveries"]:
+        extra = f", budget {int(d['spent_share']*100)} %" if d["spent_share"] is not None else ""
+        lines.append(f"- {d['project']} {d['health']}: {d['done_points']:g}/{d['total_points']:g} pts{extra}"
+                     + (f", target {d['target_date']} ({d['days_left']} d left, needs {d['days_needed']})" if d["target_date"] else ""))
+    lines.append("Start now:" + ("" if r["launch"] else " nothing" + (f" ({w['gate']})" if w["gate"] else " (no free slot or nothing ready)")))
+    for n, x in enumerate(r["launch"], 1):
+        lines.append(f"  {n}. {x['ticket']} score {x['score']} = (V{x['V']} + T{x['T']} + U{x['U']} + K{x['K']} + C{x['C']}) / {x['points']} pts")
+    if r["prepare"]:
+        lines.append("Prepare next (nf-next): " + ", ".join(x["ticket"] for x in r["prepare"]))
+    if r["held"]:
+        lines.append("Held (breaker): " + ", ".join(x["ticket"] for x in r["held"]))
+    if r["bets"]:
+        lines.append("Next bets by score: " + ", ".join(f"{b['project']} {b['score']}" for b in r["bets"]))
+    if r["decisions"]:
+        lines.append("Decisions for the owner:")
+        lines += [f"  - {d}" for d in r["decisions"]]
+    if r["alerts"]:
+        lines.append("Watch:")
+        lines += [f"  - {a}" for a in r["alerts"]]
+    lines += [f"Note: {n}" for n in r["notes"]]
+    return "\n".join(lines)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("snapshot")
+    ap.add_argument("--json", action="store_true", help="print the full result as JSON")
+    ap.add_argument("--max-wip", type=int, default=3, help="hard cap of tickets in flight (default 3)")
+    ap.add_argument("--review-cap", type=int, default=0, help="tickets waiting on a review or a person before starts stop (default 0 = off)")
+    ap.add_argument("--stuck-days", type=float, default=2, help="working days in flight before a ticket is flagged (default 2)")
+    ap.add_argument("--order", choices=["priority-first", "score"], default="priority-first",
+                    help="priority-first: Linear priority, then score (default); score: score alone")
+    ap.add_argument("--no-hold", action="store_true", help="do not hold the dispatch of a delivery past its breaker (the owner chose to extend)")
+    ap.add_argument("--bets", type=int, default=0, help="active deliveries wanted at once; 0 disables the bet suggestion")
+    args = ap.parse_args(argv)
+    try:
+        snap, as_of, tickets, projects = load(args.snapshot)
+        result = steer(snap, as_of, tickets, projects, args.max_wip, args.review_cap, args.stuck_days, args.bets, not args.no_hold, args.order)
+    except Invalid as error:
+        print(f"steer: invalid snapshot: {error}", file=sys.stderr)
+        return 2
+    print(json.dumps(result, indent=2) if args.json else digest(result))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

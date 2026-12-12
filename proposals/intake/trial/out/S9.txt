@@ -1,0 +1,51 @@
+Route: Ticket
+
+Flags: A+ B+ C+ D+ E+
+
+Duplicate of: none
+
+Questions asked: 0
+
+Would write:
+Status Todo, kind Request, one-shot fix (no open delivery fits: P-NF-31 is the Triage digest). Source is the owner, A to D yes, so accepted without asking. Mode afk. Estimate: planning sets it when the ticket goes Todo.
+
+Title: health.py prints its result as JSON with --json
+
+## What
+
+The owner wants to read the health figures from CI: "add a --json flag to health.py so I can read it from CI". `scripts/health.py` prints plain text and takes only `--week`. `scripts/snapshot.py` and `scripts/bench.py` already have a `--json` flag that prints their result object with `json.dumps`; do the same here. Health has 6 numeric values.
+
+## Where
+
+`scripts/health.py`; the pattern in `scripts/snapshot.py` and `scripts/bench.py`; a new test in `tests/test_health.py`.
+
+## Acceptance
+
+- [ ] `python scripts/health.py --json` prints one JSON object with the 6 numeric values, and nothing else on stdout.
+- [ ] The output parses with `python -c 'import json,sys; json.load(sys.stdin)'`, and the values are numbers, not strings.
+- [ ] `python scripts/health.py --json --week` works (the flags combine).
+- [ ] Without `--json`, the output is unchanged.
+- [ ] A test in `tests/test_health.py` covers the `--json` output.
+
+## Out of scope
+
+Calling health.py from CI (the owner reads it; wiring it is a later ticket). Changing the plain-text format, including the `::` on lines 41 and 44 and the failing format test, which is a separate defect (see the other item below).
+
+## Details
+
+- Budget: 30 min
+- Scope: the `--json` flag of `scripts/health.py` and its test.
+- Areas: scripts, tests
+- Points: 1, like the `--json` of snapshot.py (anchor to be named by planning)
+- From: owner, by chat
+
+Side note, not part of this ticket: `scripts/health.py` lines 41 and 44 print `::` and `tests/test_health.py` fails today. The sorter would file it as its own `Defect` in `Triage` (dedupe key: `health.py` double colon), so the new test here must not depend on it.
+
+Routed comment: Routed: this item, now a Todo one-shot fix (A+ B+ C+ D+ E+). Status Todo (the item is the ticket).
+
+Doubts:
+- The failing `::` test sits in the same file: unclear whether to fold it in (it would pass B, but it is a second concern) or file it apart; I kept it apart and said so in Out of scope.
+- Whether the ticket should join P-NF-31: the rule says "joins the active delivery, otherwise one-shot"; I judged it does not serve the digest, a guess.
+- "The same pattern" gives the JSON shape and the 6 keys; I took that as settled (C+), the key names left to the coder following snapshot.py.
+- Points and budget are my estimate; the rules give no way to look up the Calibration anchor from intake.
+- Filing the `::` defect is a second write that the skill does not mention (one item in, one item out); I only described it.

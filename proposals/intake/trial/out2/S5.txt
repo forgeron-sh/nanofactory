@@ -1,0 +1,38 @@
+Route: Spike
+
+Flags: A+ B- C+ D- E+
+
+Duplicate of: none (NF-102 "coder instructions are 20k tokens, heavy" is the motive of the commit that likely caused this; it is related, not the same symptom)
+
+Questions asked: 0
+
+Would write:
+Item (kept in Triage, then Canceled with the Routed comment once the spike exists), Defect, source bench:
+
+  Title: Bench regression: ts-02 pass rate 0.9 -> 0.6 after "coder prompt: shorter"
+  ## Signal
+  Case ts-02 (TypeScript, parse a config file): pass rate 0.9 on run 2026-12-10, 0.6 on run 2026-12-11-b (3 reruns; hidden tests passing 3/3, 1/3, 1/3). Other cases stable within 0.05.
+  ## Details
+  - Source: bench
+  - Evidence: bench/runs/2026-12-11-b
+  - Dedupe: bench/ts-02/pass-rate
+  - From: none
+  - Route: spike (A+ B- C+ D- E+)
+
+New ticket, kind Spike (status Backlog; no points):
+
+  Title: Spike: which part of the 20k->11k coder prompt cut lost ts-02 pass rate?
+  Question: does the commit "coder prompt: shorter" (the only change between runs 12-10 and 12-11-b) cause the ts-02 drop, and which removed part carries it?
+  Timebox: 2 hours.
+  Trial: rerun ts-02 (3+ reruns) on the previous prompt and on the current one to confirm the cause; if confirmed, restore the removed sections one by one (or bisect them) and rerun ts-02 to find the smallest restore that brings the rate back to >= 0.9; check that the other cases stay within 0.05.
+  Verdict (comes back as a new item): a Defect ticket "restore <part> in the coder prompt", with acceptance "ts-02 pass rate >= 0.9 over 3 reruns, other cases within 0.05"; or, if the drop is noise or the shortening cannot be kept, a decision for the owner on the token budget (link NF-102).
+  Related: NF-102. Origin: this item.
+
+Routed comment: Routed: Spike (this item becomes the Spike ticket's origin; item set to Canceled with link) (A+ B- C+ D- E+). Cause unknown (a trial must come first), so no fix ticket yet; related NF-102.
+
+Doubts:
+- Spike row and Delivery row both match (D no, E yes); I took Spike as the more specific row and the smaller route.
+- B is unanswerable before the cause is known; I put B- and let D- carry the route.
+- spike.md was not read (outside the allowed files), so the spike text follows the one-question-plus-timebox rule of SKILL.md only; the 2-hour timebox is my guess.
+- Rules do not say whether a bench-sourced Spike goes to Todo or Backlog without the owner; I proposed Backlog.
+- Whether "restoring the prompt" counts as a choice (C) given NF-102's token-budget concern was a judgment call (C+).

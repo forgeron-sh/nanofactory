@@ -1,0 +1,17 @@
+Route: Decline
+
+Flags: A+ B+ C+ D+ E+
+
+Duplicate of: none
+
+Questions asked: 0
+
+Would write:
+No ticket, delivery or initiative. The item is not captured as an intake item: it is a style nit (a name) with no effect on behaviour (intake.md, The item). If already in `Triage`, set it to `Canceled` with the reason in one line:
+"Style nit (name `tmp2`, scripts/dispatch.py:88), no effect on behaviour: not an item. The reviewer fixes it, or notes it in the `Review` document of NF-120."
+
+Routed comment: Routed: Decline, style nit with no effect on behaviour, not worth a coder's session; reviewer fixes it or notes it in the Review document of NF-120 (A+ B+ C+ D+ E+)
+
+Doubts:
+- The flags all say yes, which by the table gives Ticket; I applied the style-nit exclusion ("not an item") first and treated it as a Decline. No route is named for "not an item", so Decline is a guess.
+- Unclear whether the sorter should itself ask or tell the reviewer to fix it, or only close the item with the reason; I only closed it.

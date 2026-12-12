@@ -1,0 +1,48 @@
+Route: Delivery
+
+Flags: A+ B- C- D+ E+
+
+Duplicate of: none (NF-120 is "digest lists Triage by age", Done, and covers only the age grouping; NF-121 is Slack posting; no decision settles this)
+
+Questions asked:
+1. Should this be a new delivery (recommended), or an amendment of the design of P-NF-31 "Triage digest" (In Progress)? Recommended: new delivery in Backlog, because the P-NF-31 Design says "digest = plain text list, grouped by age" and this item changes that contract; only the owner can change an active delivery or its design. If you amend P-NF-31, the route becomes tickets inside it after a Design update.
+2. What should one CSV row hold? Recommended: one row per Triage item with columns id, title, kind, source, created, age_days, age_bucket, proposed_route, written to stdout (or a file given by a flag). It fixes the contract and the source list that the filter uses (owner, user, error, bench, agent, review, research, metric).
+
+Would write:
+Item NF-new (Request, Triage), rewritten from templates/intake.md, then closed `Canceled` with the Routed comment.
+
+  Title: Triage digest filterable by source, with age buckets, exportable as CSV
+  ## Signal
+  Owner, by chat: "I want the Triage digest to be filterable by source, to show age buckets (0-3 days, 4-7, more) and to be exportable as CSV for my weekly review."
+  ## Details
+  - Source: owner
+  - Evidence: none (the person's words are all there is)
+  - Dedupe: Triage digest filter/buckets/CSV
+  - From: P-NF-31 (NF-120 gave the age grouping)
+  - Route: delivery (A+ B- C- D+ E+)
+
+Delivery P-NF-new, status Backlog, label Feature, not started (the owner accepts it; the item shows `Human` until then):
+
+  Title: Triage digest: filter by source, age buckets, CSV export
+  Result: the owner can run the weekly review from the digest: filter it by source, read it in three age buckets, and export it as CSV.
+  Origin: NF-new. Related to: P-NF-31, NF-120.
+  Appetite: 1 day (about 3 tickets).
+  Exit criteria (proposed, to be tightened in the pitch):
+  - the digest takes a source filter; with `source=owner` only items whose Source is owner are listed, and an unknown source gives a clear error
+  - the digest shows the buckets 0-3 days, 4-7 days, more than 7 days, with a count per bucket
+  - the digest exports CSV with the agreed columns; the output opens in a spreadsheet with one row per item
+  Out: Slack posting (NF-121), any other format, scheduling.
+  Gate lines:
+  - Research: none, nothing to find out first (D+)
+  - Design: document, the output contract changes from "plain text list, grouped by age" (P-NF-31 Design) to filtered, bucketed, plain text plus CSV (C-)
+  - Spec: none, the three criteria above are the acceptance and the tickets carry the commands (A+)
+  Breakdown (to confirm in nf-plan, not created now): 1 source filter, 2 age buckets, 3 CSV export; each one concern, one pull request.
+
+Routed comment: Routed: P-NF-new (A+ B- C- D+ E+)
+
+Doubts:
+- B is judged no because three features (filter, buckets, CSV) are three concerns; if read as one small digest change it could be one ticket, but the P-NF-31 Design contradiction (plain text only) makes C no anyway.
+- The rules do not say what to do when the best home is an active delivery (P-NF-31) whose design this item changes; I took the route table literally (new Backlog delivery) and asked it as question 1.
+- Spec gate line: "document where D, C or a structure is no" does not define "a structure"; I chose `none` for Spec, a different reading gives `document` for CSV columns.
+- Existing buckets: NF-120 already groups by age, but its bucket boundaries are not in the world file; 0-3, 4-7, more may replace them.
+- "Aged" and 7-day digest rules were not needed; the item is new.

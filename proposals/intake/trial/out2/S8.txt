@@ -1,0 +1,35 @@
+Route: Spike
+
+Flags: A- B- C- D- E+
+
+Duplicate of: none (NF-88 is about suggesting points from Calibration, NF-102 about coder prompt size; neither covers how nf-plan cuts a delivery into tickets)
+
+Questions asked: 0
+
+Would write:
+Item (Triage, kind Defect, rewritten as the spike below; Source: owner).
+
+Title: Spike: why nf-plan produces tickets that are too big
+Kind: Spike. Status: Todo (source is the owner; a spike is a ticket). Timebox: 2 h. No points.
+
+## Question
+In the 3 of the last 8 deliveries where a ticket planned at 3 points ran 2 to 3 times over budget and was stopped, was the cause the cut (the ticket held more than one concern or one pull request), the points (a fair cut, wrongly sized, so Calibration is off), or an unclear ticket text? Which rule of nf-plan would have prevented it?
+
+## Signal
+Owner, by chat: "le planner découpe parfois mal: des tickets trop gros." Evidence in records: 3 of the last 8 deliveries had a 3-point ticket 2 to 3 times over budget, stopped.
+
+## Done when
+A verdict comment on the spike: the cause per case (3 cases), the one rule or check to change in nf-plan if any, with the evidence. The verdict comes back as a new item (probably a ticket on nf-plan, or a delivery if a choice remains on the planner's output).
+
+## Out of scope
+Changing nf-plan. Any change comes from the verdict, sorted again.
+
+Routed comment: Routed: Spike (this item, rewritten as a Spike ticket, 2 h) (A- B- C- D- E+). A fact must come first: 3 of 8 deliveries show it happens, but not whether the cause is the cut, the points or the ticket text. Smaller route than a delivery taken on a tie. Status Todo (source: owner).
+
+Doubts:
+- templates/spike.md was not readable under the rules (only ticket, delivery, initiative named), so the spike text follows the skill's "one question, a timebox" and is not checked against the template.
+- The Route table overlaps: Spike (D no, E yes) and Delivery (B or C or D no, E yes) both fit; I applied "ties go to the smaller route" and chose Spike.
+- Whether a Spike ticket can go to Todo without asking when the source is the owner is not stated (the rule names tickets with A to D yes); I assumed yes, since A to D being no is the reason for the spike.
+- The item reads as a Defect (something is wrong) but could be a Request; the kind is of little effect.
+- Flag B and C were answered "no" for lack of a known fix, not because a fix is known to be big or a choice is known; the rules do not say how to answer a flag when the fix is unknown.
+- The cost of finding the cause (looking at 3 deliveries) is more than the 5 minutes allowed for flags, and the world does not list those deliveries, so I put that work in the spike.

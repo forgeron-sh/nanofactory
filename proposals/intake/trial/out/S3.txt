@@ -1,0 +1,36 @@
+Route: Initiative
+
+Flags: A- B- C- D- E-
+
+Duplicate of: none (related, not the same: NF-102 coder instructions are heavy; the Factory Bench regression on ts-02 after "coder prompt: shorter". Neither covers learning from blocks.)
+
+Questions asked:
+1. Should a lesson drawn from a reviewer block be applied to the coder's instructions automatically, or proposed to you as a change you accept (recommended)? Recommended: proposed; the owner accepts, and the Factory Bench is the check before it lands. Automatic edits would grow a prompt that is already 11k to 20k tokens and whose size already moved a bench case (ts-02).
+2. Is the goal fewer blocks per ticket (recommended measure), or fewer blocks of the kinds already seen? Recommended: blocks per ticket over the last N tickets, which gives the initiative its measure.
+
+Would write:
+Initiative (status Proposed), pitch table left to nf-plan. The item is linked as a resource and cancelled with the Routed comment; the description says `Origin: S3`.
+
+Name: The coder stops repeating mistakes a reviewer already blocked
+
+## Outcome
+When a reviewer blocks a ticket, the lesson reaches the coder's instructions through a change the owner accepts, so the same block happens less often for the people and agents who run the factory.
+
+## Why now
+The owner asked that the factory learn from its errors. Reviews and the Factory Bench already give the signals. The coder prompt is at a size where each addition costs (NF-102; bench ts-02 fell from 0.9 to 0.6 when the prompt was cut to 11k), so the way lessons enter must be designed, not appended.
+
+## Measure
+Blocks per reviewed ticket, and the Factory Bench pass rate. The target value and the window are to be set with the owner (question 2).
+
+## Details
+- Decided by: none yet
+- Origin: S3
+- Related: NF-102, D-12 (the reviewer reads the diff and the ticket, never the author's reasoning), D-7 (lessons are recorded in Linear, not git)
+
+Routed comment:
+Routed: initiative "The coder stops repeating mistakes a reviewer already blocked" (A- B- C- D- E-). Item Canceled, Origin: S3.
+
+Doubts:
+- E is the deciding flag. The wish needs its own measure (blocks per ticket) and probably several deliveries (capture, curate, apply, check), so I answered E- and routed to Initiative. A reader could take it as one delivery with a Research gate; the "ties go to the smaller route" rule does not clearly say whether a measure alone is enough to make E no.
+- A, B, C, D are all "no" with nothing to look up in the world; I did not decide whether D is no because of "what the blocks say" or because of the ts-02 result. Both point the same way.
+- The rule says an owner's chat note is a Request; it did not say whether a proposed initiative is written before or after the questions are answered. I wrote it with the questions open.

@@ -11,7 +11,7 @@ Report: done · proof 4/4 · cause none · unverified 0 · new 0
 ```
 
 | Field | Values | Meaning |
-|---|---|---|
+| --- | --- | --- |
 | result | `done`, `partial`, `blocked` | where the ticket stands |
 | proof | `n/m` | criteria of the contract that have a passing executable proof, over all criteria |
 | cause | `none`, `contract`, `scope`, `infra`, `review-loop` | what cost the most time; `contract` = the contract was wrong or unclear, `scope` = the ticket was bigger than written |

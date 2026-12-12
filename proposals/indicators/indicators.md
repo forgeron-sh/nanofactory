@@ -9,7 +9,7 @@ from git, GitHub, Linear state changes, CI and the ticket points; the agent repo
 Window: the last 10 working days. A rate over fewer than 5 tickets is shown with `~` and raises no alert.
 
 | # | Axis | Indicator | Formula | Data | Free or reported |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | 1 | Health | Burn of a delivery | `(points left / pace) / working days left`, pace = points Done per working day over the window | Estimate, Done dates, target date | free (same as `schedule`) |
 | 2 | Flow | Throughput | `points Done in the window / 10` | Linear Done transitions, Estimate | free |
 | 3 | Flow | Cycle p85 and stuck | p85 of `Done - Started` in working days; stuck = In Progress older than 2 x p85 | Linear state changes | free |
@@ -24,7 +24,7 @@ score, run when the method changes (pass rate, pass^k, tokens per pass), never a
 ## Rules (each ends in an existing steer decision)
 
 | Signal | Rule | Decision |
-|---|---|---|
+| --- | --- | --- |
 | Burn above 1 | `at risk`, above 2 `off track` | the update `At risk`, the owner cuts, reframes or extends (breaker) |
 | Burn between 0.8 and 1 | `watch` | shown only |
 | Stuck | an In Progress ticket older than 2 x p85 | steer stuck rule: hand over or split |

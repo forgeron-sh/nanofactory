@@ -93,7 +93,7 @@ def indicators(rows, dls, today):
             k += 1
     recent = sum(r["points"] for r in done if d(r["done"]) > mid)
     before = sum(r["points"] for r in done if d(r["done"]) <= mid)
-    fac["thr_recent"], fac["thr_before"] = recent / 5, before / 5
+    fac["the_recent"], fac["the_before"] = recent / 5, before / 5
     med_cost = statistics.median([r["usd"] / r["points"] for r in rows if r["state"] == "Done"] or [0])
     fac["median_usd_per_point_ticket"] = med_cost
 
@@ -125,8 +125,8 @@ def indicators(rows, dls, today):
             alerts.append(("look", dl["id"], f"cost {b['usd_per_point']:.2f} USD per point, 1.5x the median {med_cost:.2f}", "Decisions line: oversized tickets or model choice"))
     for tid, dl, age in stuck:
         alerts.append(("stuck", dl, f"{tid} in progress for {age} working days (2 x p85 = {2 * sle:.1f})", "steer stuck rule: hand over or split"))
-    if fac["thr_before"] and fac["thr_recent"] < 0.5 * fac["thr_before"]:
-        alerts.append(("look", "factory", f"throughput {fac['thr_recent']:.1f} pt/day against {fac['thr_before']:.1f} the 5 days before", "check blocked tickets waiting on a person"))
+    if fac["the_before"] and fac["the_recent"] < 0.5 * fac["the_before"]:
+        alerts.append(("look", "factory", f"throughput {fac['the_recent']:.1f} pt/day against {fac['the_before']:.1f} the 5 days before", "check blocked tickets waiting on a person"))
     return per, fac, alerts
 
 def dashboard(a):
@@ -148,7 +148,7 @@ def dashboard(a):
     print("-" * len(hdr))
     print(f"{'factory':8} {'':10} {'':>7} {'':>5} {f['throughput']:>6.1f} {str(f['cycle_p85']) + 'd':>9} {pct(f['first_pass']) + small(f['n']):>8} "
           f"{pct(f['escape']) + small(f['n']):>6} {f['usd_per_point']:>6.2f} {pct(f['spec_cause']) + small(f['n']):>10}")
-    print(f"\nSLE (p85 cycle, all done): {f['sle_p85']}d. Throughput last 5 days {f['thr_recent']:.1f} vs the 5 before {f['thr_before']:.1f} pt/day. "
+    print(f"\nSLE (p85 cycle, all done): {f['sle_p85']}d. Throughput last 5 days {f['the_recent']:.1f} vs the 5 before {f['the_before']:.1f} pt/day. "
           f"Causes in window: {f['causes'] or 'none'}. Unverified items reported: {f['agent_unverified']}.")
     print("\nAlerts" if alerts else "\nNo alert")
     for lvl, who, why, act in alerts:

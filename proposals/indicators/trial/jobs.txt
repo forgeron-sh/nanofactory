@@ -1,0 +1,5 @@
+Orchestrator-less jobs (tokens priced at an ASSUMED 6.0 USD per Mtok)
+
+arm                  tickets  jobs    tokens tok/ticket USD/ticket overhead author rounds
+dispatcher                 8    16    874592     109324       0.66       0%          1.00
+orchestrator-agent         4    19   1076374     269094       1.61      44%          1.25

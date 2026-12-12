@@ -1,0 +1,19 @@
+Indicators 2026-12-24  (window 10 working days, ~ = fewer than 5 tickets)
+
+         status         pts  burn pt/day cycle p85 1st pass escape USD/pt spec cause
+------------------------------------------------------------------------------------
+P-FIX    done         15/15   0.0    1.5        1d      71%     0%   0.24        14%
+P-AUTH   on track     17/22   0.6    1.7        1d      56%    11%   0.27        44%
+P-BILL   on track     16/30   0.8    1.6        4d      50%     0%   0.41         0%
+------------------------------------------------------------------------------------
+factory                              4.8        3d      58%     4%   0.31        21%
+
+SLE (p85 cycle, all done): 3d. Throughput last 5 days 6.2 vs the 5 before 3.4 pt/day. Causes in window: {'scope': 1, 'review-loop': 1, 'contract': 4, 'infra': 3}. Unverified items reported: 6.
+
+Alerts
+  [stop] P-AUTH: 1 merged ticket(s) reverted or fixed by a defect within 14 days
+         -> no new bet in this delivery until the escape is read (like an error budget policy)
+  [look] P-AUTH: contract or scope cause on 44% of 9 tickets
+         -> Decisions line: tickets are under-specified, check the Spec and Contract gate
+  [stuck] P-AUTH: NF-27 in progress for 9 working days (2 x p85 = 6.0)
+         -> steer stuck rule: hand over or split

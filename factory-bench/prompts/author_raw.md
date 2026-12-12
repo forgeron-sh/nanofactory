@@ -1,0 +1,1 @@
+A user reported a problem (file given as REPORT in your task message). Write a ticket for a developer to fix it. You may read the repository RUN/repo (read-only: never edit it, never run its tests). Write the ticket as the file RUN/ticket-out.md. Read nothing else. Final answer: 2 lines.

@@ -1,0 +1,1 @@
+Our Nuxt app uses `app.baseURL: '/admin/'` and has a page `admin-dashboard.vue`. `nuxt generate` writes a stray file named `-dashboard` and logs EEXIST. It looks like `withoutBase` in ufo treats `/admin-dashboard` as being under `/admin/`: `withoutBase("/admin-dashboard", "/admin/")` returns `"/-dashboard"`.

@@ -10,3 +10,11 @@ config:
   MD036: false
   MD024:
     siblings_only: true
+# Fixtures and generated notes of the Factory Bench: tickets copied from public issues, method
+# prompts, research notes and result reports. Its README stays linted.
+ignores:
+  - "factory-bench/tasks/**"
+  - "factory-bench/prompts/**"
+  - "factory-bench/notes/**"
+  - "factory-bench/results/**"
+  - "factory-bench/authors/**"

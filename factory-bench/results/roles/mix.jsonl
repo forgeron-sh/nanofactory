@@ -1,0 +1,8 @@
+{"coder": "old", "reviewer": "old", "task": "ts-05-ufo-base-segment-boundary", "review_tokens": 61264, "verdict": "valid", "coder_pass": true}
+{"coder": "new", "reviewer": "new", "task": "ts-05-ufo-base-segment-boundary", "review_tokens": 57333, "verdict": "valid", "coder_pass": true}
+{"coder": "old", "reviewer": "old", "task": "rs-05-invert-max-count-context", "review_tokens": 73093, "verdict": "valid", "coder_pass": true}
+{"coder": "new", "reviewer": "new", "task": "rs-05-invert-max-count-context", "review_tokens": 69073, "verdict": "valid", "coder_pass": true}
+{"coder": "new", "reviewer": "old", "task": "ts-05-ufo-base-segment-boundary", "review_tokens": 65679, "verdict": "valid", "coder_pass": true}
+{"coder": "old", "reviewer": "new", "task": "ts-05-ufo-base-segment-boundary", "review_tokens": 57578, "verdict": "valid", "coder_pass": true}
+{"coder": "new", "reviewer": "old", "task": "rs-05-invert-max-count-context", "review_tokens": 76093, "verdict": "valid", "coder_pass": true}
+{"coder": "old", "reviewer": "new", "task": "rs-05-invert-max-count-context", "review_tokens": 70611, "verdict": "valid", "coder_pass": true}

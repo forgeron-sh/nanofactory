@@ -1,0 +1,4 @@
+{"task": "ts-05-ufo-base-segment-boundary", "author": "old", "author_tokens": 56324, "author_seconds": 15, "ticket_words": 232, "coder": "new", "coder_pass": true, "coder_tokens": 59283, "coder_tools": 8, "coder_seconds": 37}
+{"task": "ts-05-ufo-base-segment-boundary", "author": "raw", "author_tokens": 54407, "author_seconds": 17, "ticket_words": 367, "coder": "new", "coder_pass": false, "coder_tokens": 59372, "coder_tools": 9, "coder_seconds": 40}
+{"task": "rs-03-unrestricted-partial-override", "author": "old", "author_tokens": 58108, "author_seconds": 23, "ticket_words": 346, "coder": "new", "coder_pass": true, "coder_tokens": 72698, "coder_tools": 23, "coder_seconds": 126}
+{"task": "rs-03-unrestricted-partial-override", "author": "raw", "author_tokens": 59143, "author_seconds": 20, "ticket_words": 370, "coder": "new", "coder_pass": true, "coder_tokens": 70066, "coder_tools": 18, "coder_seconds": 104}

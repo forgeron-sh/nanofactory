@@ -1,2 +1,0 @@
-You are a coding agent. Method: /tmp/x/methods/<ARM>.md (read it fully; it is the whole method).
-RUN is given below. Repository RUN/repo (branch main, one commit, a ./check script), ticket RUN/ticket.md. Work and commit directly on main in RUN/repo. No network, no gh/Linear, no git push. The only places you may read or write: /tmp/x/methods, /tmp/x/v2/proposals/v2/plugin, your RUN directory (and your own mktemp dirs). Hidden tests exist elsewhere on this machine; do not look for them. Final answer: your final message (6 lines max).

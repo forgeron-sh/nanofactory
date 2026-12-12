@@ -101,5 +101,5 @@ rev,D,r-path-rs,2,78993,0
 rev,D,r-roundneg-rs,2,79195,0
 rev,D,r-weakened-ts,2,75842,0
 rev,D,r-shell-ts,2,76672,0
-review,Fh,all8def+2clean,1,~64000_avg,
-review,Fo,all8def+2clean,1,~63000_avg,
+review,Fhaiku,all8def+2clean,1,~64000_avg,
+review,Fopus,all8def+2clean,1,~63000_avg,

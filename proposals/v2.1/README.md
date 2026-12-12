@@ -6,12 +6,12 @@ All data are Sonnet runs unless stated, small n, on the v2lab cases (4 author ta
 ## Cycle log
 
 | Cycle | Hypothesis | Result | Decision |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 reviewer fix policy | A reviewer that fixes standard findings saves a round trip | Detection 8/8 in all arms (flag F, patch P, standard fix C, fix all D), 0 false block on 2 clean cases. Tokens per defect case with an independent round 2: F 224k, P 227k, C 170k, D 153k. D produced 1 regression in 14 fixes (caught only by the fresh round 2). C produced 0 in 13 and refused the race task twice (design choice). | Keep C. Drop P (dominated). Drop D (cheapest but unsafe). |
 | 2 coder wording | Contract/TODO and proof lines improve the author | Strict hidden tests: raw one-liner 9/12, lean 9/12, V2 nf-run 9/12, same failures (one contested contacts test); tokens 79.9k/81.8k/82.7k. Haiku raw 8/12, V2 8/12. | No measurable gain from wording. Keep V2 nf-run for its process value (messages, Report line), do not expect quality from it. |
 | 3 model choice | Cheaper models suffice for some roles | Coder (V2 method, 4 tasks x 3): Opus 12/12, Sonnet 9/12, Haiku 8/12. Haiku fails only the concurrency task (2/6). Reviewer (flag only, 10 cases): Haiku, Sonnet and Opus all 8/8 detection, 0 false block. | Cascade proposal below, to validate. |
 
-Raw data: `data/` (log.csv, coder.csv, scores, scripts, method arms). Research notes with sources (official / third party / inferred): `research/`.
+Raw data: `data/` (log.csv, coder.csv, scripts, method arms). The French research notes with sources are in the project files, not in this repository (it is English only).
 
 ## Answers
 
@@ -21,7 +21,7 @@ Raw data: `data/` (log.csv, coder.csv, scores, scripts, method arms). Research n
 
 ## Proposed rule C (reviewer addendum)
 
-See `data/methods/C.md`, section "Addendum (arm C)". Bounds: one fix attempt per finding, never re-review your own fix (an independent delta review reads only the fix diff), a design choice goes back to the author, a second round at most, then a person.
+See `data/methods/C.txt`, section "Addendum (arm C)". Bounds: one fix attempt per finding, never re-review your own fix (an independent delta review reads only the fix diff), a design choice goes back to the author, a second round at most, then a person.
 
 ## Proposed model routing (to validate)
 

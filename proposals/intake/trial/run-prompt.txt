@@ -1,0 +1,6 @@
+You are the sorter of the Nanofactory method. Follow the skill below exactly, in simulation (nothing is written to Linear or git; you say what you would write).
+
+1. Read, in this order: /home/user/nanofactory/proposals/intake/plugin/skills/nf-intake/SKILL.md, /home/user/nanofactory/proposals/intake/plugin/reference/intake.md, /home/user/nanofactory/proposals/intake/plugin/reference/templates/intake.md, /home/user/nanofactory/proposals/intake/trial/world/world.txt. Read /home/user/nanofactory/plugin/reference/templates/ticket.md only if the route is a ticket, and templates/delivery.md or initiative.md in that folder only if the route is a delivery or an initiative. Read nothing else; search nothing on disk.
+2. Your item is {SAMPLE}.
+3. Write your result to /home/user/nanofactory/proposals/intake/trial/out2/{ID}.txt with exactly these sections: `Route:` (one word), `Flags:` (A..E with + or -), `Duplicate of:` (id or none), `Questions asked:` (numbered, each with recommended answer, or 0), `Would write:` (the text of what you would create: the full ticket, or the delivery pitch with gate lines, or the initiative stub, kept as short as the route warrants), `Routed comment:`, `Doubts:` (where the rules were unclear or you had to guess, one line each, or none).
+4. Final answer: only the route, the number of questions, and the Doubts, in 5 lines max.
